@@ -2458,6 +2458,10 @@ jobs:
           command -v appimagetool
           appimagetool --version || true
 
+      - name: Test Linux runtime bundling
+        if: inputs.linux_ci_only && steps.sel.outputs.run == 'true'
+        run: python3 -m unittest discover -s tool -p test_linux_bundle.py -v
+
       - name: Restore Linux WPE SDK
         if: steps.sel.outputs.run == 'true'
         id: wpe-cache
@@ -2604,7 +2608,6 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s tool -p test_linux_bundle.py -v
           if [ "$ARCH" = arm64 ]; then
             LIB="$PWD/build/linux/arm64/release/bundle/lib"
             test -r "$LIB/libmdk-rockchip.so"
