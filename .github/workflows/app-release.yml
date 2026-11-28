@@ -2611,6 +2611,7 @@ jobs:
             test -r "$LIB/librockchip_mpp.so.1"
             readelf -h "$LIB/librockchip_mpp.so.1"
             lddtree -l "$LIB/libmdk-rockchip.so"
+            python3 -c 'import ctypes, sys; ctypes.CDLL(sys.argv[1])' "$LIB/libmdk-rockchip.so"
           fi
 
       - name: Publish Dart obfuscation symbols (private app release)
