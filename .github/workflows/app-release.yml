@@ -2571,6 +2571,7 @@ jobs:
           dart run flutter_oss_licenses:generate
 
       - name: Build Linux release
+        id: linux-build
         if: steps.sel.outputs.run == 'true'
         run: |
           set -euo pipefail
@@ -2590,6 +2591,12 @@ jobs:
             --split-debug-info=build/debug-info \
             --no-pub \
             "${EXTRA[@]}"
+
+      # Flutter filters Ninja's output. Re-run only the public MPP target on
+      # failure to expose its linker diagnostics without verbose private app logs.
+      - name: Diagnose Rockchip runtime build
+        if: failure() && matrix.arch == 'arm64' && steps.linux-build.conclusion == 'failure'
+        run: cmake --build build/linux/arm64/release --target rockchip_mpp_runtime --parallel 2
 
       - name: Verify Linux runtime bundle
         if: inputs.linux_ci_only && steps.sel.outputs.run == 'true'
