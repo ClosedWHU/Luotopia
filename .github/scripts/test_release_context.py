@@ -38,7 +38,7 @@ class ReleaseContextTest(unittest.TestCase):
             "inputs.build_ios_testflight": "false", "inputs.build_macos_testflight": "false",
             "inputs.upload_apple_testflight": "true", "inputs.build_linux": "true",
             "inputs.build_ohos": "false", "inputs.linux_arch": "both",
-            "inputs.linux_formats": "all",
+            "inputs.linux_formats": "all", "inputs.linux_ci_only": "false",
         }
         values.update(overrides)
         code = re.sub(r"\$\{\{\s*([^}]+?)\s*\}\}", lambda match: values[match[1]], resolve_script())
