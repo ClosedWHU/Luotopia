@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import shlex
 import subprocess
 import tempfile
 import textwrap
@@ -22,7 +23,7 @@ def resolve_script():
 
 
 class ReleaseContextTest(unittest.TestCase):
-    def resolve(self, event="workflow_dispatch", **overrides):
+    def resolve(self, event="workflow_dispatch", assets="", private_assets="", **overrides):
         values = {
             "github.event_name": event, "github.repository": "ClosedWHU/Luotopia",
             "github.event.release.tag_name": "v1.0.1+15",
@@ -44,11 +45,15 @@ class ReleaseContextTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "outputs"
             gh = Path(directory) / "gh"
-            gh.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            gh.write_text("#!/bin/bash\ndeclare -A responses=( [ClosedWHU/Luotopia]="
+                          + shlex.quote(assets) + " [ClosedWHU/Luotopia-app]="
+                          + shlex.quote(private_assets) + " )\nprintf '%s\\n' \"${responses[$5]}\"\n",
+                          encoding="utf-8")
             gh.chmod(0o700)
             result = subprocess.run([shutil.which("bash"), "-s"], input=code,
                                     env=dict(os.environ, GITHUB_OUTPUT=output.as_posix(),
-                                             PATH=directory + os.pathsep + os.environ["PATH"]),
+                                             PATH=directory + os.pathsep + os.environ["PATH"],
+                                             APP_REPO="ClosedWHU/Luotopia-app", APP_TOKEN="test-token"),
                                     capture_output=True, text=True, encoding="utf-8", timeout=10)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             outputs = configparser.ConfigParser(interpolation=None)
@@ -112,6 +117,30 @@ class ReleaseContextTest(unittest.TestCase):
         self.assertEqual(outputs["build_android"], "true")
         # Release events ship the DMG to the release alongside TestFlight.
         self.assertEqual(outputs["build_macos"], "true")
+
+    def test_existing_apks_do_not_skip_a_missing_play_bundle(self):
+        outputs = self.resolve(assets="app-arm64-v8a-direct-release.apk\n"
+                               "app-armeabi-v7a-direct-release.apk\n"
+                               "app-x86_64-direct-release.apk")
+        self.assertEqual(json.loads(outputs["android_build_packages"]), ["aab"])
+        self.assertEqual(outputs["reuse_android"], "false")
+
+    def test_play_only_retry_reuses_the_release_bundle_without_apks(self):
+        outputs = self.resolve(private_assets="luotopia-1.0.1-15-android.aab",
+                               **{"inputs.android_packages": "aab"})
+        self.assertEqual(json.loads(outputs["android_build_packages"]), [])
+        self.assertEqual(outputs["reuse_android"], "true")
+
+    def test_rebuild_forces_selected_bundle_even_when_release_asset_exists(self):
+        outputs = self.resolve(private_assets="luotopia-1.0.1-15-android.aab",
+                               **{"inputs.android_packages": "aab", "inputs.rebuild": "true"})
+        self.assertEqual(json.loads(outputs["android_build_packages"]), ["aab"])
+        self.assertEqual(outputs["reuse_android"], "false")
+
+    def test_public_bundle_is_not_used_as_private_submission_storage(self):
+        outputs = self.resolve(assets="luotopia-1.0.1-15-android.aab",
+                               **{"inputs.android_packages": "aab"})
+        self.assertEqual(json.loads(outputs["android_build_packages"]), ["aab"])
 
     def test_dmg_only_dispatch_skips_testflight_and_public_linux(self):
         outputs = self.resolve(**{

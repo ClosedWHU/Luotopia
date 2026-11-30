@@ -39,7 +39,6 @@ import {
   externalLabelKey,
   platforms,
   testFlightCode,
-  testFlightUrl,
 } from "../../config/downloads";
 import { resolveLocale, useTranslations, routeUrl, type TranslationKey } from "../../i18n/ui";
 import { DEFAULT_LOCALE } from "../../i18n/locales";
@@ -90,15 +89,10 @@ const tabs = [
 ];
 const releasesLatestUrl = "https://github.com/ClosedWHU/Luotopia/releases/latest";
 
-const testFlightLink = linkHtml(testFlightUrl, t("download.install.apple.joinLink"));
 /* Proper nouns: the repository's own name and GitHub's own product name. */
 const wingetRepoLink = linkHtml(
   "https://github.com/microsoft/winget-pkgs",
   "microsoft/winget-pkgs",
-);
-const releasesLink = linkHtml(
-  "https://github.com/ClosedWHU/Luotopia/releases",
-  "GitHub Releases",
 );
 
 /*
@@ -132,11 +126,12 @@ flatpak install --user ./luotopia-*-linux-*.flatpak`,
   scoop: String.raw`scoop bucket add luotopia https://github.com/ClosedWHU/Luotopia-Dist
 scoop install luotopia
 scoop update luotopia   # ${t("download.pkg.scoop.update")}`,
-  brew: String.raw`brew tap ClosedWHU/luotopia
-# ${t("download.pkg.brew.linux")}
+  brewLinux: String.raw`brew tap ClosedWHU/luotopia
 brew install luotopia
-# ${t("download.pkg.brew.macos")}
-brew install --cask luotopia`,
+brew upgrade luotopia`,
+  brewMacos: String.raw`brew tap ClosedWHU/luotopia
+brew install --cask luotopia
+brew upgrade --cask luotopia`,
   nix: String.raw`nix profile install github:ClosedWHU/Luotopia-Dist`,
   aur: String.raw`yay -S luotopia-bin`,
   wingetDraft: String.raw`# ${t("download.pkg.winget.snippet")}
@@ -190,6 +185,7 @@ const i18n = {
   windowsStoreSubtitle: t("download.windows.storeSubtitle"),
   windowsZip: t("download.windows.zipSection"),
   windowsZipCaveat: t("download.windows.zipCaveat"),
+  playCaveat: t("download.android.playCaveat"),
   harmonyUnavailable: t("download.install.harmony.unavailable"),
   harmonyUnsigned: t("download.install.harmony.unsigned"),
   noNotes: t("download.changelog.noNotes"),
@@ -200,6 +196,7 @@ const i18n = {
   viewOnGithub: t("download.changelog.viewOnGithub"),
   notesExpand: t("download.changelog.notesExpand"),
   notesCollapse: t("download.changelog.notesCollapse"),
+  downloadVersion: t("download.changelog.download"),
 };
 ---
 
@@ -230,6 +227,7 @@ const i18n = {
     data-i18n-windows-store-subtitle={i18n.windowsStoreSubtitle}
     data-i18n-windows-zip={i18n.windowsZip}
     data-i18n-windows-zip-caveat={i18n.windowsZipCaveat}
+    data-i18n-play-caveat={i18n.playCaveat}
     data-i18n-harmony-unavailable={i18n.harmonyUnavailable}
     data-i18n-harmony-unsigned={i18n.harmonyUnsigned}
     data-i18n-no-notes={i18n.noNotes}
@@ -240,6 +238,7 @@ const i18n = {
     data-i18n-view-on-github={i18n.viewOnGithub}
     data-i18n-notes-expand={i18n.notesExpand}
     data-i18n-notes-collapse={i18n.notesCollapse}
+    data-i18n-download-version={i18n.downloadVersion}
   >
     <div class="max-w-content mx-auto">
       <p id="latest-meta" class="lt-reveal text-body-medium text-outline mb-6">{t("download.latest.loading")}</p>
@@ -299,7 +298,7 @@ const i18n = {
                   button it renders is the same markup as the one here.
                 -->
                 <div class="platform-assets mt-4 space-y-1.5">
-                  {p.externalUrl ? (
+                  {p.externalUrl && p.id !== "android" ? (
                     <a
                       href={p.externalUrl}
                       target="_blank"
@@ -323,16 +322,23 @@ const i18n = {
                       <Icon name="open_in_new" class="text-base" />
                       <span>{t("download.changelog.viewOnGithub")}</span>
                     </a>
+                   )}
+                  {p.id === "android" && (
+                    <>
+                      <a href={p.externalUrl} target="_blank" rel="noopener noreferrer" class="text-body-small text-primary hover:underline">{external}</a>
+                      <p class="text-body-small text-on-surface-variant">{t("download.android.playCaveat")}</p>
+                    </>
                   )}
                 </div>
-                <p class="mt-4 max-w-prose text-body-small text-on-surface-variant">
-                  {t(`download.hint.${p.id}` as TranslationKey)}
-                </p>
+                {p.id === "linux" && <p class="mt-4 max-w-prose text-body-small text-on-surface-variant">{t("download.install.linux.body")}</p>}
                 </div>
 
                 <div class="min-w-0 mt-6 lg:mt-0">
                 <div class="space-y-2 text-body-medium text-on-surface-variant" data-drawer-group>
-                  <DownloadDrawer title={t("download.install.title")} icon="info" open>
+                  {p.id === "apple" && <p class="mb-3" set:html={rich("download.install.apple.ios.body", {
+                    lead: strongHtml(t("download.install.apple.ios.lead")),
+                  })} />}
+                  <DownloadDrawer title={t(p.id === "android" ? "download.install.android.title" : p.id === "windows" ? "download.windows.zipSection" : p.id === "apple" ? "download.apple.dmgSection" : "download.install.title")} icon="info">
                     {p.id === "android" && (
                       <p
                         set:html={rich("download.install.android.body", {
@@ -344,17 +350,6 @@ const i18n = {
                     )}
                     {p.id === "apple" && (
                       <>
-                        <p
-                          set:html={rich("download.install.apple.ios.body", {
-                            lead: strongHtml(t("download.install.apple.ios.lead")),
-                            joinLink: testFlightLink,
-                          })}
-                        />
-                        <p
-                          set:html={rich("download.install.apple.inviteCode", {
-                            code: codeHtml(testFlightCode),
-                          })}
-                        />
                         <p
                           set:html={rich("download.install.apple.macos.body", {
                             dmg: strongHtml("DMG"),
@@ -373,17 +368,11 @@ const i18n = {
                           })}
                         />
                         <Code code={snippets.windows} lang="powershell" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
-                        <p class="text-body-small text-outline">{t("download.install.windows.note")}</p>
                       </>
                     )}
                     {p.id === "linux" && (
                       <>
-                        <p
-                          set:html={rich("download.install.linux.body", {
-                            arch: strongHtml(t("download.install.linux.arch")),
-                            format: strongHtml(t("download.install.linux.format")),
-                          })}
-                        />
+                        <p>{t("download.hint.linux")}</p>
                         <Code code={snippets.linux} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
                         <p class="text-body-small text-outline">{t("download.install.linux.note")}</p>
                       </>
@@ -413,16 +402,7 @@ const i18n = {
                       )}
                       {(p.id === "apple" || p.id === "linux") && (
                         <DownloadDrawer title="Homebrew" icon="homebrew">
-                          <p>{t("download.pkg.brew.body")}</p>
-                          <Code code={snippets.brew} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
-                          <p
-                            class="text-body-small text-outline"
-                            set:html={rich("download.pkg.brew.note", {
-                              install: codeHtml("brew install luotopia"),
-                              cask: codeHtml("--cask"),
-                              upgrade: codeHtml("brew upgrade luotopia"),
-                            })}
-                          />
+                            <Code code={p.id === "apple" ? snippets.brewMacos : snippets.brewLinux} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
                         </DownloadDrawer>
                       )}
                       {p.id === "linux" && (
@@ -512,18 +492,16 @@ const i18n = {
         </style>
       </noscript>
 
-      <div class="mt-10 text-center mb-16">
-        <p class="text-body-small text-outline" set:html={rich("download.releases.more", { link: releasesLink })} />
-      </div>
-
       <!-- `lt-reveal-lift`, not `lt-reveal`: this wrapper holds the dynamically
            injected `.glass` release articles, and an opacity transition would
            make it a backdrop root for 0.7s — every glass card rendering flat,
            then snapping into blur at the end. Transform-only, per the rule in
            global.css. -->
-      <div id="changelog" class="lt-reveal-lift">
-        <h2 class="text-headline-small text-on-surface mb-2">{t("download.changelog.title")}</h2>
-        <p class="text-body-large text-on-surface-variant mb-8">{t("download.changelog.subtitle")}</p>
+      <div id="changelog" class="lt-reveal-lift mt-12">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <h2 class="text-headline-small text-on-surface">{t("download.changelog.title")}</h2>
+          <a href="https://github.com/ClosedWHU/Luotopia/releases" target="_blank" rel="noopener noreferrer" class="text-body-small text-primary hover:underline">{t("download.releases.more")}</a>
+        </div>
 
         <div id="changelog-list" class="space-y-6" tabindex="-1" aria-busy="true">
           <p class="text-body-medium text-outline">{t("download.changelog.loading")}</p>
@@ -684,6 +662,7 @@ const i18n = {
 
 <script>
   import { onPageSetup } from "../../scripts/page-lifecycle";
+  import { observeGoogleAccess } from "../../scripts/google-access";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
   import { escapeHtml, formatSize, formatDate as formatReleaseDate, releaseBadgeHtml, fillTemplate as fill } from "../../scripts/download-ui";
   import { formatReleaseNotes } from "../../scripts/release-notes";
@@ -692,6 +671,7 @@ const i18n = {
   import openInNewIconRaw from "@material-symbols/svg-400/outlined/open_in_new.svg?raw";
   import caretIconRaw from "@material-symbols/svg-400/outlined/keyboard_arrow_down.svg?raw";
   import msStoreIconRaw from "../../assets/icons/store-microsoft-24-filled.svg?raw";
+  import googlePlayIconRaw from "../../assets/icons/google-play.svg?raw";
 
   /* The de-emphasized direct-download rows (the Apple DMG / Windows zip that sit
    * below the store CTA): a smaller, muted glyph, so the store button above is
@@ -725,6 +705,8 @@ const i18n = {
     let releaseVersion = "";
     let appleStoreVersion = null;
     let msStoreVersion = null;
+    let playPreferred = false;
+    let androidInstallers = null;
 
     const latestMeta = document.getElementById("latest-meta");
     const grid = document.getElementById("platform-grid");
@@ -770,6 +752,7 @@ const i18n = {
       windowsStoreSubtitle: dataset.i18nWindowsStoreSubtitle ?? "",
       windowsZip: dataset.i18nWindowsZip ?? "",
       windowsZipCaveat: dataset.i18nWindowsZipCaveat ?? "",
+      playCaveat: dataset.i18nPlayCaveat ?? "",
       harmonyUnavailable: dataset.i18nHarmonyUnavailable ?? "",
       harmonyUnsigned: dataset.i18nHarmonyUnsigned ?? "",
       noNotes: dataset.i18nNoNotes ?? "",
@@ -780,6 +763,7 @@ const i18n = {
       viewOnGithub: dataset.i18nViewOnGithub ?? "",
       notesExpand: dataset.i18nNotesExpand ?? "",
       notesCollapse: dataset.i18nNotesCollapse ?? "",
+      downloadVersion: dataset.i18nDownloadVersion ?? "",
     };
 
     /** Split name so UI can truncate base while keeping suffix (e.g. .tar.gz) visible. */
@@ -865,14 +849,17 @@ const i18n = {
      * benefit subtitle) that is unmistakably the primary action, with the direct
      * downloads demoted below it (see mutedAssetLinkHtml).
      *
-     * Returns "" when the card has no external store URL (Android, Linux), which
-     * is what keeps the generic branch of cardAssetsHtml a no-op for them.
+     * Linux has no external store URL; Android uses the same store action, but
+     * only promotes it after Cloudflare confirms a non-CN location.
      */
     function storeCtaHtml(card) {
       const externalUrl = card.getAttribute("data-external-url") || "";
       if (!externalUrl) return "";
       const platform = card.getAttribute("data-platform") || "";
       const label = card.getAttribute("data-external-label") || copy.externalFallback;
+      if (platform === "android" && !playPreferred) {
+        return `<a href="${escapeHtml(externalUrl)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-body-small text-primary hover:underline no-underline">${brandIconHtml(externalUrl, "text-xl")}<span>${escapeHtml(label)}</span></a>`;
+      }
       const subtitle =
         platform === "apple"
           ? copy.appleStoreSubtitle
@@ -954,6 +941,9 @@ const i18n = {
         // well on the glass panel but sinks into the dark one, where Fluent
         // itself switches to the brighter accent.
         return normalizeIconSvg(msStoreIconRaw, `${size} shrink-0 text-[#0078D4] dark:text-[#4CC2FF]`);
+      }
+      if (url.includes("play.google.com")) {
+        return normalizeIconSvg(googlePlayIconRaw, `${size} shrink-0`);
       }
       return "";
     }
@@ -1144,6 +1134,14 @@ const i18n = {
     }
 
     function cardAssetsHtml(id, installers, storeCta) {
+      if (id === "android") {
+        androidInstallers = installers;
+        const apk = installers.length
+          ? (playPreferred ? installers.map(mutedAssetLinkHtml).join("") : directAssetsHtml(installers))
+          : githubFallbackHtml();
+        const play = `<div class="space-y-1.5">${storeCta}<p class="text-body-small text-on-surface-variant">${escapeHtml(copy.playCaveat)}</p></div>`;
+        return playPreferred ? play + apk : apk + play;
+      }
       if (id === "apple") return appleCardHtml(installers, storeCta);
       if (id === "windows") return windowsCardHtml(installers, storeCta);
       const { switcher, list } = applyArchFilter(id, installers);
@@ -1222,7 +1220,9 @@ const i18n = {
           } else {
             paintBadges(badges, "", false, copy.noData);
           }
-          paintAssets(assetsEl, storeCtaHtml(card) || githubFallbackHtml());
+          paintAssets(assetsEl, card.getAttribute("data-platform") === "android"
+            ? cardAssetsHtml("android", [], storeCtaHtml(card))
+            : storeCtaHtml(card) || githubFallbackHtml());
         });
         void loadTestFlightVersion();
         void loadMsStoreVersion();
@@ -1498,7 +1498,7 @@ const i18n = {
               const assetList = (rel.assets || []).filter((a) => !a.meta);
               const assets =
                 assetList.length > 0
-                  ? `<div class="mt-4 flex flex-wrap gap-2">${assetList
+                  ? `<details class="mt-4"><summary class="cursor-pointer text-label-medium text-primary">${escapeHtml(copy.downloadVersion)}</summary><div class="mt-3 flex flex-wrap gap-2">${assetList
                       .map((a) => {
                         const label =
                           a.label ||
@@ -1511,7 +1511,7 @@ const i18n = {
                             ${changelogDownloadIcon}${escapeHtml(label + rec)}
                           </a>`;
                       })
-                      .join("")}</div>`
+                      .join("")}</div></details>`
                   : "";
               const notesId = "lt-dl-notes-" + ++notesSeq;
               return `<article class="rounded-card glass p-6">
@@ -1728,6 +1728,12 @@ const i18n = {
     }, { signal });
 
     loadLatest();
+    observeGoogleAccess(signal, (available) => {
+      playPreferred = available;
+      const card = grid?.querySelector('[data-platform="android"]');
+      const assets = card?.querySelector(".platform-assets");
+      if (assets) paintAssets(assets, cardAssetsHtml("android", androidInstallers || [], storeCtaHtml(card)));
+    });
     loadChangelog(1);
 
     return () => {

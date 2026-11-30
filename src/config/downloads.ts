@@ -44,6 +44,7 @@ export const testFlightUrl = "https://testflight.apple.com/join/dMwZT97V";
 export const testFlightCode = testFlightUrl.slice(testFlightUrl.lastIndexOf("/") + 1);
 
 export const microsoftStoreUrl = "https://apps.microsoft.com/detail/9P29527S1H0H";
+export const googlePlayUrl = "https://play.google.com/store/apps/details?id=sb.whu.luotopia";
 
 /**
  * Deliberately unannotated, as in `features.ts`: widening it to
@@ -56,6 +57,7 @@ export const platforms = [
     id: "android",
     name: "Android",
     icon: "android",
+    externalUrl: googlePlayUrl,
   },
   {
     id: "apple",
@@ -102,7 +104,7 @@ export function descKey(id: PlatformId): TranslationKey {
  * The external-install link's dictionary key.
  *
  * A separate helper rather than a second key derived for every card, because
- * only the platforms that ship an `externalUrl` render one (Apple, Windows).
+ * only the platforms that ship an `externalUrl` render one (Android, Apple, Windows).
  * Deriving both for all four would put a key per platform in the dictionaries
  * that no page ever reads.
  */

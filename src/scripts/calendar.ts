@@ -1,0 +1,115 @@
+import { onPageSetup } from "./page-lifecycle";
+import { observeGoogleAccess } from "./google-access";
+
+onPageSetup((signal) => {
+  const page = document.getElementById("lt-calendar");
+  if (!page) return;
+  const origin = page.dataset.origin!;
+  const yearLabel = (year: string) => page.dataset.yearLabel!.replace("{year}", year);
+  const subscription = page.querySelector<HTMLInputElement>("#calendar-subscription")!;
+  const copyStatus = page.querySelector<HTMLElement>("#calendar-copy-status")!;
+  page.querySelector("#calendar-copy")!.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(subscription.value);
+      if (!signal.aborted) copyStatus.textContent = page.dataset.copySuccess!;
+    } catch {
+      if (signal.aborted) return;
+      subscription.focus();
+      subscription.select();
+      copyStatus.textContent = page.dataset.copyFailure!;
+    }
+  }, { signal });
+
+  const previewFrame = page.querySelector<HTMLElement>("#calendar-preview-frame")!;
+  const previewStatus = page.querySelector<HTMLElement>("#calendar-preview-status")!;
+  let embeddedFrame: HTMLIFrameElement | undefined;
+  observeGoogleAccess(signal, (available) => {
+    if (signal.aborted) return;
+    if (!available) {
+      embeddedFrame?.remove();
+      embeddedFrame = undefined;
+      previewStatus.textContent = previewFrame.dataset.statusUnavailable!;
+      return;
+    }
+    if (!embeddedFrame) {
+      const frame = document.createElement("iframe");
+      frame.src = previewFrame.dataset.embedUrl!;
+      frame.title = previewFrame.dataset.frameTitle!;
+      frame.loading = "lazy";
+      frame.className = "mt-3 w-full rounded-control";
+      frame.style.height = "70vh";
+      frame.style.minHeight = "420px";
+      frame.style.maxHeight = "700px";
+      frame.style.border = "0";
+      previewFrame.appendChild(frame);
+      embeddedFrame = frame;
+    }
+    previewStatus.textContent = previewFrame.dataset.statusAvailable!;
+  });
+
+  const status = page.querySelector<HTMLElement>("#calendar-years-status")!;
+  const retry = page.querySelector<HTMLButtonElement>("#calendar-retry")!;
+  const content = page.querySelector<HTMLElement>("#calendar-years-content")!;
+  const list = page.querySelector<HTMLUListElement>("#calendar-years")!;
+  const start = page.querySelector<HTMLSelectElement>("#calendar-start")!;
+  const end = page.querySelector<HTMLSelectElement>("#calendar-end")!;
+  const range = page.querySelector<HTMLAnchorElement>("#calendar-range")!;
+
+  function updateRange() {
+    // The API includes whole academic years: y1 >= start and y2 <= end.
+    for (const option of Array.from(end.options)) {
+      option.disabled = Number(option.value) <= Number(start.value);
+    }
+    if (Number(end.value) <= Number(start.value)) {
+      end.value = String(Number(start.value) + 1);
+    }
+    range.href = `${origin}/api/${start.value}-${end.value}.ics`;
+  }
+  start.addEventListener("change", updateRange, { signal });
+  end.addEventListener("change", updateRange, { signal });
+
+  async function loadYears() {
+    retry.hidden = true;
+    status.textContent = page.dataset.loading!;
+    try {
+      const response = await fetch(`${origin}/years.json`, { signal, credentials: "omit" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data.years) || data.years.length === 0 ||
+        !data.years.every((year: unknown) => typeof year === "string" &&
+          /^\d{4}-\d{4}$/.test(year) && Number(year.slice(5)) === Number(year.slice(0, 4)) + 1)) {
+        throw new Error("Invalid calendar years");
+      }
+      if (signal.aborted) return;
+      const years = Array.from(new Set<string>(data.years)).sort();
+      const links = document.createDocumentFragment();
+      for (const year of years.slice().reverse()) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `${origin}/${year}.ics`;
+        link.textContent = yearLabel(year);
+        item.appendChild(link);
+        links.appendChild(item);
+      }
+      list.textContent = "";
+      list.appendChild(links);
+      start.textContent = "";
+      end.textContent = "";
+      for (const year of years) {
+        start.add(new Option(yearLabel(year), year.slice(0, 4)));
+        end.add(new Option(yearLabel(year), year.slice(5)));
+      }
+      end.selectedIndex = end.options.length - 1;
+      updateRange();
+      status.textContent = "";
+      content.hidden = false;
+    } catch {
+      if (signal.aborted) return;
+      status.textContent = page.dataset.loadError!;
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener("click", loadYears, { signal });
+  void loadYears();
+  return () => embeddedFrame?.remove();
+});
