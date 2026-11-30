@@ -487,6 +487,7 @@
   "community.inApp.body": "フォーラム「珞珈シェルター」と科目の成績・レビュー機能はアプリに内蔵されています。フォーラムのタブは「設定 → ナビゲーション」で有効にできます。",
   "community.inApp.features": "投稿、コメント、添付ファイル、レピュテーションとランキング",
   "community.contributors.title": "開発者",
+  "community.contributors.excludeTests": "テストコードを除外",
   "community.contributors.subtitle": "現行バージョンに残るソースコード行数順です。",
   "community.contributors.metricsTitle": "集計について",
   "community.contributors.metricsBody": "追加・変更・削除はマージコミットを除く累計行数です。「残存コード」は現行版に残る貢献です。追加後に削除された行は元の作者に帰属し、削除者の累計とは別に集計します。— は累計データなしを示し、ゼロではありません。SLOC はソースコード行数、k は千、m または M は百万です。",

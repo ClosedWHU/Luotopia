@@ -487,6 +487,7 @@
   "community.inApp.body": "論壇「珞珈防空洞」與課程給分評價已內建於 App 中，論壇分頁可在「設定 → 導覽」開啟。",
   "community.inApp.features": "貼文、留言、附件、聲望與排行榜",
   "community.contributors.title": "開發者",
+  "community.contributors.excludeTests": "排除測試程式碼",
   "community.contributors.subtitle": "依目前版本保留的原始碼行數排序。",
   "community.contributors.metricsTitle": "統計說明",
   "community.contributors.metricsBody": "新增、修改、刪除為非合併提交的累計原始碼行數。保留程式碼是目前版本仍保留的貢獻；新增後被刪除的程式碼依原作者追溯，與刪除者的累計刪除不是同一指標。— 表示累計資料無法取得，不是零。SLOC 表示原始碼行數，k 為千，m 或 M 為百萬。",

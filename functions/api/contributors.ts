@@ -31,6 +31,7 @@ type Contributor = {
 
 type ContributorsReport = {
   metric_version: number;
+  exclude_tests?: boolean;
   contributors?: Contributor[];
   human_contributors?: Contributor[];
   bot_contributors?: Contributor[];
@@ -144,14 +145,15 @@ export async function onRequestGet(context: {
 }): Promise<Response> {
   const repo = context.env.CONTRIBUTORS_REPO || "ClosedWHU/Luotopia-Contributors";
   const token = context.env.GITHUB_TOKEN || "";
+  const excludeTests = new URL(context.request.url).searchParams.get("excludeTests") !== "false";
   // Cache the completed public projection, not just each GitHub subrequest.
-  // Query-free and repository-scoped: callers share one report per deployment.
+  // Scope and repository determine the projection; unrelated queries share it.
   type ReportCache = {
     match(key: Request): Promise<Response | undefined>;
     put(key: Request, response: Response): Promise<void>;
   };
   const cache = (globalThis as unknown as { caches?: { default?: ReportCache } }).caches?.default;
-  const cacheKey = new Request(`${new URL(context.request.url).origin}/__contributors/v3/${encodeURIComponent(repo)}`);
+  const cacheKey = new Request(`${new URL(context.request.url).origin}/__contributors/v3/${encodeURIComponent(repo)}/${excludeTests ? "no-tests" : "all"}`);
   if (cache) {
     try {
       const cached = await cache.match(cacheKey);
@@ -174,7 +176,8 @@ export async function onRequestGet(context: {
     }
 
     const release = (await releaseResponse.json()) as GhRelease;
-    const asset = release.assets.find((candidate) => candidate.name === "contributor-sloc.json");
+    const assetName = excludeTests ? "contributor-sloc-no-tests.json" : "contributor-sloc.json";
+    const asset = release.assets.find((candidate) => candidate.name === assetName);
     if (!asset) {
       return json({ error: "contributors_asset_missing" }, 502, {
         "Cache-Control": "public, s-maxage=60",
@@ -197,6 +200,9 @@ export async function onRequestGet(context: {
     }
 
     const report = (await assetResponse.json()) as ContributorsReport;
+    if (excludeTests && report.exclude_tests !== true) {
+      return json({ error: "contributors_scope_mismatch" }, 502, { "Cache-Control": "no-store" });
+    }
     if (report.metric_version !== 2 && report.metric_version !== 3) {
       return json({ error: "unsupported_contributor_metric" }, 502, {
         "Cache-Control": "no-store",
@@ -206,6 +212,7 @@ export async function onRequestGet(context: {
       JSON.stringify({
         generatedAt: release.published_at || release.created_at,
         metricVersion: report.metric_version,
+        excludeTests,
         releaseTag: release.tag_name,
         repositories: report.repositories || [],
         identityAliases: report.identity_aliases || [],
