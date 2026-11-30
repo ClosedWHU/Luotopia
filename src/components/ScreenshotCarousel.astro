@@ -1,5 +1,6 @@
 ---
 import { resolveLocale, useTranslations } from "../i18n/ui";
+import ImageLightbox from "./ImageLightbox.astro";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -100,7 +101,7 @@ const i18n = {
       {slides.map((slide) => (
         <div class="shrink-0 p-1.5">
          <figure class="lt-shot overflow-hidden rounded-nested">
-           <a class="lt-shot-open" href={screenshotUrl("phone", slide.name)} target="_blank" rel="noopener" data-shot-open aria-label={t("carousel.enlarge", { name: slide.label })}>
+            <a class="lt-shot-open" href={screenshotUrl("phone", slide.name)} target="_blank" rel="noopener" data-shot-open data-image-lightbox="shot-preview-dialog" aria-label={t("carousel.enlarge", { name: slide.label })}>
            <img
              src={screenshotUrl("phone", slide.name)}
              data-phone-src={screenshotUrl("phone", slide.name)}
@@ -174,22 +175,7 @@ const i18n = {
   <p class="sr-only" role="status" aria-live="polite" data-carousel-status></p>
 </div>
 
-<dialog class="lt-shot-dialog" aria-labelledby="shot-preview-title" data-shot-dialog>
-  <div class="lt-shot-dialog-header">
-    <p id="shot-preview-title" class="text-title-medium text-on-surface"></p>
-    <button type="button" class="lt-pause state-layer" data-shot-zoom aria-label={t("carousel.zoom")} aria-pressed="false">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
-    </button>
-    <button type="button" class="lt-pause state-layer" data-shot-close aria-label={t("carousel.close")} autofocus>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-  <div class="lt-shot-dialog-body lt-scroll-y" data-lenis-prevent>
-    <div class="lt-shot-dialog-stage" data-shot-stage>
-      <img class="lt-shot-dialog-image" alt="" draggable="false" data-shot-preview />
-    </div>
-  </div>
-</dialog>
+<ImageLightbox id="shot-preview-dialog" titleId="shot-preview-title" zoomLabel={t("carousel.zoom")} closeLabel={t("carousel.close")} />
 
 <style>
   .lt-carousel {
@@ -482,62 +468,6 @@ const i18n = {
     .lt-carousel-dots { grid-template-columns: repeat(7, 1.5rem); }
   }
 
-  .lt-shot-dialog {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: calc(100% - 2rem);
-    max-width: 100rem;
-    height: calc(100% - 2rem);
-    max-height: calc(100% - 2rem);
-    margin: auto;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--lt-glass-edge);
-    border-radius: var(--lt-radius-card);
-    background: var(--lt-color-surface);
-    color: var(--lt-color-on-surface);
-  }
-
-  .lt-shot-dialog:not([open]) { display: none; }
-  .lt-shot-dialog[open] { display: flex; flex-direction: column; }
-  .lt-shot-dialog::backdrop { background: rgb(0 0 0 / 0.65); }
-  .lt-shot-dialog-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-  }
-  .lt-shot-dialog-header p { flex: 1; min-width: 0; }
-  .lt-shot-dialog-body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    margin: 0 1rem 1rem;
-    touch-action: none;
-    overscroll-behavior: contain;
-  }
-  .lt-shot-dialog-stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-  }
-  .lt-shot-dialog-image {
-    display: block;
-    flex: none;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    user-select: none;
-    object-fit: contain;
-  }
-  .lt-shot-dialog[data-zoomed="true"] .lt-shot-dialog-body { cursor: grab; }
-  .lt-shot-dialog .lt-shot-dialog-body[data-dragging] { cursor: grabbing; }
-
   /* Applied for exactly one frame at the autoplay loop point — see advance().
    * Id + class beats the Tailwind `transition-transform` utility in both the
    * layered dev cascade and the flattened build. */
@@ -592,11 +522,6 @@ const i18n = {
     const container = track.parentElement;
     const root = track.closest<HTMLElement>("[data-carousel-root]");
     const controls = document.querySelector<HTMLElement>("[data-carousel-controls]");
-    const dialog = document.querySelector<HTMLDialogElement>("[data-shot-dialog]");
-    const preview = dialog?.querySelector<HTMLImageElement>("[data-shot-preview]");
-    const zoomButton = dialog?.querySelector<HTMLButtonElement>("[data-shot-zoom]");
-    const previewBody = dialog?.querySelector<HTMLElement>(".lt-shot-dialog-body");
-    const previewStage = dialog?.querySelector<HTMLElement>("[data-shot-stage]");
     /*
      * Slide names read back out of the rendered figcaptions rather than passed
      * down from the frontmatter: a `<script>` is its own module, and getting the
@@ -972,174 +897,9 @@ const i18n = {
     });
     pauseBtn?.addEventListener("click", () => setPaused(!userPaused), { signal });
 
-    // Use the existing page scroll owner, as the friend-links modal does.
-    type PageScroll = { start(): void; stop(): void; isStopped: boolean };
-    let lockedSmoothScroll: PageScroll | undefined;
-    let scrollLocked = false;
-    let resumeSmoothScroll = false;
-    let previousOverflow = "";
-    // Null follows the viewport; numeric scales are relative to source pixels.
-    let previewScale: number | null = null;
-    type PreviewPoint = { x: number; y: number };
-    const previewPointers = new Map<number, PreviewPoint>();
-    let previewGestureStart: { distance: number; scale: number; anchor: PreviewPoint } | null = null;
-
-    function resetPreviewPointers() {
-      const ids = Array.from(previewPointers.keys());
-      previewPointers.clear();
-      previewGestureStart = null;
-      previewBody?.removeAttribute("data-dragging");
-      for (const id of ids) {
-        if (previewBody?.hasPointerCapture(id)) previewBody.releasePointerCapture(id);
-      }
-    }
-
-    function scalePreview(requested: number | null, anchor?: PreviewPoint, destination = anchor) {
-      if (!dialog?.open || !preview?.naturalWidth || !previewBody || !previewStage) return;
-      const body = previewBody.getBoundingClientRect();
-      const before = preview.getBoundingClientRect();
-      const x = anchor?.x ?? body.left + previewBody.clientWidth / 2;
-      const y = anchor?.y ?? body.top + previewBody.clientHeight / 2;
-      const imageX = (x - before.left) / before.width;
-      const imageY = (y - before.top) / before.height;
-      const fit = Math.min(previewBody.clientWidth / preview.naturalWidth,
-        previewBody.clientHeight / preview.naturalHeight, 1);
-      const scale = Math.max(fit, Math.min(4, requested ?? fit));
-      previewScale = scale > fit + 0.0001 ? scale : null;
-      const width = preview.naturalWidth * scale;
-      const height = preview.naturalHeight * scale;
-      previewStage.style.width = `${Math.max(previewBody.clientWidth, width)}px`;
-      previewStage.style.height = `${Math.max(previewBody.clientHeight, height)}px`;
-      preview.style.width = `${width}px`;
-      preview.style.height = `${height}px`;
-      dialog.dataset.zoomed = String(previewScale !== null);
-      zoomButton?.setAttribute("aria-pressed", String(previewScale !== null));
-      if (previewScale !== null && previewPointers.size) previewBody.setAttribute("data-dragging", "");
-      else previewBody.removeAttribute("data-dragging");
-      if (previewScale === null) {
-        previewBody.scrollLeft = 0;
-        previewBody.scrollTop = 0;
-      } else {
-        // Keep the source point under the cursor or moving pinch midpoint.
-        const after = preview.getBoundingClientRect();
-        previewBody.scrollLeft += after.left + imageX * width - (destination?.x ?? x);
-        previewBody.scrollTop += after.top + imageY * height - (destination?.y ?? y);
-      }
-    }
-
-    preview?.addEventListener("load", () => {
-      scalePreview(null);
-      capturePreviewGesture();
-    }, { signal });
-    previewBody?.addEventListener("wheel", (event) => {
-      event.preventDefault();
-      if (!preview?.naturalWidth || !event.deltaY) return;
-      resetPreviewPointers();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? previewBody.clientHeight : 1);
-      const scale = preview.getBoundingClientRect().width / preview.naturalWidth;
-      scalePreview(scale * Math.exp(-delta * 0.002), { x: event.clientX, y: event.clientY });
-    }, { passive: false, signal });
-    previewBody?.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || (event.pointerType === "mouse" && previewScale === null)) return;
-      event.preventDefault();
-      previewPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      previewBody.setPointerCapture(event.pointerId);
-      capturePreviewGesture();
-      if (previewScale !== null) previewBody.setAttribute("data-dragging", "");
-    }, { signal });
-
-    // The first two active pointers determine the pinch midpoint and distance.
-    function previewGesture() {
-      const points = Array.from(previewPointers.values());
-      const a = points[0];
-      const b = points[1] ?? a;
-      return {
-        center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-        distance: Math.hypot(a.x - b.x, a.y - b.y),
-      };
-    }
-
-    // Keep one source-image anchor per pointer set, avoiding accumulated scroll rounding.
-    function capturePreviewGesture() {
-      previewGestureStart = null;
-      if (!previewPointers.size || !preview?.naturalWidth) return;
-      const gesture = previewGesture();
-      const box = preview.getBoundingClientRect();
-      previewGestureStart = {
-        distance: gesture.distance,
-        scale: box.width / preview.naturalWidth,
-        anchor: { x: (gesture.center.x - box.left) / box.width, y: (gesture.center.y - box.top) / box.height },
-      };
-    }
-
-    previewBody?.addEventListener("pointermove", (event) => {
-      if (!previewPointers.has(event.pointerId)) return;
-      previewPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (!previewGestureStart || !preview) return;
-      const gesture = previewGesture();
-      const box = preview.getBoundingClientRect();
-      const start = previewGestureStart;
-      const ratio = start.distance > 0 && gesture.distance > 0 ? gesture.distance / start.distance : 1;
-      scalePreview(start.scale * ratio, {
-        x: box.left + start.anchor.x * box.width,
-        y: box.top + start.anchor.y * box.height,
-      }, gesture.center);
-    }, { signal });
-
-    function releasePreviewPointer(event: PointerEvent) {
-      if (!previewPointers.delete(event.pointerId)) return;
-      if (!previewPointers.size) previewBody?.removeAttribute("data-dragging");
-      if (previewBody?.hasPointerCapture(event.pointerId)) previewBody.releasePointerCapture(event.pointerId);
-      capturePreviewGesture();
-    }
-    previewBody?.addEventListener("pointerup", releasePreviewPointer, { signal });
-    previewBody?.addEventListener("pointercancel", releasePreviewPointer, { signal });
-    previewBody?.addEventListener("lostpointercapture", releasePreviewPointer, { signal });
-
-    function unlockPreviewScroll() {
-      resetPreviewPointers();
-      if (!scrollLocked) return;
-      scrollLocked = false;
-      document.documentElement.style.overflow = previousOverflow;
-      if (resumeSmoothScroll) lockedSmoothScroll?.start();
-      lockedSmoothScroll = undefined;
-    }
-    track.querySelectorAll<HTMLAnchorElement>("[data-shot-open]").forEach((link, index) => {
-      link.addEventListener("click", (event) => {
-        if (!dialog || !preview || typeof dialog.showModal !== "function") return;
-        event.preventDefault();
-        setPaused(true);
-        previewStage?.removeAttribute("style");
-        preview.removeAttribute("style");
-        if (preview.src !== link.href) preview.src = link.href;
-        preview.alt = labels[index];
-        const title = dialog.querySelector("#shot-preview-title");
-        if (title) title.textContent = labels[index];
-        previewScale = null;
-        delete dialog.dataset.zoomed;
-        zoomButton?.setAttribute("aria-pressed", "false");
-        dialog.showModal();
-        scalePreview(null);
-        previousOverflow = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = "hidden";
-        lockedSmoothScroll = (window as unknown as { ltLenis?: PageScroll }).ltLenis;
-        resumeSmoothScroll = !!lockedSmoothScroll && !lockedSmoothScroll.isStopped;
-        lockedSmoothScroll?.stop();
-        scrollLocked = true;
-      }, { signal });
+    track.querySelectorAll<HTMLAnchorElement>("[data-shot-open]").forEach((link) => {
+      link.addEventListener("click", () => setPaused(true), { signal });
     });
-    dialog?.querySelector("[data-shot-close]")?.addEventListener("click", () => dialog.close(), { signal });
-    dialog?.addEventListener("close", unlockPreviewScroll, { signal });
-    let downOnBackdrop = false;
-    dialog?.addEventListener("pointerdown", (event) => { downOnBackdrop = event.target === dialog; }, { signal });
-    dialog?.addEventListener("click", (event) => {
-      if (downOnBackdrop && event.target === dialog) dialog.close();
-      downOnBackdrop = false;
-    }, { signal });
-    zoomButton?.addEventListener("click", () => {
-      resetPreviewPointers();
-      scalePreview(previewScale === null ? 1 : null);
-    }, { signal });
 
     window.addEventListener("resize", () => {
       window.clearTimeout(resizeTimer);
@@ -1149,8 +909,6 @@ const i18n = {
           applyForm();
         }
         update();
-        resetPreviewPointers();
-        scalePreview(previewScale);
       }, 100);
     }, { signal });
 
@@ -1212,8 +970,6 @@ const i18n = {
     signal.addEventListener("abort", () => {
       stopAutoplay();
       window.clearTimeout(resizeTimer);
-      if (dialog?.open) dialog.close();
-      unlockPreviewScroll();
     });
   });
 </script>

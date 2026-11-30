@@ -21,14 +21,12 @@ onPageSetup((signal) => {
   }, { signal });
 
   const previewFrame = page.querySelector<HTMLElement>("#calendar-preview-frame")!;
-  const previewStatus = page.querySelector<HTMLElement>("#calendar-preview-status")!;
   let embeddedFrame: HTMLIFrameElement | undefined;
   observeGoogleAccess(signal, (available) => {
     if (signal.aborted) return;
     if (!available) {
       embeddedFrame?.remove();
       embeddedFrame = undefined;
-      previewStatus.textContent = previewFrame.dataset.statusUnavailable!;
       return;
     }
     if (!embeddedFrame) {
@@ -44,16 +42,39 @@ onPageSetup((signal) => {
       previewFrame.appendChild(frame);
       embeddedFrame = frame;
     }
-    previewStatus.textContent = previewFrame.dataset.statusAvailable!;
   });
 
   const status = page.querySelector<HTMLElement>("#calendar-years-status")!;
   const retry = page.querySelector<HTMLButtonElement>("#calendar-retry")!;
   const content = page.querySelector<HTMLElement>("#calendar-years-content")!;
-  const list = page.querySelector<HTMLUListElement>("#calendar-years")!;
+  const yearSelect = page.querySelector<HTMLSelectElement>("#calendar-year")!;
+  const yearDownload = page.querySelector<HTMLAnchorElement>("#calendar-year-download")!;
   const start = page.querySelector<HTMLSelectElement>("#calendar-start")!;
   const end = page.querySelector<HTMLSelectElement>("#calendar-end")!;
   const range = page.querySelector<HTMLAnchorElement>("#calendar-range")!;
+
+  function updateYear() {
+    yearDownload.href = `${origin}/${yearSelect.value}.ics`;
+    yearDownload.setAttribute("aria-label", `${yearDownload.textContent!.trim()} · ${yearLabel(yearSelect.value)} · ICS`);
+  }
+  yearSelect.addEventListener("change", updateYear, { signal });
+
+  page.querySelectorAll<HTMLElement>("[data-calendar-gallery]").forEach((gallery) => {
+    const slides = Array.from(gallery.querySelectorAll<HTMLAnchorElement>("[data-calendar-slide]"));
+    const previous = gallery.querySelector<HTMLButtonElement>("[data-calendar-prev]");
+    const next = gallery.querySelector<HTMLButtonElement>("[data-calendar-next]");
+    const counter = gallery.querySelector<HTMLElement>("[data-calendar-counter]");
+    let index = 0;
+    function show(selected: number) {
+      index = selected;
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      previous!.disabled = index === 0;
+      next!.disabled = index === slides.length - 1;
+      counter!.textContent = `${index + 1} / ${slides.length}`;
+    }
+    previous?.addEventListener("click", () => show(index - 1), { signal });
+    next?.addEventListener("click", () => show(index + 1), { signal });
+  });
 
   function updateRange() {
     // The API includes whole academic years: y1 >= start and y2 <= end.
@@ -82,17 +103,11 @@ onPageSetup((signal) => {
       }
       if (signal.aborted) return;
       const years = Array.from(new Set<string>(data.years)).sort();
-      const links = document.createDocumentFragment();
+      yearSelect.textContent = "";
       for (const year of years.slice().reverse()) {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = `${origin}/${year}.ics`;
-        link.textContent = yearLabel(year);
-        item.appendChild(link);
-        links.appendChild(item);
+        yearSelect.add(new Option(yearLabel(year), year));
       }
-      list.textContent = "";
-      list.appendChild(links);
+      updateYear();
       start.textContent = "";
       end.textContent = "";
       for (const year of years) {

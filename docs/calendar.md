@@ -5,10 +5,9 @@
 
 ## 展示与数据契约
 
-- 薄路由：`src/pages/calendar.astro`；正文：`src/components/pages/CalendarPage.astro`；
+- 薄路由：`src/pages/calendar.astro`、`src/pages/[lang]/calendar.astro`；正文：`src/components/pages/CalendarPage.astro`；
   交互：`src/scripts/calendar.ts`，使用 `onPageSetup` 清理事件与请求。
-- 页面只有简体中文，与 `/docs/` 一样不生成语言前缀版本。语言切换器保留当前页，
-  记录的偏好仍用于其他已翻译页面。
+- 页面覆盖官网十种语言；语言切换保留校历路径。
 - 浏览器读取 `https://calendar.whu.sb/years.json` 的 `years: string[]`，格式为
   `YYYY-YYYY`，后一年度等于前一年度加一。清单可能不连续，不补造缺失学年。
   数据源必须允许跨域 GET（`Access-Control-Allow-Origin: *` 或官网源）。
@@ -20,7 +19,15 @@
   API 收录条件是 `y1 >= start && y2 <= end`，包含两个边界学年，不按自然日期截断事件。
   页面只提供清单中存在的学年，结束学年不能早于起始学年。
 - 下载是跨域普通导航，不依赖浏览器跨域 `download` 属性；范围 API 返回附件头。
-  Google 订阅设置与原公开日历预览只提供外部链接，不自动加载 iframe 或探测 Google。
+- 下载区复用 `PlatformTabs`，以「按学年 / 自选范围」切换；单学年默认选择清单中最新学年。
+- 导入教程复用 `PlatformTabs` 与设备识别，支持手动和键盘切换。
+  旧站教程图保存在 `public/img/calendar/`，支持逐张查看。
+  点击图片复用主页 `ImageLightbox.astro` 与 `src/scripts/image-lightbox.ts`，统一缩放、拖拽、
+  触控手势、滚动锁定、焦点恢复与离页清理；浏览器不支持 dialog 时使用图片原链接。
+- 校历与下载页共用 `src/scripts/google-access.ts`，并发请求同源 Cloudflare trace 与
+  Google 图标。地区只作暂定判断；Google 成功立即确认，未成功则在 3.5 秒后回退。
+  trace 失败不阻塞 Google 检测。可达时创建懒加载预览 iframe，不可达时移除；
+  检测只是连通性提示，ICS 入口与外链始终保留。
 
 此页不在构建期访问校历服务；更新校历源即可让用户下次打开页面看到新的年份清单，
 无需重新构建官网。
@@ -42,7 +49,9 @@ calendar 的 `.github/workflows/ci.yml` 仍先生成数据，再将根 `index.ht
 1. 从官网其他页面进入、离开、再次进入 `/calendar/`，确认年份与交互正常；切换语言不进入不存在的译文页。
 2. 下载全部、单学年与范围 ICS；选择较晚的起始学年，确认结束选项不会产生倒序范围。
 3. 拒绝剪贴板权限时，地址保持可选择并提示手动复制；阻断年份请求时可重试且静态下载仍有效。
-4. 手机窄屏与深浅色下检查选择器、长地址、教程；未展开 Google 教程时不应请求 Google。
+4. 手机窄屏与深浅色下检查选择器、长地址、教程；检查设备推荐、键盘切换与教程图片翻页。
+   页面 setup 即启动 Google 检测，预览 iframe 懒加载；离页应取消未完成检测并移除 iframe。
+   首页和校历页分别验证灯箱打开、缩放、关闭、Escape 与焦点恢复，打开时离页须恢复页面滚动。
 5. 旧首页携带 `?theme=dark#guide` 应到官网相同 query/hash；检查旧域的
    `/all.ics`、`/2024-2025.ics`、`/years.json`、`/api/2024-2026.ics`
    仍返回原内容而非网页跳转。
