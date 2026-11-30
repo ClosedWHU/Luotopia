@@ -54,21 +54,21 @@ const downloadTabs = [
       <noscript><p class="text-body-medium">{t("calendar.noScript")}</p></noscript>
       <div id="calendar-years-content" hidden>
         <PlatformTabs id="calendar-download-tabs" label={t("calendar.downloadModes")} deviceLabel={t("download.platform.currentDevice")} tabs={downloadTabs} />
-        <div id="calendar-download-tabs-panel-single" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-single" tabindex="0" class="lt-inset rounded-group p-4 sm:p-5 flex flex-wrap items-end gap-4">
-          <label for="calendar-year" class="text-title-small flex flex-col gap-2 flex-1 min-w-0"><span class="sr-only">{t("calendar.yearsTitle")}</span>
+        <div id="calendar-download-tabs-panel-single" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-single" tabindex="0" class="lt-inset rounded-group p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+          <label for="calendar-year" class="text-title-small flex flex-col gap-2 min-w-0"><span class="sr-only">{t("calendar.yearsTitle")}</span>
             <select id="calendar-year" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
           </label>
           <a id="calendar-year-download" class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
         </div>
         <div id="calendar-download-tabs-panel-range" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-range" hidden tabindex="0" class="lt-inset rounded-group p-4 sm:p-5">
-          <div class="flex flex-wrap items-end gap-3">
-            <label class="text-title-small flex flex-col gap-2 min-w-0 flex-1">{t("calendar.startYear")}
-              <select id="calendar-start" class="lt-inset-raised rounded-control px-3 py-3 text-body-medium w-full"></select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-4">
+            <label class="text-title-small flex flex-col gap-2 min-w-0">{t("calendar.startYear")}
+              <select id="calendar-start" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
             </label>
-            <label class="text-title-small flex flex-col gap-2 min-w-0 flex-1">{t("calendar.endYear")}
-              <select id="calendar-end" class="lt-inset-raised rounded-control px-3 py-3 text-body-medium w-full"></select>
+            <label class="text-title-small flex flex-col gap-2 min-w-0">{t("calendar.endYear")}
+              <select id="calendar-end" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
             </label>
-            <a id="calendar-range" class="filled-glass state-layer inline-flex items-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
+            <a id="calendar-range" class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-label-large no-underline sm:col-span-2 lg:col-span-1"><Icon name="download" />{t("calendar.downloadRange")}</a>
           </div>
           <p class="text-body-medium text-on-surface-variant mt-3">{t("calendar.rangeNote")}</p>
         </div>
