@@ -1,0 +1,67 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  titleId: string;
+  closeLabel: string;
+  zoomLabel: string;
+}
+
+const { id, titleId, closeLabel, zoomLabel } = Astro.props;
+---
+
+<dialog id={id} class="lt-shot-dialog" aria-labelledby={titleId} data-shot-dialog>
+  <div class="lt-shot-dialog-header">
+    <p id={titleId} class="text-title-medium text-on-surface" data-shot-title></p>
+    {zoomLabel && (
+      <button type="button" class="lt-pause state-layer" data-shot-zoom aria-label={zoomLabel} aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+      </button>
+    )}
+    <button type="button" class="lt-pause state-layer" data-shot-close aria-label={closeLabel} autofocus>
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="lt-shot-dialog-body lt-scroll-y" data-lenis-prevent>
+    <div class="lt-shot-dialog-stage" data-shot-stage>
+      <img class="lt-shot-dialog-image" alt="" draggable="false" data-shot-preview />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .lt-shot-dialog {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% - 2rem);
+    max-width: 100rem;
+    height: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--lt-glass-edge);
+    border-radius: var(--lt-radius-card);
+    background: var(--lt-color-surface);
+    color: var(--lt-color-on-surface);
+  }
+  .lt-shot-dialog:not([open]) { display: none; }
+  .lt-shot-dialog[open] { display: flex; flex-direction: column; }
+  .lt-shot-dialog::backdrop { background: rgb(0 0 0 / 0.72); }
+  .lt-shot-dialog-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .lt-shot-dialog-header p { flex: 1; min-width: 0; }
+  .lt-shot-dialog-body { flex: 1; min-height: 0; overflow: auto; margin: 0 1rem 1rem; touch-action: none; overscroll-behavior: contain; }
+  .lt-shot-dialog-stage { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  .lt-shot-dialog-image { display: block; flex: none; width: 100%; height: 100%; max-width: none; user-select: none; object-fit: contain; }
+  .lt-shot-dialog[data-zoomed="true"] .lt-shot-dialog-body { cursor: grab; }
+  .lt-shot-dialog .lt-shot-dialog-body[data-dragging] { cursor: grabbing; }
+  .lt-pause { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--lt-glass-overlay); box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge); color: var(--lt-color-on-surface-variant); cursor: pointer; }
+</style>
+
+<script>
+  import "../scripts/image-lightbox";
+</script>

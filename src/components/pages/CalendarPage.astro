@@ -2,6 +2,9 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../PageHeader.astro";
 import Icon from "../Icon.astro";
+import PlatformTabs from "../PlatformTabs.astro";
+import ImageLightbox from "../ImageLightbox.astro";
+import type { DevicePlatform } from "../../scripts/device-platform";
 import { resolveLocale, useTranslations } from "../../i18n/ui";
 
 const t = useTranslations(resolveLocale(Astro.currentLocale));
@@ -9,6 +12,17 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
 const origin = "https://calendar.whu.sb";
 const subscription = "webcal://calendar.whu.sb/all.ics";
 const googleId = "dmaflq147netffr6sa06k06bim87ft08@import.calendar.google.com";
+const tutorials = [
+  { id: "ios", name: "iPhone / iPad", icon: "devices", devices: ["ios"], guide: "calendar.appleGuide", images: Array.from({ length: 6 }, (_, i) => `ios-online-${i + 1}.png`) },
+  { id: "macos", name: "macOS", icon: "laptop_mac", devices: ["macos"], guide: "calendar.appleGuide", images: Array.from({ length: 4 }, (_, i) => `macos-sub-${i + 1}.jpg`) },
+  { id: "windows", name: "Windows", icon: "desktop_windows", devices: ["windows"], guide: "calendar.outlookGuide", images: ["windows-calendar.png", "outlook_web.png"] },
+  { id: "android", name: "Android", icon: "android", devices: ["android", "harmony"], guide: "calendar.androidGuide", images: [] },
+  { id: "other", name: t("calendar.outlookTitle"), icon: "calendar_month", devices: ["linux"], guide: "calendar.outlookGuide", images: ["outlook_web.png"] },
+] satisfies { id: string; name: string; icon: string; devices: DevicePlatform[]; guide: Parameters<typeof t>[0]; images: string[] }[];
+const downloadTabs = [
+  { id: "single", name: t("calendar.modeByYear"), icon: "event", devices: [] },
+  { id: "range", name: t("calendar.modeRange"), icon: "date_range", devices: [] },
+] satisfies { id: string; name: string; icon: string; devices: DevicePlatform[] }[];
 ---
 
 <BaseLayout title={t("calendar.title")} description={t("calendar.description")}>
@@ -39,34 +53,56 @@ const googleId = "dmaflq147netffr6sa06k06bim87ft08@import.calendar.google.com";
       <button id="calendar-retry" type="button" hidden class="lt-inset state-layer rounded-control px-4 py-3 text-label-large text-primary mt-3">{t("calendar.retry")}</button>
       <noscript><p class="text-body-medium">{t("calendar.noScript")}</p></noscript>
       <div id="calendar-years-content" hidden>
-        <ul id="calendar-years" class="lt-calendar-years"></ul>
-        <details class="mt-6">
-          <summary class="cursor-pointer text-title-medium text-primary py-2">{t("calendar.rangeTitle")}</summary>
-          <div class="flex flex-wrap items-end gap-3 mt-3">
-            <label class="text-title-small flex flex-col gap-2">{t("calendar.startYear")}
-              <select id="calendar-start" class="lt-inset rounded-control px-3 py-3 text-body-medium"></select>
+        <PlatformTabs id="calendar-download-tabs" label={t("calendar.downloadModes")} deviceLabel={t("download.platform.currentDevice")} tabs={downloadTabs} />
+        <div id="calendar-download-tabs-panel-single" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-single" tabindex="0" class="lt-inset rounded-group p-4 sm:p-5 flex flex-wrap items-end gap-4">
+          <label for="calendar-year" class="text-title-small flex flex-col gap-2 flex-1 min-w-0"><span class="sr-only">{t("calendar.yearsTitle")}</span>
+            <select id="calendar-year" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
+          </label>
+          <a id="calendar-year-download" class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
+        </div>
+        <div id="calendar-download-tabs-panel-range" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-range" hidden tabindex="0" class="lt-inset rounded-group p-4 sm:p-5">
+          <div class="flex flex-wrap items-end gap-3">
+            <label class="text-title-small flex flex-col gap-2 min-w-0 flex-1">{t("calendar.startYear")}
+              <select id="calendar-start" class="lt-inset-raised rounded-control px-3 py-3 text-body-medium w-full"></select>
             </label>
-            <label class="text-title-small flex flex-col gap-2">{t("calendar.endYear")}
-              <select id="calendar-end" class="lt-inset rounded-control px-3 py-3 text-body-medium"></select>
+            <label class="text-title-small flex flex-col gap-2 min-w-0 flex-1">{t("calendar.endYear")}
+              <select id="calendar-end" class="lt-inset-raised rounded-control px-3 py-3 text-body-medium w-full"></select>
             </label>
             <a id="calendar-range" class="filled-glass state-layer inline-flex items-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
           </div>
           <p class="text-body-medium text-on-surface-variant mt-3">{t("calendar.rangeNote")}</p>
-        </details>
+        </div>
       </div>
     </section>
 
     <section id="guide" aria-labelledby="calendar-guide-title" class="glass rounded-card p-6 sm:p-8">
       <h2 id="calendar-guide-title" class="text-headline-small mb-3">{t("calendar.guideTitle")}</h2>
+      <PlatformTabs id="calendar-guide-tabs" label={t("download.tabs.label")} deviceLabel={t("download.platform.currentDevice")} tabs={tutorials} />
+      {tutorials.map((tutorial, index) => (
+        <div id={`calendar-guide-tabs-panel-${tutorial.id}`} role="tabpanel" aria-labelledby={`calendar-guide-tabs-tab-${tutorial.id}`} hidden={index !== 0} tabindex="0" class="mb-6">
+          <p class="text-body-medium text-on-surface-variant">{t(tutorial.guide)}</p>
+          {tutorial.images.length > 0 && (
+            <div data-calendar-gallery class="mt-4">
+              <div class="lt-inset rounded-group p-3 sm:p-5">
+                {tutorial.images.map((image, imageIndex) => (
+                  <a data-calendar-slide hidden={imageIndex !== 0} data-image-lightbox="calendar-image-lightbox" href={`/img/calendar/${image}`} aria-label={t("carousel.enlarge", { name: `${tutorial.name} ${imageIndex + 1}` })}>
+                    <img src={`/img/calendar/${image}`} alt={`${tutorial.name} ${imageIndex + 1}`} loading="lazy" decoding="async" class="lt-calendar-shot" />
+                  </a>
+                ))}
+              </div>
+              {tutorial.images.length > 1 && (
+                <div class="flex items-center justify-center gap-4 mt-3">
+                  <button data-calendar-prev type="button" disabled aria-label={t("carousel.prev")} class="lt-inset state-layer rounded-full p-3 disabled:opacity-40"><Icon name="chevron_left" /></button>
+                  <span data-calendar-counter aria-live="polite" class="text-label-large tabular-nums">1 / {tutorial.images.length}</span>
+                  <button data-calendar-next type="button" aria-label={t("carousel.next")} class="lt-inset state-layer rounded-full p-3 disabled:opacity-40"><Icon name="chevron_right" /></button>
+                </div>
+              )}
+              <p class="text-body-small text-on-surface-variant mt-3">{t("calendar.screenshotNote")}</p>
+            </div>
+          )}
+        </div>
+      ))}
       <div class="space-y-3 text-body-medium text-on-surface-variant">
-        <details>
-          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.appleTitle")}</summary>
-          <p class="mt-2">{t("calendar.appleGuide")}</p>
-        </details>
-        <details>
-          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.outlookTitle")}</summary>
-          <p class="mt-2">{t("calendar.outlookGuide")}</p>
-        </details>
         <details>
           <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.googleTitle")}</summary>
           <p class="mt-2">{t("calendar.googleGuide")}</p>
@@ -77,12 +113,13 @@ const googleId = "dmaflq147netffr6sa06k06bim87ft08@import.calendar.google.com";
         <details>
           <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.previewTitle")}</summary>
           <p class="mt-2">{t("calendar.previewGuide")}</p>
-          <p id="calendar-preview-status" role="status" class="mt-2">{t("calendar.previewChecking")}</p>
-          <div id="calendar-preview-frame" data-frame-title={t("calendar.frameTitle")} data-status-available={t("calendar.previewConnected")} data-status-unavailable={t("calendar.previewUnavailable")} data-embed-url={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(googleId)}&ctz=Asia%2FShanghai`}></div>
+          <div id="calendar-preview-frame" data-frame-title={t("calendar.frameTitle")} data-embed-url={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(googleId)}&ctz=Asia%2FShanghai`}></div>
           <a href={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(googleId)}&ctz=Asia%2FShanghai`} target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.preview")}</a>
         </details>
       </div>
     </section>
+
+    <ImageLightbox id="calendar-image-lightbox" titleId="calendar-lightbox-title" zoomLabel={t("carousel.zoom")} closeLabel={t("carousel.close")} />
 
     <p class="text-body-medium text-on-surface-variant">{t("calendar.sourceNote")}
       <a href="https://uc.whu.edu.cn/xl.htm" target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.schoolCalendar")}</a>
@@ -92,18 +129,14 @@ const googleId = "dmaflq147netffr6sa06k06bim87ft08@import.calendar.google.com";
 </BaseLayout>
 
 <style>
-  .lt-calendar-years {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 0.75rem;
-  }
-  .lt-calendar-years :global(a) {
+  .lt-calendar-shot {
     display: block;
-    padding: 0.875rem 1rem;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 480px;
+    margin: 0 auto;
     border-radius: var(--lt-radius-control);
-    color: var(--lt-color-primary);
-    background-color: var(--lt-glass-subtle);
-    box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge);
   }
   input, select { color: var(--lt-color-on-surface); }
   select option { background: var(--lt-color-surface); }
