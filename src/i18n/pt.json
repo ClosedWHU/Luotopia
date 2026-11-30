@@ -487,6 +487,7 @@
   "community.inApp.body": "O fórum Abrigo antiaéreo de Luojia e as notas e avaliações das disciplinas já vêm integrados ao app; a aba do fórum pode ser ativada em Configurações → Navegação.",
   "community.inApp.features": "Publicações, comentários, anexos, reputação e rankings",
   "community.contributors.title": "Desenvolvedores",
+  "community.contributors.excludeTests": "Excluir código de testes",
   "community.contributors.subtitle": "Em ordem pelas linhas de código mantidas na versão atual.",
   "community.contributors.metricsTitle": "Sobre as métricas",
   "community.contributors.metricsBody": "Linhas adicionadas, modificadas e removidas são totais acumulados, sem commits de merge. Código mantido é a contribuição que ainda existe na versão atual. Linhas adicionadas e depois removidas são atribuídas a quem as criou, separadamente do total removido por quem as excluiu. — significa que o total acumulado não está disponível, não que seja zero. SLOC significa linhas de código-fonte; k significa mil e m ou M, milhão.",

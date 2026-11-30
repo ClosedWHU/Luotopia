@@ -496,6 +496,7 @@
   "community.inApp.features": "Posts, comments, attachments, reputation and leaderboards",
 
   "community.contributors.title": "Developers",
+  "community.contributors.excludeTests": "Exclude test code",
   "community.contributors.subtitle": "Ranked by source lines retained in the current version.",
   "community.contributors.metricsTitle": "About these metrics",
   "community.contributors.metricsBody": "Added, modified and deleted lines are cumulative totals from non-merge commits. Retained code is the contribution still present in the current version. Added then removed tracks the original author, separately from the remover's deleted-line total. — means cumulative data is unavailable, not zero. SLOC means source lines of code; k means thousand and m or M means million.",

@@ -496,6 +496,7 @@
   "community.inApp.features": "帖子、评论、附件、声望与排行榜",
 
   "community.contributors.title": "开发者",
+  "community.contributors.excludeTests": "排除测试代码",
   "community.contributors.subtitle": "按当前版本保留的源码行数排序。",
   "community.contributors.metricsTitle": "统计说明",
   "community.contributors.metricsBody": "新增、修改、删除为非合并提交的累计源码行数。保留代码是当前版本仍保留的贡献；新增后被删除的代码按原作者追溯，与删除者的累计删除不是同一指标。— 表示累计数据不可用，不是零。SLOC 表示源码行数，k 为千，m 或 M 为百万。",

@@ -487,6 +487,7 @@
   "community.inApp.body": "포럼 「뤄자 공습 대피소」와 과목 성적 및 후기는 앱에 내장되어 있습니다. 포럼 탭은 설정 → 탐색에서 켤 수 있습니다.",
   "community.inApp.features": "게시글, 댓글, 첨부, 평판과 순위표",
   "community.contributors.title": "개발자",
+  "community.contributors.excludeTests": "테스트 코드 제외",
   "community.contributors.subtitle": "현재 버전에 남아 있는 소스 코드 줄 수순입니다.",
   "community.contributors.metricsTitle": "집계 안내",
   "community.contributors.metricsBody": "추가·수정·삭제는 병합 커밋을 제외한 누적 코드 줄 수입니다. ‘남은 코드’는 현재 버전에 유지된 기여분입니다. 추가 후 삭제된 코드는 원 작성자에게 귀속하며 삭제자의 누적 삭제와 별도로 집계합니다. —는 누적 데이터를 사용할 수 없다는 뜻이며 0이 아닙니다. SLOC는 소스 코드 줄 수, k는 천, m 또는 M은 백만을 뜻합니다.",

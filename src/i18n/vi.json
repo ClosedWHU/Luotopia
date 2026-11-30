@@ -487,6 +487,7 @@
   "community.inApp.body": "Diễn đàn Nơi trú ẩn không kích Luojia và mục điểm, đánh giá học phần đã được tích hợp sẵn trong ứng dụng; có thể bật tab diễn đàn trong Cài đặt → Điều hướng.",
   "community.inApp.features": "Bài viết, bình luận, tệp đính kèm, uy tín và bảng xếp hạng",
   "community.contributors.title": "Nhà phát triển",
+  "community.contributors.excludeTests": "Loại trừ mã kiểm thử",
   "community.contributors.subtitle": "Xếp theo số dòng mã nguồn còn lại trong phiên bản hiện tại.",
   "community.contributors.metricsTitle": "Về các chỉ số",
   "community.contributors.metricsBody": "Số dòng thêm, sửa và xóa là tổng lũy kế, không tính commit hợp nhất. Mã còn lại là phần đóng góp vẫn có trong phiên bản hiện tại. Dòng được thêm rồi xóa được ghi nhận cho tác giả ban đầu, tách biệt với tổng số dòng do người xóa. — nghĩa là không có dữ liệu lũy kế, không phải bằng không. SLOC là số dòng mã nguồn; k là nghìn, m hoặc M là triệu.",

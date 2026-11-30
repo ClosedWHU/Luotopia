@@ -487,6 +487,7 @@
   "community.inApp.body": "El foro Refugio de Luojia y las notas y reseñas de cursos están integrados en la app. La pestaña del foro se activa en Ajustes → Navegación.",
   "community.inApp.features": "Publicaciones, comentarios, adjuntos, reputación y clasificaciones",
   "community.contributors.title": "Desarrolladores",
+  "community.contributors.excludeTests": "Excluir código de pruebas",
   "community.contributors.subtitle": "Ordenados por las líneas de código que conserva la versión actual.",
   "community.contributors.metricsTitle": "Sobre estas métricas",
   "community.contributors.metricsBody": "Las líneas añadidas, modificadas y eliminadas son totales acumulados de commits que no son merges. El código conservado es la contribución que sigue en la versión actual. Las líneas añadidas y luego eliminadas se atribuyen a su autor original, por separado del total eliminado por quien las borró. — indica que el total acumulado no está disponible, no que sea cero. SLOC son líneas de código fuente; k significa mil y m o M, un millón.",

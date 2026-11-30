@@ -143,7 +143,7 @@ tools/            # 构建脚本（热更新清单生成、量表清单生成、
 
 `ContributorsSection.astro` 与 App 共用 `/api/contributors`。该接口读取贡献者仓库最新
 Release 的报告，并通过 `caches.default` 缓存整理后的公共响应 5 分钟；缓存 key 按
-部署域名及报告仓库区分，不包含查询参数。没有 Cache API 的运行时继续正常回源。
+部署域名、报告仓库及测试代码范围区分，忽略无关查询参数。没有 Cache API 的运行时继续正常回源。
 错误响应不写入报告缓存。`npm run contributors:check` 验证缓存命中、上游失败和
 无缓存运行时的接口行为，并由 prebuild 执行。
 
@@ -154,6 +154,11 @@ metric v3 的卡片主指标为累计新增（绿色 `+`）、修改（橙色 `~
 字段。滚动升级期间读取 v2 报告时累计字段为 null，前端显示“—”，不伪造为零。
 完整响应缓存 key 含投影版本，避免沿用旧形状缓存。“新增后被移除”是另外的
 来源归属信息，不能与删除归属相加当作额外删除总量。
+
+贡献者页与 App 均默认开启“排除测试代码”。接口参数 `excludeTests=false` 选择
+`contributor-sloc.json`，默认或 `true` 选择 `contributor-sloc-no-tests.json`。
+报告缺失时返回错误，不用包含测试的数字冒充过滤结果。路径分类与历史重放由
+Contributors 仓库负责；客户端只切换报告。快速切换会取消旧请求，避免旧结果覆盖新选择。
 
 ## astro.config.mjs 里的几件事
 

@@ -30,6 +30,10 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
         <summary class="cursor-pointer">{t("community.contributors.metricsTitle")}</summary>
         <p class="mt-2">{t("community.contributors.metricsBody")}</p>
       </details>
+      <label class="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-3 text-body-medium text-on-surface">
+        <input type="checkbox" role="switch" checked data-contributors-exclude-tests class="size-5 shrink-0 accent-primary" />
+        {t("community.contributors.excludeTests")}
+      </label>
     </div>
 
     <p class="text-body-medium text-on-surface-variant" data-contributors-state="loading" role="status">
@@ -131,6 +135,7 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
       return `<span class="lt-contributor-number">${escapeHtml(sign + amount)}</span> <span class="lt-contributor-unit">${escapeHtml(unit)}</span>`;
     };
     if (!items.length) {
+      group.innerHTML = "";
       state.textContent = emptyText;
       state.hidden = false;
       return;
@@ -179,7 +184,9 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     const botState = document.querySelector<HTMLElement>('[data-contributors-state="bot"]');
     const page = document.querySelector<HTMLElement>("[data-contributors-page]");
     const loadingState = document.querySelector<HTMLElement>('[data-contributors-state="loading"]');
-    if (!humanGroup || !botGroup || !humanState || !botState || !page || !loadingState) return;
+    const excludeTests = document.querySelector<HTMLInputElement>("[data-contributors-exclude-tests]");
+    if (!humanGroup || !botGroup || !humanState || !botState || !page || !loadingState || !excludeTests) return;
+    const loadingText = loadingState.textContent;
     const commitsTemplate = page.dataset.contributorsCommits || "{count}";
     const labels = {
       locale: page.dataset.contributorsLocale || "zh-Hans",
@@ -192,20 +199,36 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     const errorText = page.dataset.contributorsError || "Error";
     const emptyText = page.dataset.contributorsEmpty || "";
 
-    fetch("/api/contributors", { signal })
+    let pending: AbortController | undefined;
+    signal.addEventListener("abort", () => pending?.abort(), { once: true });
+    const load = () => {
+      pending?.abort();
+      const request = new AbortController();
+      pending = request;
+      loadingState.textContent = loadingText;
+      loadingState.hidden = false;
+      humanGroup.innerHTML = "";
+      botGroup.innerHTML = "";
+      humanState.hidden = true;
+      botState.hidden = true;
+      fetch(`/api/contributors?excludeTests=${excludeTests.checked}`, { signal: request.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`contributors_${response.status}`);
         return response.json() as Promise<ContributorsResponse>;
       })
       .then((data) => {
+        if (request.signal.aborted) return;
         renderGroup(humanGroup, humanState, data.humanContributors || [], commitsTemplate, labels, emptyText);
         renderGroup(botGroup, botState, data.botContributors || [], commitsTemplate, labels, emptyText);
         loadingState.hidden = true;
       })
       .catch(() => {
-        if (signal.aborted) return;
+        if (request.signal.aborted) return;
         loadingState.textContent = errorText;
       });
+    };
+    excludeTests.addEventListener("change", load, { signal });
+    load();
   });
 </script>
 
