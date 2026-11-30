@@ -74,6 +74,36 @@ SDK 安装和 Flutter 初始化各限 15 分钟，HAP 构建限 45 分钟，鸿�
 Release 同时上传 `HARMONYOS-SIDELOAD.txt`，其安装指引先区分 unsigned 和设备授权的
 signed 包，再说明签名、安装及续期。该说明上传失败会使发布步骤失败。
 
+### Google Play 发布
+
+`app-release.yml` 选择 Android `aab` 或 `both` 时，将正式 AAB 保存到 App 私有仓库的
+`symbols-X.Y.Z-1234` Release（`luotopia-X.Y.Z-1234-android.aab`），与其他构建符号
+同处保存，不上传公开仓库 Release 或 Actions artifact。配置仓库
+secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` 后自动提交 Play；未配置时只保存构建文件。
+服务账号需要对应应用的 Play 发布权限，并启用 Android Publisher API。
+默认预发布走 `beta`，正式版走 `production`；仓库变量 `GOOGLE_PLAY_TRACK` 可指定轨道。
+提交状态为 `completed`，正式轨道会提交完整发布并进入 Google 的审核/发布流程。
+
+发布名称为 `vX.Y.Z+1234`。更新说明复用 `release-notes-i18n.json` 的英文翻译和当前
+Release 中文原文，各取第一个正文段落，去除 Markdown。中文预算 450、英文 490 个
+UTF-16 单元；超预算按比例保留开头并以 `…` 结尾，不切断字素簇，低于 Play 每语言
+500 字符的上限。发布名称与更新说明仅在 runner 内生成临时 API 请求文件，
+不作为 Release 附件上传。翻译缺失或对应旧正文时，
+Play 提交失败，修复翻译后可以重发。
+
+重发同一 tag：开启 `build_android`、选择 `android_packages=aab`，关闭其他不需要的
+平台并保持 `rebuild=false`；会从私有 symbols Release 下载已有 AAB 并跳过构建。
+不需要填写原 workflow run ID。`rebuild=true` 强制重建所选包并覆盖对应 Release 文件；APK、AAB 独立
+判断复用。Play 已接收的 versionCode 只能复用摘要一致的文件；不同文件必须增加
+`+1234` 构建号，不能用 GitHub 附件覆盖来绕过 Play 的唯一版本规则。
+
+公开 Release 只保存 APK 和更新说明等公开分发文件。AAB 可携带原生符号元数据，
+与独立 Dart 反混淆符号一样只存私有 App Release；公开仓库 Actions artifact 同样
+不是私密存储。服务账号 JSON 和签名私钥不得加入任何公开附件。
+
+相关检查：`actionlint .github/workflows/app-release.yml`、
+`node --test tools/prepare-play-release.test.mjs`。
+
 `functions/lib/github-releases.ts` 的 `mapReleaseAsset()` 为 App 与 CLI 提供同一套
 资产字段；CLI 的二进制文件为 `format: "binary"`，校验文件为
 `format: "checksum"`、`meta: true`。CLI 页面正文在 `CliPage.astro`，各语言路由只负责挂载。

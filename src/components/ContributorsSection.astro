@@ -26,16 +26,21 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
       <p class="text-body-large text-on-surface-variant">
         {t("community.contributors.subtitle")}
       </p>
+      <details class="mt-3 text-body-small text-on-surface-variant">
+        <summary class="cursor-pointer">{t("community.contributors.metricsTitle")}</summary>
+        <p class="mt-2">{t("community.contributors.metricsBody")}</p>
+      </details>
     </div>
 
+    <p class="text-body-medium text-on-surface-variant" data-contributors-state="loading" role="status">
+      {t("community.contributors.loading")}
+    </p>
     <div class="lt-contributors-groups">
       <section class="lt-contributors-panel" aria-labelledby="community-contributors-human-title">
         <h3 id="community-contributors-human-title" class="text-title-medium text-on-surface mb-4">
           {t("community.contributors.humans")}
         </h3>
-        <p class="text-body-medium text-on-surface-variant" data-contributors-state="human">
-          {t("community.contributors.loading")}
-        </p>
+        <p class="text-body-medium text-on-surface-variant" data-contributors-state="human" hidden></p>
         <div class="lt-contributors-list" data-contributors-group="human"></div>
       </section>
 
@@ -43,9 +48,7 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
         <h3 id="community-contributors-bot-title" class="text-title-medium text-on-surface mb-4">
           {t("community.contributors.bots")}
         </h3>
-        <p class="text-body-medium text-on-surface-variant" data-contributors-state="bot">
-          {t("community.contributors.loading")}
-        </p>
+        <p class="text-body-medium text-on-surface-variant" data-contributors-state="bot" hidden></p>
         <div class="lt-contributors-list" data-contributors-group="bot"></div>
       </section>
     </div>
@@ -129,6 +132,7 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     };
     if (!items.length) {
       state.textContent = emptyText;
+      state.hidden = false;
       return;
     }
     state.textContent = "";
@@ -174,7 +178,8 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     const humanState = document.querySelector<HTMLElement>('[data-contributors-state="human"]');
     const botState = document.querySelector<HTMLElement>('[data-contributors-state="bot"]');
     const page = document.querySelector<HTMLElement>("[data-contributors-page]");
-    if (!humanGroup || !botGroup || !humanState || !botState || !page) return;
+    const loadingState = document.querySelector<HTMLElement>('[data-contributors-state="loading"]');
+    if (!humanGroup || !botGroup || !humanState || !botState || !page || !loadingState) return;
     const commitsTemplate = page.dataset.contributorsCommits || "{count}";
     const labels = {
       locale: page.dataset.contributorsLocale || "zh-Hans",
@@ -195,11 +200,11 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
       .then((data) => {
         renderGroup(humanGroup, humanState, data.humanContributors || [], commitsTemplate, labels, emptyText);
         renderGroup(botGroup, botState, data.botContributors || [], commitsTemplate, labels, emptyText);
+        loadingState.hidden = true;
       })
       .catch(() => {
         if (signal.aborted) return;
-        humanState.textContent = errorText;
-        botState.textContent = errorText;
+        loadingState.textContent = errorText;
       });
   });
 </script>

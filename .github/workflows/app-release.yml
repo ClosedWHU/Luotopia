@@ -199,6 +199,7 @@ jobs:
       build_android: ${{ steps.ctx.outputs.build_android }}
       android_abis: ${{ steps.ctx.outputs.android_abis }}
       android_packages: ${{ steps.ctx.outputs.android_packages }}
+      android_build_packages: ${{ steps.ctx.outputs.android_build_packages }}
       build_windows: ${{ steps.ctx.outputs.build_windows }}
       windows_archs: ${{ steps.ctx.outputs.windows_archs }}
       build_macos: ${{ steps.ctx.outputs.build_macos }}
@@ -320,27 +321,27 @@ jobs:
           # set rebuilds the whole platform. rebuild=true forces fresh builds
           # (uploads are --clobber, so they replace the old assets). Release
           # events see a release with no assets yet, so nothing skips there.
-          # The Play AAB and the Store MSIX are workflow artifacts, not
-          # release assets: a reused Android/Windows leg does not regenerate
-          # them — fetch those from the original run (store-submit can pull
-          # the MSIXs cross-run via msix_run_id).
+          # APKs come from the public release; AABs from the private symbols release.
+          # Store MSIXs still use cross-run workflow artifacts via msix_run_id.
           REUSE_ANDROID=false
           REUSE_WINDOWS=false
           REUSE_MACOS=false
           REUSE_LINUX=false
           ASSETS=""
+          ANDROID_BUILD_LIST="$ANDROID_PACKAGE_LIST"
           if [ "$REBUILD" != true ]; then
             ASSETS=$(gh release view "$TAG" --repo "$TARGET" --json assets -q '.assets[].name' 2>/dev/null || true)
           fi
           if [ -n "$ASSETS" ]; then
             if [ "$BUILD_ANDROID" = true ]; then
-              want=3
-              if [ "$ANDROID_ABIS" != all ]; then
-                want=$(tr ',' '\n' <<<"$ANDROID_ABIS" | grep -c .)
+              if [ "$ANDROID_ABIS" = all ]; then ABIS="arm64-v8a armeabi-v7a x86_64"; else ABIS="${ANDROID_ABIS//,/ }"; fi
+              APK_PRESENT=true
+              for abi in $ABIS; do
+                grep -qxF "app-${abi}-direct-release.apk" <<<"$ASSETS" || APK_PRESENT=false
+              done
+              if [ "$APK_PRESENT" = true ]; then
+                ANDROID_BUILD_LIST=$(jq -c 'map(select(. != "apk"))' <<<"$ANDROID_BUILD_LIST")
               fi
-              got=$(grep -cF -- '-release.apk' <<<"$ASSETS" || true)
-              # if/fi, not `[ ] &&`: a false && would exit the step under set -e.
-              if [ "$got" -ge "$want" ]; then REUSE_ANDROID=true; fi
             fi
             if [ "$BUILD_WINDOWS" = true ]; then
               REUSE_WINDOWS=true
@@ -368,12 +369,22 @@ jobs:
                 done
               done
             fi
-            for pair in "android=$REUSE_ANDROID" "windows=$REUSE_WINDOWS" "macos=$REUSE_MACOS" "linux=$REUSE_LINUX"; do
-              if [ "${pair#*=}" = true ]; then
-                echo "::notice::reusing the existing ${pair%%=*} release assets; dispatch with rebuild=true to force fresh builds"
-              fi
-            done
           fi
+          if [ "$REBUILD" != true ] && [ "$BUILD_ANDROID" = true ]; then
+            SAFE_TAG="${TAG#v}"
+            SAFE_TAG="${SAFE_TAG//+/-}"
+            PRIVATE_ASSETS=$(GH_TOKEN="$APP_TOKEN" gh release view "symbols-${SAFE_TAG}" \
+              --repo "$APP_REPO" --json assets -q '.assets[].name' 2>/dev/null || true)
+            if grep -qxF "luotopia-${SAFE_TAG}-android.aab" <<<"$PRIVATE_ASSETS"; then
+              ANDROID_BUILD_LIST=$(jq -c 'map(select(. != "aab"))' <<<"$ANDROID_BUILD_LIST")
+            fi
+          fi
+          if [ "$ANDROID_BUILD_LIST" = '[]' ]; then REUSE_ANDROID=true; fi
+          for pair in "android=$REUSE_ANDROID" "windows=$REUSE_WINDOWS" "macos=$REUSE_MACOS" "linux=$REUSE_LINUX"; do
+            if [ "${pair#*=}" = true ]; then
+              echo "::notice::reusing the existing ${pair%%=*} release assets; dispatch with rebuild=true to force fresh builds"
+            fi
+          done
           APPLE_ACTION="${APPLE_ACTION:-build}"
           case "$APPLE_ACTION" in build|distribute|status) ;; *) echo "::error::Unknown Apple action"; exit 1 ;; esac
           STRIPPED="${TAG#v}"
@@ -434,6 +445,7 @@ jobs:
           echo "build_android=$BUILD_ANDROID" >> "$GITHUB_OUTPUT"
           echo "android_abis=$ANDROID_ABIS" >> "$GITHUB_OUTPUT"
           echo "android_packages=$ANDROID_PACKAGE_LIST" >> "$GITHUB_OUTPUT"
+          echo "android_build_packages=$ANDROID_BUILD_LIST" >> "$GITHUB_OUTPUT"
           echo "build_windows=$BUILD_WINDOWS" >> "$GITHUB_OUTPUT"
           echo "windows_archs=$WINDOWS_ARCHS" >> "$GITHUB_OUTPUT"
           echo "build_macos=$BUILD_MACOS" >> "$GITHUB_OUTPUT"
@@ -815,11 +827,11 @@ jobs:
     # the short bundle build behind the 20-minute split build.
     name: Android ${{ matrix.package == 'aab' && 'Play AAB' || 'signed split APKs' }}
     needs: context
-    if: needs.context.outputs.build_android == 'true' && needs.context.outputs.reuse_android != 'true'
+    if: needs.context.outputs.build_android == 'true' && needs.context.outputs.android_build_packages != '[]'
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.context.outputs.android_packages) }}
+        package: ${{ fromJSON(needs.context.outputs.android_build_packages) }}
     runs-on: ubuntu-24.04
     permissions:
       # contents: write — uploads the APKs to this repo's release with GITHUB_TOKEN.
@@ -1261,15 +1273,6 @@ jobs:
             echo "apkanalyzer NOT FOUND at $APKANALYZER"
           fi
 
-      - name: Upload the rejected AAB for inspection
-        if: failure() && steps.aab.outcome == 'failure' && matrix.package == 'aab'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: play-aab-rejected-debug
-          path: build/app/outputs/bundle/playRelease/*.aab
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Publish AAB Dart symbols (private app release)
         if: matrix.package == 'aab'
         env:
@@ -1289,17 +1292,13 @@ jobs:
           fi
           rm -f "$OUT"
 
-      # Like the Store MSIX, the AAB is a store-submission payload rather than
-      # a user-installable artifact, so it ships as a workflow artifact and
-      # never as a public release asset.
-      - name: Upload Play AAB (workflow artifact)
+      - name: Upload Play AAB to private symbols release
         if: matrix.package == 'aab'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: play-aab-${{ needs.context.outputs.build_name }}-${{ needs.context.outputs.build_number }}
-          path: dist/${{ steps.aab.outputs.aab_name }}
-          if-no-files-found: error
-          retention-days: 90
+        env:
+          GH_TOKEN: ${{ env.APP_TOKEN }}
+          SYMBOLS_TAG: ${{ needs.context.outputs.symbols_tag }}
+          AAB_NAME: ${{ steps.aab.outputs.aab_name }}
+        run: gh release upload "$SYMBOLS_TAG" "dist/$AAB_NAME" --repo "$APP_REPO" --clobber
 
       - name: Scrub signing material
         if: always()
@@ -2040,15 +2039,16 @@ jobs:
           # asset was generated from, re-running DeepL would burn ~10 calls
           # per dispatch to reproduce the same file — reuse it (it is already
           # on the release, so there is nothing to re-upload either). An
-          # incomplete previous asset is still reused for platform retries;
-          # an asset without sourceSha256
+          # incomplete previous asset is reused only if English is available
+          # for the bilingual Play submission; otherwise retry translation.
+          # An asset without sourceSha256
           # predates the fingerprint and re-translates once.
           if gh release download "$TAG" --repo "$TARGET_REPO" \
                --pattern release-notes-i18n.json --dir prev --clobber >/dev/null 2>&1 &&
              [ -f prev/release-notes-i18n.json ]; then
             current=$(sha256sum body.md | cut -d' ' -f1)
             if jq -e --arg h "$current" \
-                 '.sourceSha256 == $h' \
+                 '.sourceSha256 == $h and (.locales.en.body | type == "string")' \
                  prev/release-notes-i18n.json >/dev/null; then
               echo "::notice::$TAG notes unchanged since the attached translation; reusing it without calling DeepL"
               exit 0
@@ -2071,6 +2071,81 @@ jobs:
           gh release upload "$TAG" release-notes-i18n.json \
             --repo "$TARGET_REPO" --clobber
           echo "::notice::published release-notes-i18n.json to $TARGET_REPO@$TAG"
+
+  play-submit:
+    name: Submit AAB to Google Play
+    needs: [context, android, translate-notes]
+    if: >-
+      !cancelled() && needs.context.result == 'success' &&
+      needs.context.outputs.build_android == 'true' &&
+      contains(fromJSON(needs.context.outputs.android_packages), 'aab') &&
+      (needs.android.result == 'success' || needs.android.result == 'skipped') &&
+      needs.translate-notes.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: google-play-submit
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.context.outputs.tag }}
+      TARGET_REPO: ${{ needs.context.outputs.target_repo }}
+      PLAY_TRACK: ${{ vars.GOOGLE_PLAY_TRACK || (needs.context.outputs.prerelease == 'true' && 'beta' || 'production') }}
+    steps:
+      - name: Check Play secret
+        id: config
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not set; skipping Play submission'
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Download bundle from private symbols release
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+          SYMBOLS_TAG: ${{ needs.context.outputs.symbols_tag }}
+        run: |
+          set -euo pipefail
+          SAFE_TAG="${TAG#v}"
+          SAFE_TAG="${SAFE_TAG//+/-}"
+          gh release download "$SYMBOLS_TAG" --repo "$APP_REPO" \
+            --pattern "luotopia-${SAFE_TAG}-android.aab" --dir play
+
+      - name: Prepare bilingual release notes
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$TARGET_REPO" --json body -q .body > play/body.md
+          gh release download "$TAG" --repo "$TARGET_REPO" \
+            --pattern release-notes-i18n.json --dir play
+          node tools/prepare-play-release.mjs "$TAG" play
+
+      - uses: actions/setup-python@v6
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          python-version: '3.13'
+
+      - name: Install Play API client
+        if: steps.config.outputs.enabled == 'true'
+        run: python -m pip install google-api-python-client==2.187.0 google-auth==2.43.0
+
+      - name: Upload or reuse bundle and commit Play release
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python .github/scripts/submit_play.py
 
   # Microsoft Store submission.
   #

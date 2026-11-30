@@ -73,15 +73,16 @@ export const comparisonGroups: readonly ComparisonGroup[] = [
   {
     id: "services",
     title: "comparison.group.services",
+    note: "comparison.note.services",
     rows: [
       { label: "features.item.notifications.title", luotopia: { status: "nativeWeb", note: "comparison.cell.workflow" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.enrollment", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.certificates", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.finance", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.research", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.career", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.access", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
-      { label: "comparison.row.repairs", luotopia: { status: "unsupported", note: "comparison.cell.portal" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.enrollment", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.certificates", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.finance", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.research", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.career", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.access", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
+      { label: "comparison.row.repairs", luotopia: { status: "unsupported" }, smartLuojia: { status: "web" } },
     ],
   },
   {

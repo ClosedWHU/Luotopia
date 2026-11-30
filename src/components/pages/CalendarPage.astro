@@ -1,0 +1,115 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../PageHeader.astro";
+import Icon from "../Icon.astro";
+import { resolveLocale, useTranslations } from "../../i18n/ui";
+
+const t = useTranslations(resolveLocale(Astro.currentLocale));
+
+const origin = "https://calendar.whu.sb";
+const subscription = "webcal://calendar.whu.sb/all.ics";
+const googleId = "dmaflq147netffr6sa06k06bim87ft08@import.calendar.google.com";
+---
+
+<BaseLayout title={t("calendar.title")} description={t("calendar.description")}>
+  <PageHeader title={t("calendar.title")} subtitle={t("calendar.subtitle")} />
+  <div id="lt-calendar" data-origin={origin} data-copy-success={t("calendar.copySuccess")} data-copy-failure={t("calendar.copyFailure")} data-loading={t("calendar.loading")} data-load-error={t("calendar.loadError")} data-year-label={t("calendar.yearLabel")} class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-6">
+    <section id="download" aria-labelledby="calendar-download-title" class="glass rounded-card p-6 sm:p-8">
+      <h2 id="calendar-download-title" class="text-headline-small mb-4">{t("calendar.downloadTitle")}</h2>
+      <div class="flex flex-wrap gap-3">
+        <a href={`${origin}/all.ics`} class="filled-glass state-layer inline-flex items-center gap-2 rounded-control px-5 py-3 text-label-large no-underline">
+          <Icon name="download" />{t("calendar.downloadAll")}
+        </a>
+        <a href={subscription} class="lt-inset state-layer inline-flex items-center gap-2 rounded-control px-5 py-3 text-label-large text-primary no-underline">
+          <Icon name="event_repeat" />{t("calendar.subscribe")}
+        </a>
+      </div>
+      <p class="text-body-medium text-on-surface-variant mt-4 mb-3">{t("calendar.importNote")}</p>
+      <label for="calendar-subscription" class="text-title-small">{t("calendar.subscriptionUrl")}</label>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <input id="calendar-subscription" class="lt-inset rounded-control px-3 py-3 text-body-medium flex-1 min-w-0" type="text" readonly value={subscription} />
+        <button id="calendar-copy" type="button" class="lt-inset state-layer rounded-control px-4 py-3 text-label-large text-primary">{t("calendar.copy")}</button>
+      </div>
+      <p id="calendar-copy-status" role="status" class="text-body-medium text-on-surface-variant mt-2"></p>
+    </section>
+
+    <section aria-labelledby="calendar-years-title" class="glass rounded-card p-6 sm:p-8">
+      <h2 id="calendar-years-title" class="text-headline-small mb-4">{t("calendar.yearsTitle")}</h2>
+      <p id="calendar-years-status" role="status" class="text-body-medium text-on-surface-variant">{t("calendar.loading")}</p>
+      <button id="calendar-retry" type="button" hidden class="lt-inset state-layer rounded-control px-4 py-3 text-label-large text-primary mt-3">{t("calendar.retry")}</button>
+      <noscript><p class="text-body-medium">{t("calendar.noScript")}</p></noscript>
+      <div id="calendar-years-content" hidden>
+        <ul id="calendar-years" class="lt-calendar-years"></ul>
+        <details class="mt-6">
+          <summary class="cursor-pointer text-title-medium text-primary py-2">{t("calendar.rangeTitle")}</summary>
+          <div class="flex flex-wrap items-end gap-3 mt-3">
+            <label class="text-title-small flex flex-col gap-2">{t("calendar.startYear")}
+              <select id="calendar-start" class="lt-inset rounded-control px-3 py-3 text-body-medium"></select>
+            </label>
+            <label class="text-title-small flex flex-col gap-2">{t("calendar.endYear")}
+              <select id="calendar-end" class="lt-inset rounded-control px-3 py-3 text-body-medium"></select>
+            </label>
+            <a id="calendar-range" class="filled-glass state-layer inline-flex items-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
+          </div>
+          <p class="text-body-medium text-on-surface-variant mt-3">{t("calendar.rangeNote")}</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="guide" aria-labelledby="calendar-guide-title" class="glass rounded-card p-6 sm:p-8">
+      <h2 id="calendar-guide-title" class="text-headline-small mb-3">{t("calendar.guideTitle")}</h2>
+      <div class="space-y-3 text-body-medium text-on-surface-variant">
+        <details>
+          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.appleTitle")}</summary>
+          <p class="mt-2">{t("calendar.appleGuide")}</p>
+        </details>
+        <details>
+          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.outlookTitle")}</summary>
+          <p class="mt-2">{t("calendar.outlookGuide")}</p>
+        </details>
+        <details>
+          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.googleTitle")}</summary>
+          <p class="mt-2">{t("calendar.googleGuide")}</p>
+          <div class="flex flex-wrap gap-x-5 gap-y-3 mt-3">
+            <a href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.googleSettings")}</a>
+          </div>
+        </details>
+        <details>
+          <summary class="cursor-pointer text-title-medium text-on-surface py-2">{t("calendar.previewTitle")}</summary>
+          <p class="mt-2">{t("calendar.previewGuide")}</p>
+          <p id="calendar-preview-status" role="status" class="mt-2">{t("calendar.previewChecking")}</p>
+          <div id="calendar-preview-frame" data-frame-title={t("calendar.frameTitle")} data-status-available={t("calendar.previewConnected")} data-status-unavailable={t("calendar.previewUnavailable")} data-embed-url={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(googleId)}&ctz=Asia%2FShanghai`}></div>
+          <a href={`https://calendar.google.com/calendar/embed?src=${encodeURIComponent(googleId)}&ctz=Asia%2FShanghai`} target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.preview")}</a>
+        </details>
+      </div>
+    </section>
+
+    <p class="text-body-medium text-on-surface-variant">{t("calendar.sourceNote")}
+      <a href="https://uc.whu.edu.cn/xl.htm" target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.schoolCalendar")}</a>
+      <a href="https://github.com/ClosedWHU/WHU-Calendar" target="_blank" rel="noopener noreferrer" class="text-primary underline">{t("calendar.repository")}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .lt-calendar-years {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.75rem;
+  }
+  .lt-calendar-years :global(a) {
+    display: block;
+    padding: 0.875rem 1rem;
+    border-radius: var(--lt-radius-control);
+    color: var(--lt-color-primary);
+    background-color: var(--lt-glass-subtle);
+    box-shadow: inset 0 0 0 0.6px var(--lt-glass-edge);
+  }
+  input, select { color: var(--lt-color-on-surface); }
+  select option { background: var(--lt-color-surface); }
+  section { scroll-margin-top: 7rem; }
+</style>
+
+<script>
+  import "../../scripts/calendar";
+</script>

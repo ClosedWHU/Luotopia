@@ -23,9 +23,9 @@ interface ResourceItem {
 /* Navigation is the site's content; download already has the header CTA. */
 const nav: NavItem[] = [
   { href: routeUrl(locale, "home"), label: t("nav.home") },
-  { href: routeUrl(locale, "features"), label: t("footer.nav.features") },
-  { href: routeUrl(locale, "community"), label: t("footer.nav.community") },
-  { href: "/docs/", label: t("footer.nav.docs") },
+  { href: routeUrl(locale, "features"), label: t("nav.features") },
+  { href: routeUrl(locale, "community"), label: t("nav.community") },
+  { href: "/docs/", label: t("nav.docs") },
 ];
 
 /*
@@ -38,6 +38,7 @@ const nav: NavItem[] = [
  * names its zone (UTC+8) because nothing on the line says where the clock is.
  */
 const resources: ResourceItem[] = [
+  { href: "/calendar/", label: t("footer.resources.calendar") },
   { href: routeUrl(locale, "status"), label: t("footer.resources.status") },
   { href: routeUrl(locale, "brand"), label: t("footer.resources.brand") },
   { href: routeUrl(locale, "legal"), label: t("footer.resources.legal") },

@@ -131,12 +131,9 @@ const i18n = {
   cardToday: t("status.card.today"),
   cardSr: t("status.card.sr"),
   emptyTitle: t("status.empty.title"),
-  emptyDesc: t("status.empty.desc"),
   errorTitle: t("status.error.title"),
   errorMeta: t("status.error.meta"),
-  errorCardTitle: t("status.error.cardTitle"),
   errorRetry: t("status.error.retry"),
-  errorHttpStatus: t("status.error.httpStatus"),
   toastRefreshFailed: t("status.toast.refreshFailed"),
   toastThrottled: t("status.toast.throttled"),
   tipHead: t("status.tip.head"),
@@ -165,7 +162,7 @@ const i18n = {
 ---
 
 <BaseLayout title={t("status.title")} description={t("status.description")}>
-  <PageHeader title={t("status.header")} subtitle={t("status.subtitle")} />
+  <PageHeader title={t("status.header")} />
 
   <section
     class="lt-st-page relative pb-24 px-4"
@@ -209,12 +206,9 @@ const i18n = {
     data-i18n-card-today={i18n.cardToday}
     data-i18n-card-sr={i18n.cardSr}
     data-i18n-empty-title={i18n.emptyTitle}
-    data-i18n-empty-desc={i18n.emptyDesc}
     data-i18n-error-title={i18n.errorTitle}
     data-i18n-error-meta={i18n.errorMeta}
-    data-i18n-error-card-title={i18n.errorCardTitle}
     data-i18n-error-retry={i18n.errorRetry}
-    data-i18n-error-http-status={i18n.errorHttpStatus}
     data-i18n-toast-refresh-failed={i18n.toastRefreshFailed}
     data-i18n-toast-throttled={i18n.toastThrottled}
     data-i18n-tip-head={i18n.tipHead}
@@ -260,9 +254,7 @@ const i18n = {
             </span>
             <div class="min-w-0">
               <h2 class="text-headline-small text-on-surface" data-role="title">{t("status.loading.title")}</h2>
-              <p class="mt-1 text-body-medium text-on-surface-variant" data-role="desc">
-                {t("status.loading.desc")}
-              </p>
+              <p class="mt-1 text-body-medium text-on-surface-variant" data-role="desc" hidden></p>
               <div class="mt-3 flex flex-wrap gap-1.5" data-role="chips"></div>
             </div>
           </div>
@@ -985,12 +977,9 @@ const i18n = {
       cardToday: dataset.i18nCardToday ?? "",
       cardSr: dataset.i18nCardSr ?? "",
       emptyTitle: dataset.i18nEmptyTitle ?? "",
-      emptyDesc: dataset.i18nEmptyDesc ?? "",
       errorTitle: dataset.i18nErrorTitle ?? "",
       errorMeta: dataset.i18nErrorMeta ?? "",
-      errorCardTitle: dataset.i18nErrorCardTitle ?? "",
       errorRetry: dataset.i18nErrorRetry ?? "",
-      errorHttpStatus: dataset.i18nErrorHttpStatus ?? "",
       toastRefreshFailed: dataset.i18nToastRefreshFailed ?? "",
       toastThrottled: dataset.i18nToastThrottled ?? "",
       tipHead: dataset.i18nTipHead ?? "",
@@ -1351,7 +1340,6 @@ const i18n = {
       if (snapshot.groups.length === 0) {
         groupsEl!.innerHTML = `<div class="lt-st-group glass rounded-group p-8 text-center">
           <p class="text-title-medium text-on-surface">${escapeHtml(copy.emptyTitle)}</p>
-          <p class="mt-1.5 text-body-medium text-on-surface-variant">${escapeHtml(copy.emptyDesc)}</p>
         </div>`;
         groupsEl!.setAttribute("aria-busy", "false");
         return;
@@ -1384,14 +1372,15 @@ const i18n = {
        */
       if (live) live.textContent = titles[state] ?? titles.unknown;
       if (descEl) {
+        descEl.hidden = false;
         descEl.textContent =
           state === "up"
-            ? fill(copy.overviewDescAllUp, { active: s.active, time: fmtClock(snapshot!.generatedAt) })
+            ? fill(copy.overviewDescAllUp, { time: fmtClock(snapshot!.generatedAt) })
             : fill(copy.overviewDescPartial, { up: s.up, active: s.active, time: fmtClock(snapshot!.generatedAt) });
       }
 
       const chips: string[] = [];
-      if (s.up > 0) chips.push(chipHtml("up", fill(copy.overviewChipUp, { count: s.up })));
+      if (s.up > 0 && state !== "up") chips.push(chipHtml("up", fill(copy.overviewChipUp, { count: s.up })));
       if (s.down > 0) chips.push(chipHtml("down", fill(copy.overviewChipDown, { count: s.down })));
       if (s.degraded > 0) chips.push(chipHtml("degraded", fill(copy.overviewChipDegraded, { count: s.degraded })));
       if (s.pending > 0) chips.push(chipHtml("pending", fill(copy.overviewChipPending, { count: s.pending })));
@@ -1419,23 +1408,17 @@ const i18n = {
       }
     }
 
-    function renderError(message: string) {
+    function renderError() {
       // "unknown", not "down": the monitoring feed is what failed, and painting
       // that red would claim an outage the page has no evidence for.
       overview!.dataset.state = "unknown";
       if (titleEl) titleEl.textContent = copy.errorTitle;
       if (live) live.textContent = copy.errorTitle;
-      if (descEl) descEl.textContent = message;
+      if (descEl) descEl.hidden = true;
       if (chipsEl) chipsEl.innerHTML = "";
       if (metaEl) metaEl.textContent = copy.errorMeta;
-      /* `message` is the API's own, unlocalised on purpose — it is operator-facing
-       * text written by `functions/api/status.ts` (the 503 `not_configured` card
-       * shows exactly that), and escaping it is the page's job, not translating
-       * it. Everything around it is site copy. */
       groupsEl!.innerHTML = `<div class="lt-st-group glass rounded-group p-8 text-center">
-        <p class="text-title-medium text-on-surface">${escapeHtml(copy.errorCardTitle)}</p>
-        <p class="mt-1.5 text-body-medium text-on-surface-variant">${escapeHtml(message)}</p>
-        <button type="button" id="status-retry" class="lt-st-btn state-layer lt-inset-raised rounded-control mt-5 inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-primary cursor-pointer border-none">${escapeHtml(copy.errorRetry)}</button>
+        <button type="button" id="status-retry" class="lt-st-btn state-layer lt-inset-raised rounded-control inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-primary cursor-pointer border-none">${escapeHtml(copy.errorRetry)}</button>
       </div>`;
       groupsEl!.setAttribute("aria-busy", "false");
       const retry = document.getElementById("status-retry");
@@ -1527,10 +1510,10 @@ const i18n = {
       setRefreshing(true);
       try {
         const response = await fetchWithTimeout(fresh ? "/api/status?fresh=1" : "/api/status", 15000);
-        const payload = (await response.json().catch(() => null)) as (StatusSnapshot & { error?: string; message?: string }) | null;
+        const payload = (await response.json().catch(() => null)) as (StatusSnapshot & { error?: string }) | null;
         if (requestId !== loadId || signal.aborted) return;
         if (!response.ok || !payload || payload.error || !payload.groups) {
-          throw new Error(payload?.message || fill(copy.errorHttpStatus, { status: response.status }));
+          throw new Error("status_unavailable");
         }
         prepareFormatters(payload.timeZone);
         snapshot = payload;
@@ -1538,16 +1521,15 @@ const i18n = {
         remaining = REFRESH_SECONDS;
         renderAll();
         paintCountdown();
-      } catch (error) {
+      } catch {
         if (requestId !== loadId || signal.aborted) return;
-        const message = error instanceof Error ? error.message : String(error);
         // With data already on screen a failed poll is a footnote, not a
         // takeover: keep the cards and say so.
         if (snapshot) {
           toast(copy.toastRefreshFailed);
           remaining = REFRESH_SECONDS;
         } else {
-          renderError(message);
+          renderError();
           remaining = 30;
         }
         paintCountdown();

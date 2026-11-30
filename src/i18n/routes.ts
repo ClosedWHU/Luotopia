@@ -31,6 +31,7 @@ export const ROUTES = {
   features: "/features",
   download: "/download",
   cli: "/cli",
+  calendar: "/calendar",
   community: "/community",
   status: "/status",
   brand: "/brand",
