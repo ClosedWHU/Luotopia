@@ -263,6 +263,11 @@ export async function onRequest(context: Context): Promise<Response> {
   const url = new URL(request.url);
   const host = url.host;
 
+  // Caddy owns the Open Data API. If DNS points here, never serve site pages or redirects.
+  if (url.hostname === "data.whu.sb") {
+    return plainTextNotFound(url.pathname, request.method);
+  }
+
   if (host === DEEPLINK_DOMAIN) {
     const path = url.pathname;
     // Association files must be served byte-exact at their canonical path:

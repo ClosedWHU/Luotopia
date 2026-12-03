@@ -236,6 +236,14 @@ curl -s https://www.whu.sb/404 | head -c 120       # 404 页面本体
 Host 一律 302 到 `https://www.whu.sb`（保留 path 与 query）。新增域名要同时改这里，
 否则会被重定向走。
 
+### 开放数据域名（data.whu.sb）
+
+门户由 Pages 提供，简体中文入口为 `https://www.whu.sb/open-data/`，其他语种沿用主站的语言前缀。
+`data.whu.sb` 的 DNS 应指向后端主机，由 Caddy 将请求转给 `127.0.0.1:10010` 的 Luotopia-server。
+该主机名只提供开放数据目录（`/`、`/v1/datasets`）、数据接口及对应的 `/docs` 和 `/openapi.json`。
+账户、管理和凭据注册路由均返回 404。凭据管理通过 `luotopia.whu.sb` 深链进入 App。
+若 API 域名误接入 Pages，中间件会在语言协商和静态资源处理前返回 404。
+
 ### 语言协商
 
 站点是纯静态的、没有 SSR，所以 `Accept-Language` 只能在边缘读——`Astro.preferredLocale`

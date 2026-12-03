@@ -1,0 +1,158 @@
+---
+import { Code } from "astro:components";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../PageHeader.astro";
+import Icon from "../Icon.astro";
+import ExampleTabs from "../PlatformTabs.astro";
+import {
+  datasets, exampleGroups, OPEN_DATA_ORIGIN, OPEN_DATA_V1_BASE, OPEN_DATA_DOCS_URL,
+  OPEN_DATA_OPENAPI_URL, OPEN_DATA_APP_KEY_DEEPLINK,
+} from "../../config/openData";
+import { resolveLocale, routeUrl, useTranslations } from "../../i18n/ui";
+import "../../styles/download.css";
+
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const tabs = exampleGroups.map(({ id, label, icon }) => ({ id, name: t(label), icon }));
+const steps = ["openData.signIn", "openData.bind", "openData.issue"] as const;
+const copyButton = "state-layer cursor-pointer rounded-full px-3 py-2 text-label-medium text-primary";
+---
+
+<BaseLayout title={t("openData.pageTitle")} description={t("openData.intro")}>
+  <main id="open-data" data-copied={t("cli.copied")} data-failed={t("cli.copyFailed")} class="pb-20 text-on-surface">
+    <PageHeader title={t("openData.pageTitle")} subtitle={t("openData.intro")}>
+      <div class="lt-inset mt-5 inline-flex max-w-full flex-wrap items-center rounded-full px-3 py-1">
+        <a href={OPEN_DATA_ORIGIN} id="api-origin" class="font-mono text-body-medium hover:underline">{OPEN_DATA_ORIGIN}</a>
+        <button type="button" hidden data-copy-id="api-origin" class={copyButton}><span role="status">{t("notFound.pathCopy")}</span></button>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <a class="filled-glass state-layer inline-flex items-center gap-2 rounded-full px-5 py-3 text-label-large" href={OPEN_DATA_APP_KEY_DEEPLINK}>
+          <Icon name="key" />{t("openData.register")}
+        </a>
+        <a class="lt-inset-raised state-layer rounded-full px-5 py-3 text-label-large text-primary" href={OPEN_DATA_DOCS_URL}>{t("openData.reference")}</a>
+      </div>
+    </PageHeader>
+
+    <div class="mx-auto max-w-content space-y-12 px-4">
+      <section aria-labelledby="key-heading">
+        <h2 id="key-heading" class="text-headline-small">{t("openData.keys")}</h2>
+        <ol class="mt-4 grid gap-3 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <li class="glass rounded-card p-5">
+              <span aria-hidden="true" class="lt-inset-raised mb-3 inline-block rounded-full px-3 py-1 font-mono text-label-large text-primary">{i + 1}</span>
+              <p class="text-body-medium">{t(step)}</p>
+              {i === 0 && <a class="mt-3 inline-block text-label-large text-primary hover:underline" href={routeUrl(locale, "download")}>{t("nav.download")}</a>}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="datasets-heading">
+        <h2 id="datasets-heading" class="text-headline-small">{t("openData.datasets")}</h2>
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          {datasets.map((dataset) => (
+            <article class:list={["glass min-w-0 rounded-card p-5 sm:p-6", dataset.id === "dining" && "md:col-span-2"]}>
+              <div class="flex items-center gap-3">
+                <span class="lt-icon-chip shrink-0 text-primary"><Icon name={dataset.icon} /></span>
+                <div>
+                  <h3 class="text-title-medium">{t(dataset.name)}</h3>
+                  <a class="font-mono text-body-small text-primary hover:underline" href={`${OPEN_DATA_V1_BASE}/datasets/${dataset.id}`}>{dataset.id}</a>
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                {dataset.scopes.map(({ scope, requiresWhu }) => (
+                  <span class="lt-inset inline-flex flex-wrap items-center gap-2 rounded-control px-3 py-1 text-body-small">
+                    <code>{scope}</code>
+                    {requiresWhu && <strong class="text-primary">{t("openData.whu")}</strong>}
+                  </span>
+                ))}
+                <span class="text-label-medium text-on-surface-variant">{t(dataset.id === "dining" ? "openData.governed" : "openData.readOnly")}</span>
+              </div>
+              {dataset.id === "dining" && <p class="mt-3 max-w-3xl text-body-medium text-on-surface-variant">{t("openData.governance")}</p>}
+              <details class="mt-4 border-t border-glass-divider pt-3">
+                <summary class="cursor-pointer text-label-large text-primary">{t("openData.endpoints")}</summary>
+                {dataset.scopes.map(({ scope, endpoints }) => (
+                  <table class="mt-3 w-full text-left text-body-small">
+                    <caption class="mb-1 text-left font-mono text-label-medium">{scope}</caption>
+                    <tbody>{endpoints.map(([method, path]) => (
+                      <tr class="border-t border-glass-divider">
+                        <td class="w-16 py-1 pr-2 align-top font-mono text-primary">{method}</td>
+                        <th scope="row" class="break-all py-1 font-mono font-normal">/v1{path}</th>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                ))}
+              </details>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="examples-heading">
+        <h2 id="examples-heading" class="text-headline-small">{t("openData.examples")}</h2>
+        <p class="mb-4 mt-2 break-words text-body-medium text-on-surface-variant">{t("openData.env")}</p>
+        <div data-example-tabs hidden><ExampleTabs id="examples" label={t("openData.examples")} tabs={tabs} /></div>
+        {exampleGroups.map((group) => (
+          <section id={`examples-panel-${group.id}`} role="tabpanel" aria-labelledby={`examples-tab-${group.id}`} tabindex="0" class="glass rounded-card p-5 sm:p-6">
+            <h3 class="mb-3 text-title-medium">{t(group.label)}</h3>
+            {group.id === "audit" && <p class="mb-4 text-body-medium text-on-surface-variant">{t("openData.result")}</p>}
+            <div class="space-y-4">
+              {group.examples.map(({ label, code }, i) => (
+                <div class="lt-inset min-w-0 rounded-control p-3">
+                  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-label-large">{t(label)}</h4>
+                    <button type="button" hidden data-copy-id={`curl-${group.id}-${i}`} class={copyButton}><span role="status">{t("cli.copyCommand")}</span></button>
+                  </div>
+                  <div id={`curl-${group.id}-${i}`}><Code code={code} lang="bash" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small" data-lenis-prevent-horizontal /></div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </section>
+
+      <section class="glass rounded-card p-5 sm:p-7" aria-labelledby="access-heading">
+        <h2 id="access-heading" class="text-headline-small">{t("openData.access")}</h2>
+        <div class="mt-4 max-w-3xl space-y-3 text-body-medium text-on-surface-variant">
+          <p>{t("openData.host")}</p>
+          <p>{t("openData.limits")}</p>
+          <p>{t("openData.rotation")}</p>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-4 text-label-large text-primary">
+          <a class="hover:underline" href={OPEN_DATA_ORIGIN}>{t("openData.catalog")}</a>
+          <a class="hover:underline" href={OPEN_DATA_DOCS_URL}>{t("openData.reference")}</a>
+          <a class="hover:underline" href={OPEN_DATA_OPENAPI_URL}>openapi.json</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { copyText } from "../../scripts/clipboard";
+  import { onPageSetup } from "../../scripts/page-lifecycle";
+
+  onPageSetup((signal) => {
+    const page = document.getElementById("open-data");
+    if (!page) return;
+    page.querySelector<HTMLElement>("[data-example-tabs]")!.hidden = false;
+    const timers = new Map<HTMLButtonElement, number>();
+    page.querySelectorAll<HTMLButtonElement>("[data-copy-id]").forEach((button) => {
+      const label = button.querySelector("span")!;
+      const original = label.textContent;
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        const source = document.getElementById(button.dataset.copyId!)!;
+        const copied = await copyText(source.textContent || "");
+        if (signal.aborted) return;
+        label.textContent = copied ? page.dataset.copied! : page.dataset.failed!;
+        window.clearTimeout(timers.get(button));
+        timers.set(button, window.setTimeout(() => {
+          label.textContent = original;
+          timers.delete(button);
+        }, 1800));
+      }, { signal });
+    });
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  });
+</script>
