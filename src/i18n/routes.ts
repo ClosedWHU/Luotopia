@@ -5,12 +5,12 @@
  *
  * The first is runtime: `functions/_middleware.ts` needs this table to decide
  * whether an auto-detected locale actually has the requested page, and that file
- * runs in the Cloudflare Workers runtime where `astro:i18n` — which `ui.ts`
- * imports for URL generation — does not exist.
+ * runs in the Cloudflare Workers runtime, which lacks the `astro:i18n` module
+ * used by `ui.ts` for URL generation.
  *
  * The second is a redirect loop. Without it, `Accept-Language: en` on `/status`
  * sends the visitor to `/en/status`, which does not exist, which the same
- * middleware then falls back to `/status`, which detects English again — forever.
+ * middleware then falls back to `/status`, which detects English again.
  * Gating detection on this table is what breaks the cycle: a locale is only ever
  * redirected *to* a page it really has.
  *
@@ -32,6 +32,7 @@ export const ROUTES = {
   download: "/download",
   cli: "/cli",
   calendar: "/calendar",
+  openData: "/open-data",
   community: "/community",
   status: "/status",
   brand: "/brand",
@@ -54,9 +55,8 @@ export const ALL_ROUTES = Object.keys(ROUTES) as RouteKey[];
  * Which routes genuinely have a translated page, per locale.
  *
  * Explicit rather than derived, and that is the point: this is the one place that
- * records "this locale is only partly translated". Everything downstream reads it
- * — nav hrefs, the switcher's target for the current page, `hreflang`, and the
- * middleware's decision whether to redirect at all — so a half-translated locale
+ * records "this locale is only partly translated". Nav hrefs, the switcher, `hreflang`, and
+ * middleware redirects all consult this table. A half-translated locale
  * links its translated pages locally and sends the rest to the default-locale URL
  * *directly*, with no redirect hop and no 404.
  *
@@ -126,8 +126,7 @@ export function splitLocalePrefix(pathname: string): { locale: string; rest: str
 }
 
 /**
- * Where the content at `pathname` — in whatever locale it is currently served —
- * lives in `locale`.
+ * Where the content at `pathname` lives in `locale`, regardless of its current prefix.
  *
  * Falls back to the default locale's URL when `locale` has no translation, which
  * is what keeps both the switcher and the middleware honest: on `/status`,
@@ -145,7 +144,7 @@ export function pathInLocale(pathname: string, locale: string): string {
    * actually serves: `dist/<route>/index.html` answers at `/features/`, and
    * `/features` without the slash costs a 308 before the document. Every navbar
    * link, footer link, switcher target, hero CTA and hreflang alternate used to
-   * pay it — 1,022 of the 1,132 hreflang hrefs pointed at a redirect — while
+   * pay it (1,022 of the 1,132 hreflang hrefs pointed at a redirect), while
    * `LegalIndexPage` appended the slash by hand and was the only link on the
    * site that did not. Callers that compare against a request pathname must
    * normalise both sides (`normalizePath` strips the slash); the middleware's

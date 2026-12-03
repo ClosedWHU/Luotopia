@@ -95,6 +95,7 @@ const platforms = [
 </style>
 
 <script>
+  import { copyText } from "../../scripts/clipboard";
   import { onPageSetup } from "../../scripts/page-lifecycle";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
   import { formatReleaseNotes } from "../../scripts/release-notes";
@@ -171,25 +172,7 @@ const platforms = [
       const label = button.querySelector<HTMLElement>("[data-copy-label]");
       if (!command || !label) return;
       const text = command.textContent || "";
-      let copied = false;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-          copied = true;
-        } else {
-          const area = document.createElement("textarea");
-          area.value = text;
-          area.setAttribute("readonly", "");
-          area.style.position = "fixed";
-          area.style.top = "-1000px";
-          document.body.appendChild(area);
-          area.select();
-          copied = document.execCommand("copy");
-          area.remove();
-        }
-      } catch {
-        copied = false;
-      }
+      const copied = await copyText(text);
       if (signal.aborted) return;
       label.textContent = copied ? copy.copied : copy.copyFailed;
       window.clearTimeout(copyTimers.get(button));
