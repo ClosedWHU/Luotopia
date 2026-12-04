@@ -87,7 +87,7 @@ export interface FriendLinkCatalog {
 const links = [
   {
     id: "rewhu",
-    title: "Re:从零开始的WHU逆向生活（QQ群）",
+    title: "Re:从零开始的WHU逆向生活",
     subtitle: "珞家用户群（二群）",
     category: "feedback",
     image: { type: "network", url: "/img/links/rewhu.png" },
@@ -108,7 +108,7 @@ const links = [
   },
   {
     id: "closedwhu",
-    title: "ClosedWHU闭源社区（QQ群）",
+    title: "ClosedWHU闭源社区",
     subtitle: "珞家用户群（一群）",
     category: "feedback",
     image: { type: "network", url: "/img/links/closedwhu.png" },

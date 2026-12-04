@@ -562,13 +562,13 @@
   "community.friend.dialog.qrAltGeneric": "Link QR code",
   "community.friend.dialog.openFallback": "Open",
 
-  "community.friend.item.closedwhu.title": "WHU Closed-Source Community (QQ group)",
+  "community.friend.item.closedwhu.title": "WHU Closed-Source Community",
   "community.friend.item.closedwhu.subtitle": "Luotopia user group (Group 1)",
   "community.friend.item.closedwhu.dialog.title": "WHU Closed-Source Community",
   "community.friend.item.closedwhu.dialog.body": "Group 1: 994642924 (full)\nLong-press to select and copy the group number",
   "community.friend.item.closedwhu.dialog.button": "Join QQ group",
 
-  "community.friend.item.rewhu.title": "Re: WHU Reverse Engineering Life from Scratch (QQ group)",
+  "community.friend.item.rewhu.title": "Re: WHU Reverse Engineering Life from Scratch",
   "community.friend.item.rewhu.subtitle": "Luotopia user group (Group 2)",
   "community.friend.item.rewhu.dialog.title": "Re: WHU Reverse Engineering Life from Scratch",
   "community.friend.item.rewhu.dialog.body": "Group number: 1131863259 (long-press to select and copy)",
