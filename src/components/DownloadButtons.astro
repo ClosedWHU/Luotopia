@@ -107,35 +107,28 @@ const secondaryClass = `lt-btn ${surface === "panel" ? "lt-inset-raised" : "glas
 </style>
 
 <script>
+  import { detectDevicePlatform, type DevicePlatform } from "../scripts/device-platform";
   import { onPageSetup } from "../scripts/page-lifecycle";
 
-  /*
-   * Same coarse detection as the download page's tabs (kept in step by hand: the
-   * two are in different bundles and the page's one needs the tab ids too).
-   * Returns the tab to land on and the name to print on the button.
-   */
-  function detect(): { tab: string; name: string } | null {
-    const ua = navigator.userAgent || "";
-    const uad = (navigator as any).userAgentData;
-    const plat: string = (uad && uad.platform) || navigator.platform || "";
-    if (/Android/i.test(ua)) return { tab: "android", name: "Android" };
-    if (/OpenHarmony|HarmonyOS/i.test(ua)) return { tab: "harmony", name: "HarmonyOS" };
-    if (/iPhone|iPad|iPod/i.test(ua)) return { tab: "apple", name: "iOS" };
-    if (/Mac/i.test(plat) || /Macintosh/i.test(ua)) return { tab: "apple", name: "macOS" };
-    if (/Win/i.test(plat) || /Windows/i.test(ua)) return { tab: "windows", name: "Windows" };
-    if (/Linux|X11|CrOS/i.test(ua) || /Linux/i.test(plat)) return { tab: "linux", name: "Linux" };
-    return null;
-  }
+  const platformNames: Record<DevicePlatform, string> = {
+    android: "Android",
+    harmony: "HarmonyOS",
+    ios: "iOS",
+    macos: "macOS",
+    windows: "Windows",
+    linux: "Linux",
+  };
 
   onPageSetup(() => {
-    const found = detect();
-    if (!found) return;
+    const platform = detectDevicePlatform();
+    if (!platform) return;
+    const tab = platform === "ios" || platform === "macos" ? "apple" : platform;
     document.querySelectorAll<HTMLAnchorElement>("a[data-download-cta]").forEach((a) => {
       const template = a.dataset.labelTemplate;
       const label = a.querySelector("[data-download-cta-label]");
       if (!template || !label) return;
-      label.textContent = template.replace(/\{platform\}/g, found.name);
-      a.setAttribute("href", a.getAttribute("href")!.replace(/#.*$/, "") + "#" + found.tab);
+      label.textContent = template.replace(/\{platform\}/g, platformNames[platform]);
+      a.setAttribute("href", a.getAttribute("href")!.replace(/#.*$/, "") + "#" + tab);
     });
   });
 </script>
