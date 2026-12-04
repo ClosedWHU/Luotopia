@@ -86,17 +86,38 @@ export interface FriendLinkCatalog {
  */
 const links = [
   {
-    id: "closedwhu",
-    title: "WHU闭源社区（QQ群）",
-    subtitle: "目前正在进行次世代武汉大学校园生活服务应用的开发",
+    id: "rewhu",
+    title: "Re:从零开始的WHU逆向生活（QQ群）",
+    subtitle: "武汉大学逆向分析与技术交流社区",
     category: "feedback",
-    image: { type: "network", url: "/img/links/closedwhu.jpeg" },
+    image: { type: "network", url: "/img/links/rewhu.png" },
     action: {
       type: "dialog",
-      title: "WHU闭源社区",
-      body: "群号：994642924（长按选择复制）",
+      title: "Re:从零开始的WHU逆向生活",
+      body: "群号：1131863259（长按选择复制）",
+      image: { type: "network", url: "/img/links/rewhu_qrcode.png" },
+      button: { label: "加入QQ群", url: "https://qm.qq.com/q/DuMlCvsXpQ" },
+      qqGroup: {
+        label: "加入QQ群",
+        groupUin: "1131863259",
+        androidKey: "bcsF15IEYNRUmKojsX8xcmaSreF8rtCT",
+        iosAuthSig:
+          "aKRNHkucgFPEu4pgCNcRDpAU+9hyad2cZNPufCHQA2dZ0IAZ2CjrcesO3kL/R8wI",
+      },
+    },
+  },
+  {
+    id: "closedwhu",
+    title: "ClosedWHU闭源社区（QQ群）",
+    subtitle: "目前正在进行次世代武汉大学校园生活服务应用的开发",
+    category: "feedback",
+    image: { type: "network", url: "/img/links/closedwhu.png" },
+    action: {
+      type: "dialog",
+      title: "ClosedWHU闭源社区",
+      body: "一群：994642924（已满）\n长按选择复制群号",
       image: { type: "network", url: "/img/links/closedwhu_qrcode.png" },
-      button: { label: "访问 GitHub", url: "https://github.com/ClosedWHU" },
+      button: { label: "加入QQ群", url: "https://qm.qq.com/q/7K3cX2f8Gc" },
       qqGroup: {
         label: "加入QQ群",
         groupUin: "994642924",
@@ -187,7 +208,7 @@ export type FriendLinkId = (typeof links)[number]["id"];
 export type FriendLinkCategoryId = (typeof links)[number]["category"];
 
 export const friendLinkCatalog: FriendLinkCatalog = {
-  version: 4,
+  version: 5,
   items: links,
 };
 
