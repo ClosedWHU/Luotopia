@@ -88,7 +88,7 @@ const links = [
   {
     id: "rewhu",
     title: "Re:从零开始的WHU逆向生活（QQ群）",
-    subtitle: "武汉大学逆向分析与技术交流社区",
+    subtitle: "珞家用户群（二群）",
     category: "feedback",
     image: { type: "network", url: "/img/links/rewhu.png" },
     action: {
@@ -109,13 +109,13 @@ const links = [
   {
     id: "closedwhu",
     title: "ClosedWHU闭源社区（QQ群）",
-    subtitle: "目前正在进行次世代武汉大学校园生活服务应用的开发",
+    subtitle: "珞家用户群（一群）",
     category: "feedback",
     image: { type: "network", url: "/img/links/closedwhu.png" },
     action: {
       type: "dialog",
       title: "ClosedWHU闭源社区",
-      body: "一群：994642924（已满）\n长按选择复制群号",
+      body: "994642924（已满）\n长按选择复制群号",
       image: { type: "network", url: "/img/links/closedwhu_qrcode.png" },
       button: { label: "加入QQ群", url: "https://qm.qq.com/q/7K3cX2f8Gc" },
       qqGroup: {
