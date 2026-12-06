@@ -9,18 +9,18 @@ import { fitPlayNotes } from './prepare-play-release.mjs';
 
 // Existing translation checks do not exercise the Play submission files or
 // distinct language budgets, including astral characters at the cut boundary.
-test('CLI prepares two current first paragraphs for Play submission', (t) => {
+test('CLI prepares two current first paragraphs for an RC Play submission', (t) => {
   const directory = mkdtempSync(path.join(tmpdir(), 'play-notes-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const body = '## 更新\n\n新增 **课表** 功能。\n\n第二段不发布。\n';
   writeFileSync(path.join(directory, 'body.md'), body);
   writeFileSync(path.join(directory, 'release-notes-i18n.json'), JSON.stringify({
-    tag: 'v1.5.0+21', sourceSha256: createHash('sha256').update(body).digest('hex'),
+    tag: 'v2.0.0-rc.1+22', sourceSha256: createHash('sha256').update(body).digest('hex'),
     locales: { en: { body: '## Updates\n\nAdded **timetables**.\n\nDo not publish this paragraph.' } },
   }));
-  execFileSync(process.execPath, ['tools/prepare-play-release.mjs', 'v1.5.0+21', directory]);
+  execFileSync(process.execPath, ['tools/prepare-play-release.mjs', 'v2.0.0-rc.1+22', directory]);
   assert.deepEqual(JSON.parse(readFileSync(path.join(directory, 'play-release.json'), 'utf8')), {
-    name: 'v1.5.0+21', releaseNotes: [
+    name: 'v2.0.0-rc.1+22', releaseNotes: [
       { language: 'zh-CN', text: '新增 课表 功能。' },
       { language: 'en-US', text: 'Added timetables.' },
     ],

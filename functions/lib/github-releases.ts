@@ -1,4 +1,5 @@
 /** Shared GitHub Releases helpers for Pages Functions */
+import { compare, parse } from 'semver';
 
 export type PlatformId = "android" | "ios" | "windows" | "macos" | "linux" | "harmony" | "other";
 
@@ -121,21 +122,14 @@ export interface GhRelease {
 export function parseFlutterVersion(tagOrTitle: string) {
   const raw = (tagOrTitle || "").trim();
   const stripped = raw.replace(/^v/i, "");
-  const plus = stripped.match(/^(\d+\.\d+\.\d+(?:[-.][\w.]+)?)\+(\S+)/);
-  if (plus) {
+  const token = stripped.split(/\s/, 1)[0] ?? '';
+  const version = parse(token);
+  if (version) {
+    const buildNumber = version.build.join('.') || null;
     return {
-      versionName: plus[1],
-      buildNumber: plus[2],
-      display: `${plus[1]}+${plus[2]}`,
-      raw,
-    };
-  }
-  const semver = stripped.match(/^(\d+\.\d+\.\d+(?:[-.][\w.]+)?)/);
-  if (semver) {
-    return {
-      versionName: semver[1],
-      buildNumber: null as string | null,
-      display: semver[1],
+      versionName: version.version,
+      buildNumber,
+      display: buildNumber ? `${version.version}+${buildNumber}` : version.version,
       raw,
     };
   }
@@ -145,6 +139,18 @@ export function parseFlutterVersion(tagOrTitle: string) {
     display: stripped || raw || "unknown",
     raw,
   };
+}
+
+function releasePrecedence(name: string) {
+  return parse(name.replace(/-stable$/, '').replace(
+    /-(alpha|beta|rc)(0|[1-9][0-9]*)(?=\.|$)/,
+    '-$1.$2',
+  ));
+}
+
+export function isPrerelease(r: GhRelease): boolean {
+  const { versionName } = parseFlutterVersion(r.tag_name || r.name || '');
+  return r.prerelease || !!releasePrecedence(versionName)?.prerelease.length;
 }
 
 const APP_RELEASE_DATES: Record<string, string> = {
@@ -164,20 +170,16 @@ function releaseDate(r: GhRelease): string {
 export function compareReleasesNewestFirst(a: GhRelease, b: GhRelease): number {
   const left = parseFlutterVersion(a.tag_name || a.name || "");
   const right = parseFlutterVersion(b.tag_name || b.name || "");
-  const leftVersion = left.versionName.match(/^(\d+)\.(\d+)\.(\d+)/);
-  const rightVersion = right.versionName.match(/^(\d+)\.(\d+)\.(\d+)/);
+  const leftVersion = releasePrecedence(left.versionName);
+  const rightVersion = releasePrecedence(right.versionName);
 
   if (leftVersion && rightVersion) {
-    for (let index = 1; index <= 3; index += 1) {
-      const difference = Number(rightVersion[index]) - Number(leftVersion[index]);
-      if (difference !== 0) return difference;
-    }
+    const precedence = compare(rightVersion, leftVersion);
+    if (precedence !== 0) return precedence;
 
-    const leftBuild = Number(left.buildNumber);
-    const rightBuild = Number(right.buildNumber);
-    if (Number.isFinite(leftBuild) && Number.isFinite(rightBuild) && leftBuild !== rightBuild) {
-      return rightBuild - leftBuild;
-    }
+    const leftBuild = BigInt(/^\d+$/.test(left.buildNumber ?? '') ? left.buildNumber! : '0');
+    const rightBuild = BigInt(/^\d+$/.test(right.buildNumber ?? '') ? right.buildNumber! : '0');
+    if (rightBuild !== leftBuild) return rightBuild > leftBuild ? 1 : -1;
   }
 
   const leftDate = Date.parse(releaseDate(a)) || 0;
@@ -396,7 +398,8 @@ export function mapRelease(r: GhRelease) {
   const parsed = parseFlutterVersion(r.tag_name || r.name || "");
   const titleParsed = r.name ? parseFlutterVersion(r.name) : null;
   const version =
-    titleParsed && titleParsed.buildNumber && !parsed.buildNumber ? titleParsed : parsed;
+    titleParsed?.versionName === parsed.versionName && titleParsed.buildNumber && !parsed.buildNumber
+      ? titleParsed : parsed;
 
   const tag = r.tag_name;
   const assets = (r.assets || []).map((asset) => mapReleaseAsset(asset, proxyAssetUrl(tag, asset.name)));
@@ -422,7 +425,7 @@ export function mapRelease(r: GhRelease) {
     versionName: version.versionName,
     buildNumber: version.buildNumber,
     body: r.body || "",
-    prerelease: r.prerelease,
+    prerelease: isPrerelease(r),
     draft: r.draft,
     htmlUrl: r.html_url,
     publishedAt: releaseDate(r),

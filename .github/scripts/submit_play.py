@@ -13,12 +13,13 @@ from googleapiclient.http import MediaFileUpload
 
 def main():
     tag = os.environ['TAG']
-    if not re.fullmatch(r'v\d+\.\d+\.\d+\+[1-9]\d*', tag):
-        raise ValueError('Play release tag must be vX.Y.Z+1234')
-    version = int(tag.split('+')[1])
+    match = re.fullmatch(r'v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)\+([1-9]\d*)', tag)
+    if not match:
+        raise ValueError('Play release tag must include a positive build number')
+    version = int(match[2])
     package = 'sb.whu.luotopia'
     track = os.environ['PLAY_TRACK']
-    bundle = Path('play') / f"luotopia-{tag[1:].replace('+', '-')}-android.aab"
+    bundle = Path('play') / f"luotopia-{match[1]}-{version}-android.aab"
     payload = json.loads(Path('play/play-release.json').read_text(encoding='utf-8'))
     credentials = service_account.Credentials.from_service_account_info(
         json.loads(os.environ['PLAY_SERVICE_ACCOUNT_JSON']),

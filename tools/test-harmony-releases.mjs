@@ -68,6 +68,31 @@ test('a current release without HAP never gains a fabricated HarmonyOS download'
   assert.equal(body.assets[0].platform, 'android');
 });
 
+test('preview feed orders final, RC, and beta by version before build or date', async (t) => {
+  upstream(t, [
+    { ...release([]), tag_name: 'v2.0.0-rc2+99' },
+    { ...release([]), tag_name: 'v2.0.0-beta.9+100', prerelease: true },
+    { ...release([]), tag_name: 'v2.0.0-rc.10+22', prerelease: true },
+    { ...release([]), tag_name: 'v2.0.0+23', published_at: '2026-11-22T00:00:00Z' },
+  ]);
+  const preview = await (await latest(context('/api/releases/latest?prerelease=1'))).json();
+  assert.equal(preview.version, '2.0.0+23');
+  const history = await (await index(context('/api/releases'))).json();
+  assert.deepEqual(history.items.map(item => [item.version, item.prerelease]), [
+    ['2.0.0+23', false], ['2.0.0-rc.10+22', true], ['2.0.0-rc2+99', true], ['2.0.0-beta.9+100', true],
+  ]);
+  const stable = await (await index(context('/api/releases?prerelease=0'))).json();
+  assert.deepEqual(stable.items.map(item => item.version), ['2.0.0+23']);
+});
+
+test('stable endpoint skips a prerelease that GitHub mislabeled as latest', async (t) => {
+  const rc = { ...release([]), tag_name: 'v2.0.0-rc.1+22' };
+  upstream(t, [rc, release([])]);
+  globalThis.fetch.mock.mockImplementationOnce(async () => Response.json(rc), 0);
+  const stable = await (await latest(context())).json();
+  assert.equal(stable.version, '1.5.0+21');
+});
+
 test('the paginated changelog exposes the same HarmonyOS asset classification', async (t) => {
   upstream(t, [release([asset(hapName)])]);
   const body = await (await index(context('/api/releases?page=1&per_page=2'))).json();

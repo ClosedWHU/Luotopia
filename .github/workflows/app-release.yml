@@ -31,14 +31,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Build version tag (e.g. v1.0.1+14); Apple-only runs need no public release
+        description: Build version tag (e.g. v2.0.0-rc.1+22); Apple-only runs need no public release
         required: true
         type: string
       prerelease:
-        description: Mark context as prerelease (informational only)
+        description: Treat a numeric tag as a prerelease. Tags with a prerelease suffix are detected automatically.
         required: false
         type: boolean
-        default: true
+        default: false
       ref:
         description: "Git ref to build (default: auto-resolve the commit whose pubspec version matches the tag)"
         required: false
@@ -193,8 +193,10 @@ jobs:
     outputs:
       tag: ${{ steps.ctx.outputs.tag }}
       prerelease: ${{ steps.ctx.outputs.prerelease }}
+      build_channel: ${{ steps.ctx.outputs.build_channel }}
       target_repo: ${{ steps.ctx.outputs.target_repo }}
       build_name: ${{ steps.ctx.outputs.build_name }}
+      native_build_name: ${{ steps.ctx.outputs.native_build_name }}
       build_number: ${{ steps.ctx.outputs.build_number }}
       build_android: ${{ steps.ctx.outputs.build_android }}
       android_abis: ${{ steps.ctx.outputs.android_abis }}
@@ -233,10 +235,12 @@ jobs:
         id: ctx
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DISPATCH_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "release" ]; then
-            TAG='${{ github.event.release.tag_name }}'
+            TAG="$RELEASE_TAG"
             PRE='${{ github.event.release.prerelease }}'
             TARGET='${{ github.repository }}'
             BUILD_ANDROID=true
@@ -264,7 +268,7 @@ jobs:
             LINUX_ARCH=both
             LINUX_FORMATS=all
           else
-            TAG='${{ inputs.tag }}'
+            TAG="$DISPATCH_TAG"
             PRE='${{ inputs.prerelease }}'
             TARGET='${{ github.repository }}'
             BUILD_ANDROID='${{ inputs.build_android }}'
@@ -388,16 +392,34 @@ jobs:
           APPLE_ACTION="${APPLE_ACTION:-build}"
           case "$APPLE_ACTION" in build|distribute|status) ;; *) echo "::error::Unknown Apple action"; exit 1 ;; esac
           STRIPPED="${TAG#v}"
-          if [[ "$STRIPPED" =~ ^([0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?)\+([0-9A-Za-z._-]+)$ ]]; then
+          if [[ "$STRIPPED" =~ ^(((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?)(\+([1-9][0-9]*))?$ ]]; then
             BUILD_NAME="${BASH_REMATCH[1]}"
-            BUILD_NUMBER="${BASH_REMATCH[3]}"
-          elif [[ "$STRIPPED" =~ ^([0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?)$ ]]; then
-            BUILD_NAME="${BASH_REMATCH[1]}"
-            BUILD_NUMBER=""
+            NATIVE_BUILD_NAME="${BASH_REMATCH[2]}"
+            SUFFIX="${BASH_REMATCH[6]}"
+            BUILD_NUMBER="${BASH_REMATCH[9]}"
+          elif [ '${{ inputs.linux_ci_only }}' = true ]; then
+            BUILD_NAME="" NATIVE_BUILD_NAME="" SUFFIX="" BUILD_NUMBER=""
           else
-            BUILD_NAME=""
-            BUILD_NUMBER=""
+            echo "::error::Expected vX.Y.Z[-prerelease][+positive-build-number]"
+            exit 1
           fi
+          if [[ "$SUFFIX" =~ (^\-|\.)0[0-9]+(\.|$) ]]; then
+            echo "::error::Numeric prerelease identifiers cannot start with zero"
+            exit 1
+          fi
+          if [ -n "$SUFFIX" ] && [ "$SUFFIX" != -stable ]; then
+            PRE=true
+          fi
+          if [ "$PRE" = true ]; then
+            SUBMIT_STORE=false
+            echo "::notice::Skipping Microsoft Store for prerelease $TAG"
+          fi
+          case "$SUFFIX" in
+            -alpha|-alpha[.0-9-]*) BUILD_CHANNEL=alpha ;;
+            -beta|-beta[.0-9-]*) BUILD_CHANNEL=beta ;;
+            -rc|-rc[.0-9-]*) BUILD_CHANNEL=rc ;;
+            *) if [ "$PRE" = true ]; then BUILD_CHANNEL=beta; else BUILD_CHANNEL=stable; fi ;;
+          esac
           # +14 is reserved for an Apple-only CI trial, including manual retries.
           if [ "$TAG" = "v1.0.1+14" ] || [ '${{ inputs.apple_only }}' = "true" ] || [ "$APPLE_ACTION" != build ]; then
             BUILD_ANDROID=false
@@ -419,7 +441,6 @@ jobs:
             APPLE_PLATFORMS='["macos"]'
           fi
           if [ "$APPLE_PLATFORMS" != '[]' ]; then
-            [[ "$BUILD_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Apple version must be numeric x.y.z"; exit 1; }
             [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Apple build number must be a positive integer"; exit 1; }
           fi
           if [ '${{ inputs.linux_ci_only }}' = true ]; then
@@ -439,8 +460,10 @@ jobs:
           echo "distribute_apple_external=$DISTRIBUTE_APPLE_EXTERNAL" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          echo "build_channel=$BUILD_CHANNEL" >> "$GITHUB_OUTPUT"
           echo "target_repo=$TARGET" >> "$GITHUB_OUTPUT"
           echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
+          echo "native_build_name=$NATIVE_BUILD_NAME" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "build_android=$BUILD_ANDROID" >> "$GITHUB_OUTPUT"
           echo "android_abis=$ANDROID_ABIS" >> "$GITHUB_OUTPUT"
@@ -657,9 +680,10 @@ jobs:
       MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       APPLE_PLATFORM: ${{ matrix.platform }}
+      BUILD_CHANNEL: ${{ needs.context.outputs.build_channel }}
       APPLE_APP_SHA: ${{ needs.context.outputs.app_sha }}
       APPLE_RELEASE_TAG: ${{ needs.context.outputs.tag }}
-      APPLE_BUILD_NAME: ${{ needs.context.outputs.build_name }}
+      APPLE_BUILD_NAME: ${{ needs.context.outputs.native_build_name }}
       APPLE_BUILD_NUMBER: ${{ needs.context.outputs.build_number }}
       APPLE_ACTION: ${{ needs.context.outputs.apple_action }}
       TESTFLIGHT_EXTERNAL_GROUP: ${{ vars.TESTFLIGHT_EXTERNAL_GROUP || 'WHU Closed' }}
@@ -685,7 +709,6 @@ jobs:
           [[ "$APPLE_APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$APPLE_BUILD_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$APPLE_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]
-          [[ "$APPLE_RELEASE_TAG" == "v${APPLE_BUILD_NAME}+${APPLE_BUILD_NUMBER}" ]]
 
       - uses: actions/checkout@v7
         with:
@@ -764,7 +787,7 @@ jobs:
             echo "No native build outputs to preserve"
             exit 0
           fi
-          symbol_tag="symbols-${APPLE_BUILD_NAME}-${APPLE_BUILD_NUMBER}"
+          symbol_tag="${{ needs.context.outputs.symbols_tag }}"
           archive="$RUNNER_TEMP/dart-symbols-${APPLE_PLATFORM}-testflight-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
           tar -czf "$archive" -C build "${paths[@]}"
           if ! gh release view "$symbol_tag" --repo "$APP_REPO" >/dev/null 2>&1; then
@@ -812,7 +835,7 @@ jobs:
             echo "Version: $APPLE_BUILD_NAME ($APPLE_BUILD_NUMBER)"
             echo "App commit: $APPLE_APP_SHA"
             echo "Uploaded to TestFlight: $UPLOADED"
-            echo "Symbols and compiler logs: private App release symbols-${APPLE_BUILD_NAME}-${APPLE_BUILD_NUMBER}"
+            echo "Symbols and compiler logs: private App release ${{ needs.context.outputs.symbols_tag }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean signing state
@@ -1009,9 +1032,10 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError"
         run: |
           set -euo pipefail
-          EXTRA=()
+          EXTRA=(--dart-define="BUILD_CHANNEL=${{ needs.context.outputs.build_channel }}")
           if [ -n "${{ needs.context.outputs.build_name }}" ]; then
-            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}")
+            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}"
+                    --dart-define="APP_RELEASE_VERSION=${{ needs.context.outputs.build_name }}")
           fi
           if [ -n "${{ needs.context.outputs.build_number }}" ]; then
             EXTRA+=(--build-number="${{ needs.context.outputs.build_number }}")
@@ -1101,9 +1125,8 @@ jobs:
           ls -1 build/debug-info >> "$MANIFEST"
           cat "$MANIFEST"
 
-      # Dart obfuscation symbols are the only way to read an obfuscated
-      # Crashlytics stack (`flutter symbolize -i stack.txt -d app.android-arm64.symbols`),
-      # and they reverse the obfuscation. This repo is public, so its Actions
+      # Keep a copy of the exact Dart symbols for upload retries and offline
+      # `flutter symbolize`. This repo is public, so its Actions
       # artifacts are world-downloadable and its release assets are public:
       # push the symbols to the private symbols release on the app repo instead.
       - name: Publish Dart obfuscation symbols (private app release)
@@ -1201,9 +1224,10 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError"
         run: |
           set -euo pipefail
-          EXTRA=()
+          EXTRA=(--dart-define="BUILD_CHANNEL=${{ needs.context.outputs.build_channel }}")
           if [ -n "${{ needs.context.outputs.build_name }}" ]; then
-            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}")
+            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}"
+                    --dart-define="APP_RELEASE_VERSION=${{ needs.context.outputs.build_name }}")
           fi
           if [ -n "${{ needs.context.outputs.build_number }}" ]; then
             EXTRA+=(--build-number="${{ needs.context.outputs.build_number }}")
@@ -1300,6 +1324,21 @@ jobs:
           AAB_NAME: ${{ steps.aab.outputs.aab_name }}
         run: gh release upload "$SYMBOLS_TAG" "dist/$AAB_NAME" --repo "$APP_REPO" --clobber
 
+      - name: Upload Dart symbols to Firebase Crashlytics
+        env:
+          SYMBOLS_DIR: ${{ matrix.package == 'aab' && 'build/debug-info-aab' || 'build/debug-info' }}
+        run: |
+          set -euo pipefail
+          # crashlytics:symbols:upload uses the Android Firebase App ID from
+          # google-services.json. It needs no service account credentials.
+          if ! npm install --global --no-audit --no-fund firebase-tools@15.38.1; then
+            echo '::warning::Firebase CLI installation failed; Dart symbols are retained in the private release'
+            exit 0
+          fi
+          if ! dart tool/upload_android_crashlytics_symbols.dart "$SYMBOLS_DIR"; then
+            echo '::warning::Firebase Dart symbol upload failed; the private symbols archive can be used to retry it'
+          fi
+
       - name: Scrub signing material
         if: always()
         run: |
@@ -1386,9 +1425,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          EXTRA=()
+          EXTRA=(--dart-define="BUILD_CHANNEL=${{ needs.context.outputs.build_channel }}")
           if [ -n "${{ needs.context.outputs.build_name }}" ]; then
-            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}")
+            EXTRA+=(--build-name="${{ needs.context.outputs.native_build_name }}"
+                    --dart-define="APP_RELEASE_VERSION=${{ needs.context.outputs.build_name }}")
           fi
           if [ -n "${{ needs.context.outputs.build_number }}" ]; then
             EXTRA+=(--build-number="${{ needs.context.outputs.build_number }}")
@@ -1651,10 +1691,12 @@ jobs:
           # fork/private branch) when debugging INSTALL.vcxproj failures.
           $arguments = @(
             'build', 'windows', '--release', '--obfuscate',
+            '--dart-define=BUILD_CHANNEL=${{ needs.context.outputs.build_channel }}',
             '--split-debug-info=build/debug-info', '--no-pub'
           )
           if ('${{ needs.context.outputs.build_name }}') {
-            $arguments += '--build-name=${{ needs.context.outputs.build_name }}'
+            $arguments += '--build-name=${{ needs.context.outputs.native_build_name }}'
+            $arguments += '--dart-define=APP_RELEASE_VERSION=${{ needs.context.outputs.build_name }}'
           }
           if ('${{ needs.context.outputs.build_number }}') {
             $arguments += '--build-number=${{ needs.context.outputs.build_number }}'
@@ -1857,6 +1899,7 @@ jobs:
           gh release view "$TAG" --repo "$TARGET_REPO"
 
       - name: Build Store MSIX (unsigned; the Store signs on ingestion)
+        if: needs.context.outputs.prerelease != 'true'
         id: msix
         shell: bash
         run: |
@@ -1865,7 +1908,7 @@ jobs:
           SAFE_TAG="${TAG#v}"
           SAFE_TAG="${SAFE_TAG//+/-}"
           ARCH='${{ matrix.arch }}'
-          BN='${{ needs.context.outputs.build_name }}'
+          BN='${{ needs.context.outputs.native_build_name }}'
           # The Store reserves the fourth segment (d) for its own use and
           # rejects any package where d != 0, so the build number cannot ride
           # there. It keeps living in the exe VERSIONINFO, which is what the
@@ -1884,12 +1927,7 @@ jobs:
           # be >= the previous one, so the patch segment has to be bumped per
           # submission.
           #
-          # Unanchored on purpose: build_name can carry a prerelease suffix
-          # (the context job's tag regex admits `1.1.0-beta.1`), and only its
-          # numeric x.y.z prefix is legal here. Such a tag yields the same MSIX
-          # version as its eventual final release, so a prerelease must not be
-          # submitted to the Store ahead of the release it previews.
-          if [ -n "$BN" ] && [[ "$BN" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+          if [[ "$BN" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             MSIX_VER="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.0"
           else
             # No 1.0.0.0 fallback: a hardcoded version silently submits a
@@ -1975,6 +2013,7 @@ jobs:
       # Retained for 14 days by default; download it from the run summary and
       # upload it under Packages for the product (Store ID 9P29527S1H0H).
       - name: Upload Store MSIX as workflow artifact
+        if: steps.msix.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: store-msix-windows-${{ matrix.arch }}
@@ -2655,9 +2694,10 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/flutter/bin:$PATH"
-          EXTRA=()
+          EXTRA=(--dart-define="BUILD_CHANNEL=${{ needs.context.outputs.build_channel }}")
           if [ -n "${{ needs.context.outputs.build_name }}" ]; then
-            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}")
+            EXTRA+=(--build-name="${{ needs.context.outputs.build_name }}"
+                    --dart-define="APP_RELEASE_VERSION=${{ needs.context.outputs.build_name }}")
           fi
           if [ -n "${{ needs.context.outputs.build_number }}" ]; then
             EXTRA+=(--build-number="${{ needs.context.outputs.build_number }}")
@@ -2754,11 +2794,9 @@ jobs:
           esac
 
           TAG='${{ needs.context.outputs.tag }}'
-          SAFE_TAG="${TAG#v}"
-          SAFE_TAG="${SAFE_TAG//+/-}"
           mkdir -p dist
           chmod +x packaging/linux/package-from-bundle.sh
-          packaging/linux/package-from-bundle.sh "$BUNDLE" "$SAFE_TAG" "$ARCH" "$(pwd)/dist"
+          packaging/linux/package-from-bundle.sh "$BUNDLE" "$TAG" "$ARCH" "$(pwd)/dist"
 
           # Filter formats if not "all"
           FORMATS="${LINUX_FORMATS:-all}"
@@ -3328,6 +3366,9 @@ jobs:
       - name: Build unsigned HAP (release)
         timeout-minutes: 45
         shell: bash
+        env:
+          APP_RELEASE_VERSION: ${{ needs.context.outputs.build_name }}
+          BUILD_CHANNEL: ${{ needs.context.outputs.build_channel }}
         run: |
           set -euo pipefail
           export FLUTTER_ROOT="${FLUTTER_ROOT:-$HOME/oh-flutter}"

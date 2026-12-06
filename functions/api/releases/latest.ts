@@ -8,6 +8,7 @@ import {
   apiCacheHeaders,
   compareReleasesNewestFirst,
   ghFetch,
+  isPrerelease,
   json,
   mapRelease,
   type GhRelease,
@@ -28,7 +29,7 @@ export async function onRequestGet(context: {
       const res = await ghFetch(`/repos/${repo}/releases/latest`, token);
       if (res.ok) {
         const data = (await res.json()) as GhRelease;
-        if (!data.draft) {
+        if (!data.draft && !isPrerelease(data)) {
           return json(mapRelease(data), 200, apiCacheHeaders());
         }
       }
@@ -45,7 +46,7 @@ export async function onRequestGet(context: {
     }
     const list = (await listRes.json()) as GhRelease[];
     const found = list
-      .filter((r) => !r.draft && (allowPre || !r.prerelease))
+      .filter((r) => !r.draft && (allowPre || !isPrerelease(r)))
       .sort(compareReleasesNewestFirst)[0];
     if (!found) {
       return json({ error: "not_found", message: "No releases" }, 404, {

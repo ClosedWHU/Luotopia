@@ -26,8 +26,8 @@ export function fitPlayNotes(text, language) {
 
 function main() {
   const [tag, directory] = process.argv.slice(2);
-  if (!/^v\d+\.\d+\.\d+\+[1-9]\d*$/.test(tag)) {
-    throw new Error('Play release tag must be vX.Y.Z+1234 with a positive build number');
+  if (!/^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\+[1-9]\d*$/.test(tag)) {
+    throw new Error('Play release tag must include a positive build number');
   }
   const body = readFileSync(path.join(directory, 'body.md'), 'utf8');
   const translated = JSON.parse(readFileSync(path.join(directory, 'release-notes-i18n.json'), 'utf8'));

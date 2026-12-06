@@ -8,6 +8,7 @@ import {
   apiCacheHeaders,
   compareReleasesNewestFirst,
   ghFetch,
+  isPrerelease,
   json,
   mapRelease,
   type GhRelease,
@@ -43,7 +44,7 @@ export async function onRequestGet(context: {
 
     const data = (await res.json()) as GhRelease[];
     let items = data.filter((r) => !r.draft);
-    if (!includePrerelease) items = items.filter((r) => !r.prerelease);
+    if (!includePrerelease) items = items.filter((r) => !isPrerelease(r));
     items.sort(compareReleasesNewestFirst);
 
     const link = res.headers.get("Link") || "";

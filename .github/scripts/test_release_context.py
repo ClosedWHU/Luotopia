@@ -52,6 +52,8 @@ class ReleaseContextTest(unittest.TestCase):
             gh.chmod(0o700)
             result = subprocess.run([shutil.which("bash"), "-s"], input=code,
                                     env=dict(os.environ, GITHUB_OUTPUT=output.as_posix(),
+                                             RELEASE_TAG=values['github.event.release.tag_name'],
+                                             DISPATCH_TAG=values['inputs.tag'],
                                              PATH=directory + os.pathsep + os.environ["PATH"],
                                              APP_REPO="ClosedWHU/Luotopia-app", APP_TOKEN="test-token"),
                                     capture_output=True, text=True, encoding="utf-8", timeout=10)
@@ -117,6 +119,41 @@ class ReleaseContextTest(unittest.TestCase):
         self.assertEqual(outputs["build_android"], "true")
         # Release events ship the DMG to the release alongside TestFlight.
         self.assertEqual(outputs["build_macos"], "true")
+
+    def test_rc_builds_direct_downloads_and_testflight_but_never_submits_msix(self):
+        outputs = self.resolve(event="release", **{
+            "github.event.release.tag_name": "v2.0.0-rc.10+22",
+            "github.event.release.prerelease": "false",
+        })
+        self.assertEqual(outputs["prerelease"], "true")
+        self.assertEqual(outputs["build_channel"], "rc")
+        self.assertEqual(outputs["submit_store"], "false")
+        self.assertEqual(outputs["build_windows"], "true")
+        self.assertEqual(json.loads(outputs["apple_platforms"]), ["ios", "macos"])
+        self.assertEqual((outputs["build_name"], outputs["native_build_name"], outputs["build_number"]),
+                         ("2.0.0-rc.10", "2.0.0", "22"))
+
+    def test_manual_beta_cannot_override_the_store_skip(self):
+        outputs = self.resolve(**{
+            "inputs.tag": "v2.0.0-beta2+22", "inputs.prerelease": "false", "inputs.submit_store": "true",
+        })
+        self.assertEqual(outputs["submit_store"], "false")
+        self.assertEqual(outputs["build_channel"], "beta")
+
+    def test_stable_release_can_submit_msix(self):
+        outputs = self.resolve(event="release", **{
+            "github.event.release.tag_name": "v2.0.0+23", "github.event.release.prerelease": "false",
+        })
+        self.assertEqual(outputs["prerelease"], "false")
+        self.assertEqual(outputs["submit_store"], "true")
+        self.assertEqual(outputs["build_channel"], "stable")
+
+    def test_numbered_alpha_tag_selects_alpha_without_the_github_flag(self):
+        outputs = self.resolve(event="release", **{
+            "github.event.release.tag_name": "v2.0.0-alpha.3+22",
+            "github.event.release.prerelease": "false",
+        })
+        self.assertEqual(outputs["build_channel"], "alpha")
 
     def test_existing_apks_do_not_skip_a_missing_play_bundle(self):
         outputs = self.resolve(assets="app-arm64-v8a-direct-release.apk\n"
