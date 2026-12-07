@@ -2171,7 +2171,7 @@ jobs:
             --pattern release-notes-i18n.json --dir play
           node tools/prepare-play-release.mjs "$TAG" play
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         if: steps.config.outputs.enabled == 'true'
         with:
           python-version: '3.13'
