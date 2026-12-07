@@ -42,7 +42,8 @@
 ## 帮助与反馈
 
 - 用户指南与常见问题：[docs.whu.sb](https://docs.whu.sb)
-- QQ 群：994642924
+- ~~QQ 1 群（ClosedWHU 闭源社区）：[994642924](https://qm.qq.com/q/7K3cX2f8Gc)~~（已满）
+- QQ 2 群（Re:从零开始的 WHU 逆向生活）：[1131863259](https://qm.qq.com/q/DuMlCvsXpQ)
 - Bug 与建议：[GitHub Issues](https://github.com/ClosedWHU/Luotopia/issues)
 - 应用内社区：论坛「珞珈防空洞」与课程给分评价（在「设置 → 导航」中开启论坛标签）
 - 服务是否正常：[服务状态页](https://www.whu.sb/status/)，每 5 分钟自动检测一次
