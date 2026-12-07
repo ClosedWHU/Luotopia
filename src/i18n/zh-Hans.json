@@ -604,6 +604,12 @@
 
   "download.title": "下载",
   "cli.subtitle": "在终端中使用 Luotopia，选择你的系统开始下载。",
+  "cli.workflows.title": "终端查询与工作流集成",
+  "cli.workflows.body": "在终端查课表、成绩和校园消息，导出 CSV 或 ICS，也可将只读查询接入自己的 Agent、脚本或定时任务。CLI 独立运行，不需要启动 App。",
+  "cli.workflows.agentTitle": "接入自己的 Agent / harness",
+  "cli.workflows.agentBody": "先由本人完成所需账号登录，再由本地工具以子进程调用固定命令。使用 --json 读取结果，分别处理标准输出、标准错误和退出码，并设置超时。capabilities --json 可查看能力摘要；参数以各命令 --help 为准。",
+  "cli.workflows.safety": "凭据保存在运行用户的系统 keyring 中。无桌面的容器或 CI 不一定具备可用凭据库。不要把密码、验证码或会话交给模型；--yes 只在用户确认具体写操作后由 harness 添加，不要自动重试写操作。",
+  "cli.workflows.scope": "当前为 alpha 预览版，提供命令行子进程接口，不内置 MCP server 或完整工具参数 schema。邮箱、Luotopia 账号与校园账号分别认证，数据和会话不与 App 自动同步。",
   "cli.platform.description": "独立可执行文件，无需安装图形 App。",
   "cli.install.title": "开始使用",
   "cli.install.body": "下载后，在文件所在目录打开终端，运行以下命令查看帮助。",
