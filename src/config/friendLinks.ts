@@ -172,8 +172,14 @@ const links = [
       image: { type: "network", url: "/img/links/whu-minecraft_qrcode.jpg" },
       button: {
         label: "加入QQ群",
-        url:
-          "https://qun.qq.com/universal-share/share?ac=1&authKey=hzgZixUucw7APsV882MA0TfoZjw%2F0a1g7pDvdU%2F0udKemYw8PoWeET8JIYhrOyg%2B&busi_data=eyJncm91cENvZGUiOiIxMDU5MDk3OTYzIiwidG9rZW4iOiIwVXkwdWIydVl0NjRZNGpzbVZHZUJsM0NZYXZBWncxTHVpMFdkYWpLeTlCOW5ZMXRET2NjR3BXZUJKWGM2ZTBaIiwidWluIjoiMjUxMTg4NjAxMSJ9&data=HnCoYMV3lDGDJ9x02e6b69xWEJhRZsNCbhjCyHv-T9As0nD4IHjym0Bw1nG1Br3vIL5LrmuWgXjNVjgjVaoc9w&svctype=4&tempid=h5_group_info",
+        url: "https://qm.qq.com/q/V6biUglwsu",
+      },
+      qqGroup: {
+        label: "加入QQ群",
+        groupUin: "1059097963",
+        androidKey: "rmHlBMx1t8HSbNvQcvBx2v75tw0m9lUn",
+        iosAuthSig:
+          "NdXb7pabEfKmuFuPW1E8c5jZn0B+zc8a9Do02jM73KT3ayMqfq4Vb3po0elIrc2c",
       },
     },
   },
