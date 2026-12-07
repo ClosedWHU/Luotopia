@@ -584,6 +584,9 @@
 
   "community.friend.item.whu-minecraft.title": "WHU_Minecraft",
   "community.friend.item.whu-minecraft.subtitle": "Minecraft players’ QQ group · 1059097963",
+  "community.friend.item.whu-minecraft.dialog.title": "WHU_Minecraft",
+  "community.friend.item.whu-minecraft.dialog.body": "Group number: 1059097963",
+  "community.friend.item.whu-minecraft.dialog.button": "Join QQ group",
   "community.friend.item.ham-app.title": "Ham App",
   "community.friend.item.ham-app.subtitle": "A Wuhan University life assistant — timetable lookup, grade lookup, sports venue booking and Wuhan University library booking",
 

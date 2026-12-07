@@ -164,9 +164,17 @@ const links = [
     title: "WHU_Minecraft",
     subtitle: "Minecraft 玩家交流群 · QQ 群 1059097963",
     category: "clubOrg",
+    image: { type: "network", url: "/img/links/whu-minecraft.jpg" },
     action: {
-      type: "openUrl",
-      url: "https://qun.qq.com/universal-share/share?ac=1&authKey=hzgZixUucw7APsV882MA0TfoZjw%2F0a1g7pDvdU%2F0udKemYw8PoWeET8JIYhrOyg%2B&busi_data=eyJncm91cENvZGUiOiIxMDU5MDk3OTYzIiwidG9rZW4iOiIwVXkwdWIydVl0NjRZNGpzbVZHZUJsM0NZYXZBWncxTHVpMFdkYWpLeTlCOW5ZMXRET2NjR3BXZUJKWGM2ZTBaIiwidWluIjoiMjUxMTg4NjAxMSJ9&data=HnCoYMV3lDGDJ9x02e6b69xWEJhRZsNCbhjCyHv-T9As0nD4IHjym0Bw1nG1Br3vIL5LrmuWgXjNVjgjVaoc9w&svctype=4&tempid=h5_group_info",
+      type: "dialog",
+      title: "WHU_Minecraft",
+      body: "群号：1059097963",
+      image: { type: "network", url: "/img/links/whu-minecraft_qrcode.jpg" },
+      button: {
+        label: "加入QQ群",
+        url:
+          "https://qun.qq.com/universal-share/share?ac=1&authKey=hzgZixUucw7APsV882MA0TfoZjw%2F0a1g7pDvdU%2F0udKemYw8PoWeET8JIYhrOyg%2B&busi_data=eyJncm91cENvZGUiOiIxMDU5MDk3OTYzIiwidG9rZW4iOiIwVXkwdWIydVl0NjRZNGpzbVZHZUJsM0NZYXZBWncxTHVpMFdkYWpLeTlCOW5ZMXRET2NjR3BXZUJKWGM2ZTBaIiwidWluIjoiMjUxMTg4NjAxMSJ9&data=HnCoYMV3lDGDJ9x02e6b69xWEJhRZsNCbhjCyHv-T9As0nD4IHjym0Bw1nG1Br3vIL5LrmuWgXjNVjgjVaoc9w&svctype=4&tempid=h5_group_info",
+      },
     },
   },
   {
