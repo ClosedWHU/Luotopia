@@ -160,6 +160,30 @@ const links = [
     action: { type: "openUrl", url: "https://whudays.org/" },
   },
   {
+    id: "whu-minecraft",
+    title: "WHU_Minecraft",
+    subtitle: "Minecraft 玩家交流群 · QQ 群 1059097963",
+    category: "clubOrg",
+    image: { type: "network", url: "/img/links/whu-minecraft.jpg" },
+    action: {
+      type: "dialog",
+      title: "WHU_Minecraft",
+      body: "群号：1059097963",
+      image: { type: "network", url: "/img/links/whu-minecraft_qrcode.jpg" },
+      button: {
+        label: "加入QQ群",
+        url: "https://qm.qq.com/q/V6biUglwsu",
+      },
+      qqGroup: {
+        label: "加入QQ群",
+        groupUin: "1059097963",
+        androidKey: "rmHlBMx1t8HSbNvQcvBx2v75tw0m9lUn",
+        iosAuthSig:
+          "NdXb7pabEfKmuFuPW1E8c5jZn0B+zc8a9Do02jM73KT3ayMqfq4Vb3po0elIrc2c",
+      },
+    },
+  },
+  {
     id: "ham-app",
     title: "Ham App",
     subtitle: "武汉大学生活助手——课表查询、成绩查询、预约体育场馆、预约武汉大学图书馆",
@@ -208,7 +232,7 @@ export type FriendLinkId = (typeof links)[number]["id"];
 export type FriendLinkCategoryId = (typeof links)[number]["category"];
 
 export const friendLinkCatalog: FriendLinkCatalog = {
-  version: 5,
+  version: 6,
   items: links,
 };
 
