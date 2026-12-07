@@ -594,8 +594,6 @@
   "cli.workflows.body": "Tra thời khóa biểu, điểm và tin nhắn, xuất CSV/ICS hoặc tích hợp truy vấn chỉ đọc vào agent, script và tác vụ định kỳ. CLI chạy độc lập, không cần mở App.",
   "cli.workflows.agentTitle": "Kết nối agent / harness",
   "cli.workflows.agentBody": "Tự đăng nhập trước, sau đó gọi lệnh cố định qua tiến trình con cục bộ. Dùng --json, xử lý riêng stdout, stderr và mã thoát, đồng thời đặt thời gian chờ. capabilities --json liệt kê tóm tắt; xem --help để biết tham số.",
-  "cli.workflows.safety": "Thông tin xác thực nằm trong keyring của người chạy, có thể không dùng được trong container hoặc CI. Không đưa mật khẩu, mã xác minh hay phiên cho mô hình. Harness chỉ thêm --yes sau khi người dùng xác nhận hành động cụ thể; không tự thử lại thao tác ghi.",
-  "cli.workflows.scope": "Bản alpha hiện cung cấp CLI qua tiến trình con, chưa tích hợp MCP server hay schema tham số đầy đủ. Tài khoản thư, Luotopia và trường xác thực riêng, không tự đồng bộ với App.",
   "cli.platform.description": "Tệp thực thi độc lập, không cần cài ứng dụng đồ họa.",
   "cli.install.title": "Bắt đầu sử dụng",
   "cli.install.body": "Sau khi tải xuống, mở terminal tại thư mục chứa tệp và chạy lệnh sau để xem trợ giúp.",

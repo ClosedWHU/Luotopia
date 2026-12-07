@@ -594,8 +594,6 @@
   "cli.workflows.body": "時間割・成績・学内メッセージの確認、CSV/ICS 出力、Agent やスクリプト、定期処理への読み取り専用検索の連携に。App を起動せず単独で動作します。",
   "cli.workflows.agentTitle": "Agent / harness への接続",
   "cli.workflows.agentBody": "本人がログイン後、固定コマンドをローカルのサブプロセスとして実行します。--json を指定し、stdout、stderr、終了コードを個別に処理し、タイムアウトを設定してください。概要は capabilities --json、引数は各コマンドの --help で確認できます。",
-  "cli.workflows.safety": "認証情報は実行ユーザーの OS keyring に保存されます。ヘッドレス環境や CI では利用できない場合があります。パスワード・認証コード・セッションをモデルに渡さず、具体的な書き込みを本人が確認した場合のみ harness が --yes を付けてください。書き込みを自動再試行しないでください。",
-  "cli.workflows.scope": "現在は alpha 版のサブプロセス CLI です。MCP server や完全な引数 schema は内蔵していません。メール・Luotopia・学内アカウントは別々に認証し、App と自動同期しません。",
   "cli.platform.description": "単独で実行でき、GUI アプリのインストールは不要です。",
   "cli.install.title": "使い始める",
   "cli.install.body": "ダウンロード後、ファイルのあるフォルダーでターミナルを開き、以下のコマンドでヘルプを表示してください。",

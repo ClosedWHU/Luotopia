@@ -594,8 +594,6 @@
   "cli.workflows.body": "Consultez emplois du temps, notes et messages, exportez en CSV/ICS ou intégrez des requêtes en lecture seule à vos agents, scripts et tâches planifiées. Le CLI fonctionne sans ouvrir l’App.",
   "cli.workflows.agentTitle": "Connecter un agent / harness",
   "cli.workflows.agentBody": "Connectez-vous vous-même, puis lancez des commandes fixes comme sous-processus locaux. Utilisez --json, séparez stdout, stderr et codes de sortie, et fixez un délai. capabilities --json résume les fonctions ; consultez --help pour les arguments.",
-  "cli.workflows.safety": "Les identifiants restent dans le keyring système de l’utilisateur, parfois indisponible en conteneur ou CI. Ne transmettez ni mots de passe, ni codes, ni sessions au modèle. Le harness ajoute --yes uniquement après confirmation de l’action précise. Ne relancez pas automatiquement les écritures.",
-  "cli.workflows.scope": "Cette version alpha expose un CLI par sous-processus, sans MCP server ni schémas complets d’arguments intégrés. Les comptes mail, Luotopia et campus sont distincts et ne se synchronisent pas automatiquement avec l’App.",
   "cli.platform.description": "Exécutable autonome ; aucune application graphique requise.",
   "cli.install.title": "Premiers pas",
   "cli.install.body": "Après le téléchargement, ouvrez un terminal dans le dossier du fichier et lancez la commande suivante pour afficher l'aide.",

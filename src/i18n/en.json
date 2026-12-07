@@ -613,8 +613,6 @@
   "cli.workflows.body": "Query timetables, grades and campus messages, export CSV or ICS, or add read-only queries to your own agent, scripts and scheduled jobs. The CLI runs independently without opening the App.",
   "cli.workflows.agentTitle": "Connect your agent / harness",
   "cli.workflows.agentBody": "Sign in yourself first, then invoke fixed commands as local subprocesses. Request --json, handle stdout, stderr and exit codes separately, and set a timeout. capabilities --json lists capability summaries; use each command's --help for arguments.",
-  "cli.workflows.safety": "Credentials stay in the running user's OS keyring, which may be unavailable in headless containers or CI. Keep passwords, verification codes and sessions away from the model. Let the harness add --yes only after the user confirms the specific write; never retry writes automatically.",
-  "cli.workflows.scope": "This alpha exposes a subprocess CLI, not a built-in MCP server or complete tool argument schemas. Mail, Luotopia and campus accounts authenticate separately; data and sessions do not sync automatically with the App.",
   "cli.platform.description": "Standalone executable; no graphical app required.",
   "cli.install.title": "Get started",
   "cli.install.body": "After downloading, open a terminal in the file's directory and run the following command to view help.",
