@@ -1594,6 +1594,11 @@ jobs:
       - name: Init app submodules (l10n only)
         run: git submodule update --init --depth 1 lib/core/l10n/arb
 
+      - name: Install unzip for Flutter action
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - name: Set up Flutter
         if: matrix.arch == 'x64'
         uses: subosito/flutter-action@v2
