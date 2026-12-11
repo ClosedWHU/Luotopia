@@ -15,11 +15,18 @@ Node >= 22.12 (see `engines` in `package.json`). The package manager is npm and
 `package-lock.json` is committed.
 
 ```sh
-npm install
+npm ci
 npm run dev        # http://localhost:4321
 npm run build      # output in dist/
 npm run preview    # preview the build locally
 ```
+
+Committed npm package `resolved` URLs in `package-lock.json` use
+`https://registry.npmjs.org/`, retaining npm-generated versions and integrity hashes.
+Configure installation mirrors only in a personal `~/.npmrc` or machine environment
+variables; do not commit project-level mirror configuration. When adding or updating
+dependencies, use `npm install --registry=https://registry.npmjs.org/` (with package
+names as needed) so the local mirror is not written into the lockfile.
 
 ### Background dev server
 
