@@ -41,6 +41,20 @@ const platforms = [
   <PageHeader title="Luotopia CLI" subtitle={t("cli.subtitle")} />
   <main id="cli-page" data-copy={JSON.stringify(copy)} class="px-4 pb-20 text-on-surface">
     <div class="max-w-content mx-auto">
+    <section aria-labelledby="cli-workflows-title" class="glass rounded-card p-5 sm:p-7 mb-8">
+      <h2 id="cli-workflows-title" class="text-headline-small mb-3">{t("cli.workflows.title")}</h2>
+      <p class="text-body-medium text-on-surface-variant leading-relaxed">{t("cli.workflows.body")}</p>
+      <div class="mt-5 lt-inset rounded-control p-4 overflow-hidden">
+        <Code code={'luotopia-cli capabilities --json\nluotopia-cli messages --unread --json\nluotopia-cli weather --lat 30.5328 --lon 114.3557 --json'} lang="bash" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small text-on-surface" data-lenis-prevent-horizontal />
+      </div>
+      <details class="mt-4 text-body-medium">
+        <summary class="cursor-pointer text-primary">{t("cli.workflows.agentTitle")}</summary>
+        <p class="mt-3 text-on-surface-variant leading-relaxed">{t("cli.workflows.agentBody")}</p>
+        <div class="mt-3 lt-inset rounded-control p-4 overflow-hidden">
+          <Code code={'import json, subprocess\n\nresult = subprocess.run(\n    ["luotopia-cli", "messages", "--unread", "--json"],\n    stdin=subprocess.DEVNULL, capture_output=True,\n    text=True, encoding="utf-8", timeout=45, check=True,\n)\ndata = json.loads(result.stdout)'} lang="python" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small text-on-surface" data-lenis-prevent-horizontal />
+        </div>
+      </details>
+    </section>
     <div id="cli-meta" class="text-body-medium text-outline mb-6" role="status" tabindex="-1">{copy.loading}</div>
     <div id="cli-downloads" hidden>
     <PlatformTabs id="cli-tabs" label={t("download.tabs.label")} deviceLabel={t("download.platform.currentDevice")} tabs={platforms} />

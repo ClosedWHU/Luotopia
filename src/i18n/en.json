@@ -587,6 +587,11 @@
   "community.friend.item.whu-minecraft.dialog.title": "WHU_Minecraft",
   "community.friend.item.whu-minecraft.dialog.body": "Group number: 1059097963",
   "community.friend.item.whu-minecraft.dialog.button": "Join QQ group",
+  "community.friend.item.whu-lug.title": "WHU LUG",
+  "community.friend.item.whu-lug.subtitle": "Linux users’ QQ group · 1054972405",
+  "community.friend.item.whu-lug.dialog.title": "WHU LUG",
+  "community.friend.item.whu-lug.dialog.body": "Group number: 1054972405",
+  "community.friend.item.whu-lug.dialog.button": "Join QQ group",
   "community.friend.item.ham-app.title": "Ham App",
   "community.friend.item.ham-app.subtitle": "A Wuhan University life assistant — timetable lookup, grade lookup, sports venue booking and Wuhan University library booking",
 
@@ -604,6 +609,10 @@
 
   "download.title": "Download",
   "cli.subtitle": "Use Luotopia in your terminal. Choose your system to download.",
+  "cli.workflows.title": "Terminal queries and workflow integration",
+  "cli.workflows.body": "Query timetables, grades and campus messages, export CSV or ICS, or add read-only queries to your own agent, scripts and scheduled jobs. The CLI runs independently without opening the App.",
+  "cli.workflows.agentTitle": "Connect your agent / harness",
+  "cli.workflows.agentBody": "Sign in yourself first, then invoke fixed commands as local subprocesses. Request --json, handle stdout, stderr and exit codes separately, and set a timeout. capabilities --json lists capability summaries; use each command's --help for arguments.",
   "cli.platform.description": "Standalone executable; no graphical app required.",
   "cli.install.title": "Get started",
   "cli.install.body": "After downloading, open a terminal in the file's directory and run the following command to view help.",

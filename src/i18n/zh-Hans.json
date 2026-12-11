@@ -587,6 +587,11 @@
   "community.friend.item.whu-minecraft.dialog.title": "WHU_Minecraft",
   "community.friend.item.whu-minecraft.dialog.body": "群号：1059097963",
   "community.friend.item.whu-minecraft.dialog.button": "加入QQ群",
+  "community.friend.item.whu-lug.title": "WHU LUG",
+  "community.friend.item.whu-lug.subtitle": "Linux 用户交流群 · QQ 群 1054972405",
+  "community.friend.item.whu-lug.dialog.title": "WHU LUG",
+  "community.friend.item.whu-lug.dialog.body": "群号：1054972405",
+  "community.friend.item.whu-lug.dialog.button": "加入QQ群",
   "community.friend.item.ham-app.title": "Ham App",
   "community.friend.item.ham-app.subtitle": "武汉大学生活助手——课表查询、成绩查询、预约体育场馆、预约武汉大学图书馆",
 
@@ -604,6 +609,10 @@
 
   "download.title": "下载",
   "cli.subtitle": "在终端中使用 Luotopia，选择你的系统开始下载。",
+  "cli.workflows.title": "终端查询与工作流集成",
+  "cli.workflows.body": "在终端查课表、成绩和校园消息，导出 CSV 或 ICS，也可将只读查询接入自己的 Agent、脚本或定时任务。CLI 独立运行，不需要启动 App。",
+  "cli.workflows.agentTitle": "接入自己的 Agent / harness",
+  "cli.workflows.agentBody": "先由本人完成所需账号登录，再由本地工具以子进程调用固定命令。使用 --json 读取结果，分别处理标准输出、标准错误和退出码，并设置超时。capabilities --json 可查看能力摘要；参数以各命令 --help 为准。",
   "cli.platform.description": "独立可执行文件，无需安装图形 App。",
   "cli.install.title": "开始使用",
   "cli.install.body": "下载后，在文件所在目录打开终端，运行以下命令查看帮助。",

@@ -184,6 +184,30 @@ const links = [
     },
   },
   {
+    id: "whu-lug",
+    title: "WHU LUG",
+    subtitle: "Linux 用户交流群 · QQ 群 1054972405",
+    category: "clubOrg",
+    image: { type: "network", url: "/img/links/whu-lug.jpg" },
+    action: {
+      type: "dialog",
+      title: "WHU LUG",
+      body: "群号：1054972405",
+      image: { type: "network", url: "/img/links/whu-lug_qrcode.png" },
+      button: {
+        label: "加入QQ群",
+        url: "https://qm.qq.com/q/qMCNEdSAW6",
+      },
+      qqGroup: {
+        label: "加入QQ群",
+        groupUin: "1054972405",
+        androidKey: "EZt6jWRbcm3064RbrEOpPV8XcdbBTXtQ",
+        iosAuthSig:
+          "iRQR7W/31690hA5hv8hD0jKm6OkRipR9o2cvEzSJMT8OUsZlkPPsidsrms9vS/XI",
+      },
+    },
+  },
+  {
     id: "ham-app",
     title: "Ham App",
     subtitle: "武汉大学生活助手——课表查询、成绩查询、预约体育场馆、预约武汉大学图书馆",
@@ -232,7 +256,7 @@ export type FriendLinkId = (typeof links)[number]["id"];
 export type FriendLinkCategoryId = (typeof links)[number]["category"];
 
 export const friendLinkCatalog: FriendLinkCatalog = {
-  version: 6,
+  version: 7,
   items: links,
 };
 

@@ -6,7 +6,9 @@ const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 // Mirrors have no R2 binding; published galleries use the canonical endpoint.
 const screenshotOrigin = import.meta.env.DEV ? "" : "https://www.whu.sb";
-const screenshotUrl = (form: string, name: string) => `${screenshotOrigin}/screenshots/${locale}/light/${form}/${name}.webp`;
+// Bump after publishing a complete screenshot batch to R2.
+const screenshotVersion = "20261207-r2-02";
+const screenshotUrl = (form: string, name: string) => `${screenshotOrigin}/screenshots/${locale}/light/${form}/${name}.webp?v=${screenshotVersion}`;
 
 const slides = [
   { name: "schedule", label: t("features.item.timetable.title") },
@@ -73,6 +75,7 @@ const i18n = {
    data-i18n-theme-dark={i18n.themeDark}
    data-shot-locale={Astro.currentLocale ?? "zh-Hans"}
    data-shot-origin={screenshotOrigin}
+   data-shot-version={screenshotVersion}
    >
   <div class="lt-form-toolbar flex items-center justify-center gap-2 px-4 pt-4 pb-3" data-carousel-form-controls>
     <div class="lt-form-switcher flex items-center gap-1 rounded-full lt-inset-raised p-1">
@@ -596,10 +599,11 @@ const i18n = {
        const theme = effectiveTheme();
        const locale = root?.dataset.shotLocale ?? "zh-Hans";
        const origin = root?.dataset.shotOrigin ?? "";
+       const version = root?.dataset.shotVersion ?? "";
        track.querySelectorAll<HTMLImageElement>("img[data-shot-name]").forEach((image) => {
          const name = image.dataset.shotName;
          if (!name) return;
-         const source = `${origin}/screenshots/${locale}/${theme}/${selectedForm}/${name}.webp`;
+         const source = `${origin}/screenshots/${locale}/${theme}/${selectedForm}/${name}.webp?v=${encodeURIComponent(version)}`;
          image.src = source;
          const link = image.closest<HTMLAnchorElement>("[data-shot-open]");
          if (link) link.href = source;
