@@ -13,11 +13,16 @@ Node >= 22.12（见 `package.json` 的 `engines`）。包管理器用 npm，仓�
 `package-lock.json`。
 
 ```sh
-npm install
+npm ci
 npm run dev        # http://localhost:4321
 npm run build      # 产物在 dist/
 npm run preview    # 本地预览构建产物
 ```
+
+提交的 `package-lock.json` 中，npm 包的 `resolved` URL 统一使用
+`https://registry.npmjs.org/`，保留 npm 生成的版本和 integrity。安装镜像只配置在
+个人 `~/.npmrc` 或机器环境变量中，不提交项目级镜像配置。新增或升级依赖时显式使用
+`npm install --registry=https://registry.npmjs.org/`（可附加包名），避免本机镜像写入 lock。
 
 ### 后台模式的 dev server
 
