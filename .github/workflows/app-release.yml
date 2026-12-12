@@ -88,7 +88,7 @@ on:
         type: boolean
         default: false
       msix_run_id:
-        description: "Store-submit-only retry: run ID of an earlier run of this workflow to fetch the Store MSIX artifacts from, for when the Windows leg is skipped by asset reuse"
+        description: "Store-submit-only retry: earlier run ID(s), comma-separated, containing the Store MSIX artifacts"
         required: false
         type: string
         default: ""
@@ -2259,14 +2259,19 @@ jobs:
       # them. download-artifact only reaches another run's artifacts with an
       # explicit github-token (run 39310534257 matched 0 artifacts without
       # one); artifacts live for the retention period (90 days).
-      - name: Download the Store MSIX artifacts from run ${{ inputs.msix_run_id }}
+      - name: Download existing Store MSIX artifacts
         if: inputs.msix_run_id != ''
-        uses: actions/download-artifact@v8
-        with:
-          pattern: store-msix-windows-*
-          path: msix
-          run-id: ${{ inputs.msix_run_id }}
-          github-token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSIX_RUN_IDS: ${{ inputs.msix_run_id }}
+        run: |
+          set -euo pipefail
+          IFS=',' read -ra runs <<< "$MSIX_RUN_IDS"
+          for run in "${runs[@]}"; do
+            [[ "$run" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Expected comma-separated positive run IDs"; exit 1; }
+            gh run download "$run" --repo "$TARGET_REPO" \
+              --pattern 'store-msix-windows-*' --dir msix
+          done
 
       - name: Check the Entra secrets and the packages
         env:
