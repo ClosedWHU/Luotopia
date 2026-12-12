@@ -3198,9 +3198,10 @@ jobs:
         id: ohos-cli
         shell: bash
         run: |
+          marker="$AGENT_TOOLSDIRECTORY/luotopia-ohos-cli-version"
           if [ -x "$HOME/ohos-sdk/command-line-tools/bin/ohpm" ] && \
-             [ -f "$HOME/ohos-sdk/.luotopia-cli-version" ] && \
-             [ "$(cat "$HOME/ohos-sdk/.luotopia-cli-version")" = "$OHOS_CLI_VERSION" ] && \
+             [ -f "$marker" ] && \
+             [ "$(cat "$marker")" = "$OHOS_CLI_VERSION" ] && \
              python3 tool/ohos/scripts/check_sdk.py "$HOME/ohos-sdk/command-line-tools/sdk"; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "HOS_SDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk" >> "$GITHUB_ENV"
@@ -3256,7 +3257,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tool/ohos/scripts/check_sdk.py "$HOS_SDK_HOME"
-          printf '%s\n' "$OHOS_CLI_VERSION" > "$HOME/ohos-sdk/.luotopia-cli-version"
+          printf '%s\n' "$OHOS_CLI_VERSION" > "$AGENT_TOOLSDIRECTORY/luotopia-ohos-cli-version"
 
       - name: Bootstrap OH Flutter
         timeout-minutes: 15
