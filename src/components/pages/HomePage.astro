@@ -19,6 +19,7 @@ import { resolveLocale, useTranslations } from "../../i18n/ui";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
+const promoMedia = "/media/promo/v1.0.0";
 
 /**
  * Rotating hero adjectives.
@@ -81,6 +82,10 @@ const heroSrPrefix = t("home.hero.srPrefix");
 
       <div class="lt-hero-rise w-full max-w-2xl mt-12" style="--lt-reveal-delay: 240ms">
         <DownloadButtons variant="hero" />
+        <a href="#promo" class="inline-flex items-center gap-2 mt-5 text-label-large text-primary hover:underline focus-visible:underline">
+          <Icon name="play_circle" />
+          {t("home.promo.watch")}
+        </a>
         <p class="mt-5 text-body-small text-outline">{t("home.hero.platforms")}</p>
       </div>
     </div>
@@ -114,6 +119,20 @@ const heroSrPrefix = t("home.hero.srPrefix");
             );
           })
         }
+      </div>
+    </div>
+  </section>
+
+  <section id="promo" class="relative py-16 sm:py-24 px-4 scroll-mt-20" aria-labelledby="promo-title">
+    <div class="max-w-4xl mx-auto">
+      <h2 id="promo-title" class="lt-reveal text-headline-small text-center text-on-surface mb-8">{t("home.promo.title")}</h2>
+      <div class="lt-reveal-lift overflow-hidden rounded-group bg-black">
+        <video class="block w-full h-auto" width="1920" height="1080" controls playsinline preload="none"
+          poster={`${promoMedia}/cover.webp`} aria-labelledby="promo-title">
+          <source src={`${promoMedia}/video.mp4`} type="video/mp4" />
+          <track kind="captions" src={`${promoMedia}/captions.vtt`} srclang="zh-Hans" label="简体中文" />
+          <a href={`${promoMedia}/video.mp4`}>{t("home.promo.watch")}</a>
+        </video>
       </div>
     </div>
   </section>

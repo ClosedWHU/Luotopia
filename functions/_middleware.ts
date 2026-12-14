@@ -58,6 +58,7 @@ const NON_PAGE_PREFIXES = [
   "/.well-known/",
   "/fonts/",
   "/img/",
+  "/media/promo/",
   // The documentation site is rendered by this site's own shell under /docs
   // (no docs framework) and is zh-Hans only; locale negotiation must never
   // prefix it (/en/docs does not exist).

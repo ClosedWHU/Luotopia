@@ -1,0 +1,67 @@
+name: Sync promo release to R2
+
+on:
+  schedule:
+    - cron: "24 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Promo release tag. Leave blank to sync the latest release.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-promo-media
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve public promo release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            tag=$(gh release view --repo ClosedWHU/Luotopia-Promo --json tagName --jq .tagName -- "$REQUESTED_TAG")
+          else
+            tag=$(gh release view --repo ClosedWHU/Luotopia-Promo --json tagName --jq .tagName)
+          fi
+          if [[ ! "$tag" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?|promo-[0-9]+)$ ]]; then
+            echo 'Unsupported promo release tag.' >&2
+            exit 1
+          fi
+          for file in cover.webp captions.vtt video.mp4; do
+            if ! curl -fsSI "https://www.whu.sb/media/promo/$tag/$file" >/dev/null; then
+              printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "$tag is already served by R2"
+      - name: Download and publish media
+        if: steps.release.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          npm install --global wrangler@4.171.1
+          gh release download --repo ClosedWHU/Luotopia-Promo --dir "$RUNNER_TEMP/promo" \
+            --pattern 'luotopia-day-one-music.mp4' --pattern 'luotopia-day-one-cover.png' \
+            --pattern 'luotopia-day-one.srt' -- "$TAG"
+          bash tools/publish-promo-media.sh "$TAG" "$RUNNER_TEMP/promo"
