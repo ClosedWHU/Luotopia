@@ -193,7 +193,7 @@ EdgeOne 上既有的 `fonts/gstatic/*`、`api/releases/download/*` catch-all 其
 
 首页 `/#promo` 使用 `/media/promo/<release-tag>/` 下的配乐 MP4、WebP 封面和 WebVTT 字幕。Pages Function 通过已有的 `HOT_UPDATE_R2` 绑定读取 `whu-sb-bucket`，视频支持 HTTP Range 拖动播放。
 
-`sync-promo-media.yml` 每小时同步 [Luotopia-Promo 的公开 Release](https://github.com/ClosedWHU/Luotopia-Promo/releases/latest)，也支持手动指定标签。同步完成后，在 `HomePage.astro` 更新 `promoMedia` 即可切换首页视频。发布到新标签会使用新 URL，旧版本仍按原 URL 缓存。
+需要换片时，手动运行 `sync-promo-media.yml`，可指定 [Luotopia-Promo 的公开 Release](https://github.com/ClosedWHU/Luotopia-Promo/releases/latest) 标签。同步完成后，在 `HomePage.astro` 更新 `promoMedia` 即可切换首页视频。发布到新标签会使用新 URL，旧版本仍按原 URL 缓存。
 
 ## 404 处理
 
