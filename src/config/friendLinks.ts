@@ -208,6 +208,23 @@ const links = [
     },
   },
   {
+    id: "luojiashanshang",
+    title: "珞珈山上",
+    subtitle: "一个由武汉大学学生自主运营、非官方、非营利的校园媒体",
+    category: "clubOrg",
+    image: { type: "network", url: "/img/links/luojiashanshang.jpg" },
+    action: {
+      type: "dialog",
+      title: "珞珈山上",
+      body: "新闻QQ账号：3896142734\n读者交流QQ群：565579775",
+      image: { type: "network", url: "/img/links/luojiashanshang_qrcode.png" },
+      button: {
+        label: "读者交流群",
+        url: "https://qm.qq.com/q/PwMoipe26A",
+      },
+    },
+  },
+  {
     id: "ham-app",
     title: "Ham App",
     subtitle: "武汉大学生活助手——课表查询、成绩查询、预约体育场馆、预约武汉大学图书馆",
@@ -256,7 +273,7 @@ export type FriendLinkId = (typeof links)[number]["id"];
 export type FriendLinkCategoryId = (typeof links)[number]["category"];
 
 export const friendLinkCatalog: FriendLinkCatalog = {
-  version: 7,
+  version: 8,
   items: links,
 };
 
