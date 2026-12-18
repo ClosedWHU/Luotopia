@@ -38,7 +38,6 @@ import {
   descKey,
   externalLabelKey,
   platforms,
-  testFlightCode,
 } from "../../config/downloads";
 import { resolveLocale, useTranslations, routeUrl, type TranslationKey } from "../../i18n/ui";
 import { DEFAULT_LOCALE } from "../../i18n/locales";
@@ -177,9 +176,6 @@ const i18n = {
   otherBuilds: t("download.asset.others"),
   archFilter: t("download.asset.archFilter"),
   appleStoreSubtitle: t("download.apple.storeSubtitle"),
-  appleInviteCode: t("download.apple.inviteCode"),
-  appleInviteCodeCopy: t("download.apple.inviteCodeCopy"),
-  appleInviteCodeCopied: t("download.apple.inviteCodeCopied"),
   appleDmg: t("download.apple.dmgSection"),
   appleDmgCaveat: t("download.apple.dmgCaveat"),
   windowsStoreSubtitle: t("download.windows.storeSubtitle"),
@@ -219,9 +215,6 @@ const i18n = {
     data-i18n-other-builds={i18n.otherBuilds}
     data-i18n-arch-filter={i18n.archFilter}
     data-i18n-apple-store-subtitle={i18n.appleStoreSubtitle}
-    data-i18n-apple-invite-code={i18n.appleInviteCode}
-    data-i18n-apple-invite-code-copy={i18n.appleInviteCodeCopy}
-    data-i18n-apple-invite-code-copied={i18n.appleInviteCodeCopied}
     data-i18n-apple-dmg={i18n.appleDmg}
     data-i18n-apple-dmg-caveat={i18n.appleDmgCaveat}
     data-i18n-windows-store-subtitle={i18n.windowsStoreSubtitle}
@@ -275,7 +268,6 @@ const i18n = {
                 data-platform={p.id}
                 data-external-url={p.externalUrl ?? ""}
                 data-external-label={external ?? ""}
-                data-invite-code={p.id === "apple" ? testFlightCode : ""}
               >
                 <div class="lg:grid lg:grid-cols-2 lg:gap-10">
                 <div class="min-w-0">
@@ -744,9 +736,6 @@ const i18n = {
       otherBuilds: dataset.i18nOtherBuilds ?? "",
       archFilter: dataset.i18nArchFilter ?? "",
       appleStoreSubtitle: dataset.i18nAppleStoreSubtitle ?? "",
-      appleInviteCode: dataset.i18nAppleInviteCode ?? "",
-      appleInviteCodeCopy: dataset.i18nAppleInviteCodeCopy ?? "",
-      appleInviteCodeCopied: dataset.i18nAppleInviteCodeCopied ?? "",
       appleDmg: dataset.i18nAppleDmg ?? "",
       appleDmgCaveat: dataset.i18nAppleDmgCaveat ?? "",
       windowsStoreSubtitle: dataset.i18nWindowsStoreSubtitle ?? "",
@@ -885,28 +874,7 @@ const i18n = {
             ${subtitle ? `<span class="text-body-small text-on-surface-variant">${escapeHtml(subtitle)}</span>` : ""}
           </span>
         </a>`;
-      /*
-       * The TestFlight public link's invite code, straight under the button that
-       * uses it. The link only carries the code as a URL segment, so the common
-       * sequence — open the link on a phone without TestFlight, install it, open
-       * it — lands on an "enter your invite code" field with no way back to the
-       * link. Quiet by design (the CTA is this card's one loud element): a plain
-       * row, the code in the mono face so 0/O and 1/l cannot be misread, and the
-       * whole row a copy button, which on a phone is the only gesture that helps
-       * (the code is needed in another app). `-mx-1 px-1` hangs the press tint
-       * 4px outside the text column, so the label still lines up with the CTA
-       * and the section labels around it.
-       */
-      const inviteCode =
-        platform === "apple" ? card.getAttribute("data-invite-code") || "" : "";
-      const invite = inviteCode
-        ? `<button type="button" data-invite-copy="${escapeHtml(inviteCode)}" class="state-layer -mx-1 flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-1 py-1 text-left text-body-small text-on-surface-variant">
-            <span class="shrink-0">${escapeHtml(copy.appleInviteCode)}</span>
-            <span class="font-mono tracking-wide text-on-surface">${escapeHtml(inviteCode)}</span>
-            <span class="ml-auto shrink-0 text-outline" data-invite-hint>${escapeHtml(copy.appleInviteCodeCopy)}</span>
-          </button>`
-        : "";
-      return cta + invite;
+      return cta;
     }
 
     /*
@@ -1683,43 +1651,6 @@ const i18n = {
       }, { signal });
     });
 
-    /*
-     * Copy the TestFlight invite code.
-     *
-     * Delegated off the grid, not bound to the row: loadLatest replaces the
-     * whole `.platform-assets` innerHTML, and a direct binding would go with it.
-     * A clipboard failure is silent on purpose — the code is on screen in the
-     * row and again as plain text in the Apple install drawer, so a browser
-     * without `navigator.clipboard` (or one that denies the write) leaves the
-     * visitor able to read it off and type it.
-     */
-    let inviteHintTimer = 0;
-    grid?.addEventListener(
-      "click",
-      (ev) => {
-        const btn =
-          ev.target && ev.target.closest
-            ? ev.target.closest("[data-invite-copy]")
-            : null;
-        if (!btn || !grid.contains(btn)) return;
-        const code = btn.getAttribute("data-invite-copy") || "";
-        if (!code || !navigator.clipboard) return;
-        navigator.clipboard.writeText(code).then(
-          () => {
-            const hint = btn.querySelector("[data-invite-hint]");
-            if (!hint) return;
-            hint.textContent = copy.appleInviteCodeCopied;
-            window.clearTimeout(inviteHintTimer);
-            inviteHintTimer = window.setTimeout(() => {
-              hint.textContent = copy.appleInviteCodeCopy;
-            }, 1600);
-          },
-          () => {},
-        );
-      },
-      { signal },
-    );
-
     prevBtn?.addEventListener("click", () => {
       if (page > 1) loadChangelog(page - 1);
     }, { signal });
@@ -1739,7 +1670,6 @@ const i18n = {
     return () => {
       heightAnims.forEach((timer) => window.clearTimeout(timer));
       heightAnims.clear();
-      window.clearTimeout(inviteHintTimer);
     };
   });
 </script>

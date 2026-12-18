@@ -35,14 +35,6 @@ export interface PlatformDownload {
 
 export const testFlightUrl = "https://testflight.apple.com/join/dMwZT97V";
 
-/**
- * The public link's invite code — the trailing path segment, and what
- * TestFlight's own "enter a code" field accepts. Derived rather than written
- * out a second time, so regenerating the link cannot leave a stale code on the
- * download page.
- */
-export const testFlightCode = testFlightUrl.slice(testFlightUrl.lastIndexOf("/") + 1);
-
 export const microsoftStoreUrl = "https://apps.microsoft.com/detail/9P29527S1H0H";
 export const googlePlayUrl = "https://play.google.com/store/apps/details?id=sb.whu.luotopia";
 
