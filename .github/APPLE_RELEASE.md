@@ -61,7 +61,7 @@ Processed builds are assigned to external group `WHU Closed` and submitted
 for Beta Review when required. The workflow reports the external state;
 successful submission does not imply Apple has approved external testing.
 Testing notes are exactly:
-`欢迎加入Luotopia内测，可以加入内测QQ群994642924`.
+`欢迎加入Luotopia内测，可以加入内测QQ群1131863259（二群）`.
 
 For an existing accepted build, select `apple_action=distribute` and the desired
 Apple platform switch. This runs only API distribution, skipping compilation,

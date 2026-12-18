@@ -687,7 +687,7 @@ jobs:
       APPLE_BUILD_NUMBER: ${{ needs.context.outputs.build_number }}
       APPLE_ACTION: ${{ needs.context.outputs.apple_action }}
       TESTFLIGHT_EXTERNAL_GROUP: ${{ vars.TESTFLIGHT_EXTERNAL_GROUP || 'WHU Closed' }}
-      TESTFLIGHT_TEST_NOTES: ${{ vars.TESTFLIGHT_TEST_NOTES || '欢迎加入Luotopia内测，可以加入内测QQ群994642924' }}
+      TESTFLIGHT_TEST_NOTES: ${{ vars.TESTFLIGHT_TEST_NOTES || '欢迎加入Luotopia内测，可以加入内测QQ群1131863259（二群）' }}
     steps:
       - name: Check configuration
         env:

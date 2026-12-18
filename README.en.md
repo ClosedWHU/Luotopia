@@ -49,7 +49,7 @@ Installation steps, package-manager commands and per-platform caveats are on the
 ## Help and feedback
 
 - User guide and FAQ: [docs.whu.sb](https://docs.whu.sb)
-- QQ group: 994642924
+- QQ group: ~~994642924（Full）~~, 1131863259
 - Bugs and suggestions: [GitHub Issues](https://github.com/ClosedWHU/Luotopia/issues)
 - In-app community: the "Luojia Air-Raid Shelter" forum and course grading
   reviews (enable the forum tab under Settings → Navigation)
