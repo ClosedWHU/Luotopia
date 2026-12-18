@@ -77,6 +77,10 @@ sidebar:
 4. 更新包信息来自官网发布接口，不是珞家服务器。  
 5. macOS / Windows 上安装被系统拦截（未签名、Apple 芯片要求等），见官网下载页说明。
 
+## 不会使用 TestFlight
+
+iPhone 和 iPad 版本通过 Apple TestFlight 安装。请先在 App Store 安装 TestFlight，再从官网打开珞家测试邀请。完整步骤见[通过 TestFlight 安装 iOS 测试版](/docs/user/testflight/)。
+
 ## 热更新列表一直加载或显示本地缺失
 
 热更新用于拉取校园/教务 **解析脚本**（不是整包 APK）。

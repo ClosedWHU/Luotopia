@@ -649,6 +649,7 @@
   "download.android.playCaveat": "Google Play 버전에는 VPN이 없습니다. VPN이 필요하면 APK를 받으세요.",
   "download.platform.apple.desc": "TestFlight 베타 · iOS 16+ / macOS 13.5+",
   "download.platform.apple.externalLabel": "TestFlight에 참여해 다운로드",
+  "download.apple.testflightGuide": "TestFlight 사용법이 어렵나요? 설치 안내 보기",
   "download.platform.windows.desc": "Microsoft Store · Windows 10+",
   "download.platform.windows.externalLabel": "Microsoft Store에서 다운로드",
   "download.platform.linux.desc": "x64 / arm64 · glibc + GTK3",

@@ -649,6 +649,7 @@
   "download.android.playCaveat": "La version Google Play n’inclut pas de VPN. Téléchargez l’APK pour l’utiliser.",
   "download.platform.apple.desc": "Bêta TestFlight · iOS 16+ / macOS 13.5+",
   "download.platform.apple.externalLabel": "Rejoignez TestFlight pour télécharger",
+  "download.apple.testflightGuide": "Vous ne savez pas utiliser TestFlight ? Voir le guide d’installation",
   "download.platform.windows.desc": "Microsoft Store · Windows 10+",
   "download.platform.windows.externalLabel": "Télécharger depuis le Microsoft Store",
   "download.platform.linux.desc": "x64 / arm64 · glibc + GTK3",

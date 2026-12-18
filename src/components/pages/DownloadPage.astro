@@ -322,14 +322,26 @@ const i18n = {
                     </>
                   )}
                 </div>
+                {p.id === "apple" && (
+                  <p class="mt-3 text-body-small">
+                    <a href="/docs/user/testflight/" class="text-primary hover:underline no-underline">{t("download.apple.testflightGuide")}</a>
+                  </p>
+                )}
                 {p.id === "linux" && <p class="mt-4 max-w-prose text-body-small text-on-surface-variant">{t("download.install.linux.body")}</p>}
                 </div>
 
                 <div class="min-w-0 mt-6 lg:mt-0">
                 <div class="space-y-2 text-body-medium text-on-surface-variant" data-drawer-group>
-                  {p.id === "apple" && <p class="mb-3" set:html={rich("download.install.apple.ios.body", {
-                    lead: strongHtml(t("download.install.apple.ios.lead")),
-                  })} />}
+                  {p.id === "apple" && (
+                    <>
+                      <p class="mb-3" set:html={rich("download.install.apple.ios.body", {
+                        lead: strongHtml(t("download.install.apple.ios.lead")),
+                      })} />
+                      <p class="mb-3">
+                        <a href="/docs/user/testflight/" class="text-primary hover:underline no-underline">{t("download.apple.testflightGuide")}</a>
+                      </p>
+                    </>
+                  )}
                   <DownloadDrawer title={t(p.id === "android" ? "download.install.android.title" : p.id === "windows" ? "download.windows.zipSection" : p.id === "apple" ? "download.apple.dmgSection" : "download.install.title")} icon="info">
                     {p.id === "android" && (
                       <p

@@ -672,6 +672,7 @@
   "download.android.playCaveat": "Google Play 版不含 VPN；需要 VPN 请下载 APK。",
   "download.platform.apple.desc": "TestFlight 内测 · iOS 16+ / macOS 13.5+",
   "download.platform.apple.externalLabel": "加入 TestFlight 以下载",
+  "download.apple.testflightGuide": "不会使用 TestFlight？查看图文安装教程",
   "download.platform.windows.desc": "Microsoft Store · Windows 10+",
   "download.platform.windows.externalLabel": "从 Microsoft Store 下载",
   "download.platform.linux.desc": "x64 / arm64 · glibc + GTK3",
