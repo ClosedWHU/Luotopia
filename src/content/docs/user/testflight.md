@@ -18,73 +18,76 @@ sidebar:
 
 ## 安装步骤
 
-### 1. 打开下载页面
+<div class="lt-testflight-steps" aria-label="安装步骤">
+  <article class="lt-testflight-step">
+    <h3>1. 打开下载页面</h3>
+    <p>在珞家官网点击 Apple 平台，然后点击“加入 TestFlight 以下载”。如果还没有安装 TestFlight，浏览器会先带你前往 App Store。</p>
+    <figure><img src="/img/testflight/01-home.webp" alt="在珞家下载页点击 Apple 下载入口" loading="lazy" decoding="async" /></figure>
+  </article>
 
-在珞家官网点击 Apple 平台，然后点击“加入 TestFlight 以下载”。如果还没有安装 TestFlight，浏览器会先带你前往 App Store。
+  <article class="lt-testflight-step">
+    <h3>2. 进入 TestFlight 下载入口</h3>
+    <p>在下载页中选择 TestFlight 安装入口。</p>
+    <figure><img src="/img/testflight/02-download.webp" alt="在下载页选择 TestFlight 安装入口" loading="lazy" decoding="async" /></figure>
+  </article>
 
-![在珞家下载页点击 Apple 下载入口](/img/testflight/01-home.webp)
+  <article class="lt-testflight-step">
+    <h3>3. 在 App Store 获取 TestFlight</h3>
+    <p>在 App Store 打开 TestFlight 页面，点击“获取”。TestFlight 是 Apple 官方应用。</p>
+    <figure><img src="/img/testflight/03-store.webp" alt="在 App Store 获取 TestFlight" loading="lazy" decoding="async" /></figure>
+  </article>
 
-### 2. 进入 TestFlight 下载入口
+  <article class="lt-testflight-step">
+    <h3>4. 打开 TestFlight</h3>
+    <p>安装完成后点击“打开”。</p>
+    <figure><img src="/img/testflight/04-get.webp" alt="打开 TestFlight" loading="lazy" decoding="async" /></figure>
+  </article>
 
-在下载页中选择 TestFlight 安装入口。
+  <article class="lt-testflight-step">
+    <h3>5. 允许浏览器打开 TestFlight</h3>
+    <p>如果系统询问是否打开 TestFlight，请选择允许。</p>
+    <figure><img src="/img/testflight/05-open.webp" alt="允许浏览器打开 TestFlight" loading="lazy" decoding="async" /></figure>
+  </article>
 
-![在下载页选择 TestFlight](/img/testflight/02-download.webp)
+  <article class="lt-testflight-step">
+    <h3>6. 继续接受测试邀请</h3>
+    <p>TestFlight 会显示测试说明和权限提示，按页面提示继续。</p>
+    <div class="lt-testflight-step-images">
+      <figure><img src="/img/testflight/06-network.webp" alt="继续 TestFlight 流程" loading="lazy" decoding="async" /></figure>
+      <figure><img src="/img/testflight/07-continue.webp" alt="继续接受测试邀请" loading="lazy" decoding="async" /></figure>
+    </div>
+  </article>
 
-### 3. 在 App Store 获取 TestFlight
+  <article class="lt-testflight-step">
+    <h3>7. 接受珞家测试邀请</h3>
+    <p>在珞家测试页面点击“接受”。</p>
+    <figure><img src="/img/testflight/08-invite.webp" alt="接受珞家测试邀请" loading="lazy" decoding="async" /></figure>
+  </article>
 
-在 App Store 打开 TestFlight 页面，点击“获取”。TestFlight 是 Apple 官方应用。
+  <article class="lt-testflight-step">
+    <h3>8. 安装珞家</h3>
+    <p>点击“安装”，等待应用下载完成。</p>
+    <figure><img src="/img/testflight/09-install.webp" alt="安装珞家" loading="lazy" decoding="async" /></figure>
+  </article>
 
-![在 App Store 获取 TestFlight](/img/testflight/03-store.webp)
+  <article class="lt-testflight-step">
+    <h3>9. 打开珞家</h3>
+    <p>安装完成后点击“打开”。</p>
+    <figure><img src="/img/testflight/10-launch.webp" alt="打开珞家" loading="lazy" decoding="async" /></figure>
+  </article>
 
-### 4. 打开 TestFlight
+  <article class="lt-testflight-step">
+    <h3>10. 处理 VPN 权限</h3>
+    <p>首次使用校园网络相关功能时，系统可能会请求 VPN 权限。确认应用名称为珞家后，根据需要选择允许或暂不允许。之后也可以在系统设置或应用内重新处理权限。</p>
+    <figure><img src="/img/testflight/11-vpn.webp" alt="处理 VPN 权限" loading="lazy" decoding="async" /></figure>
+  </article>
 
-安装完成后点击“打开”。
-
-![打开 TestFlight](/img/testflight/04-get.webp)
-
-### 5. 允许浏览器打开 TestFlight
-
-如果系统询问是否打开 TestFlight，请选择允许。
-
-![允许打开 TestFlight](/img/testflight/05-open.webp)
-
-### 6. 继续接受测试邀请
-
-TestFlight 会显示测试说明和权限提示，按页面提示继续。
-
-![继续 TestFlight 流程](/img/testflight/06-network.webp)
-
-![继续接受测试邀请](/img/testflight/07-continue.webp)
-
-### 7. 接受珞家测试邀请
-
-在珞家测试页面点击“接受”。
-
-![接受珞家测试邀请](/img/testflight/08-invite.webp)
-
-### 8. 安装珞家
-
-点击“安装”，等待应用下载完成。
-
-![安装珞家](/img/testflight/09-install.webp)
-
-### 9. 打开珞家
-
-安装完成后点击“打开”。
-
-![打开珞家](/img/testflight/10-launch.webp)
-
-### 10. 处理 VPN 权限
-
-首次使用校园网络相关功能时，系统可能会请求 VPN 权限。确认应用名称为珞家后，根据需要选择允许或暂不允许。之后也可以在系统设置或应用内重新处理权限。
-
-![处理 VPN 权限](/img/testflight/11-vpn.webp)
-
-### 11. 完成首次引导
-
-选择语言并完成首次启动引导。通知、定位等权限可以按实际需要授予，也可以稍后在系统设置中调整。
-
-![完成首次引导](/img/testflight/12-welcome.webp)
+  <article class="lt-testflight-step">
+    <h3>11. 完成首次引导</h3>
+    <p>选择语言并完成首次启动引导。通知、定位等权限可以按实际需要授予，也可以稍后在系统设置中调整。</p>
+    <figure><img src="/img/testflight/12-welcome.webp" alt="完成首次引导" loading="lazy" decoding="async" /></figure>
+  </article>
+</div>
 
 ## 后续更新
 

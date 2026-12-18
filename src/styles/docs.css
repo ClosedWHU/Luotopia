@@ -162,6 +162,59 @@ html.dark .lt-docs-prose .markdown-alert {
   max-width: 100%;
 }
 
+/* TestFlight uses tall phone screenshots. Keep the complete sequence readable
+   on wide screens without changing the image treatment of other documents. */
+.lt-testflight-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5em;
+}
+.lt-testflight-step {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--lt-glass-divider);
+  border-radius: var(--lt-radius-nested, 18px);
+  background: color-mix(in srgb, var(--lt-color-surface-container-low) 72%, transparent);
+}
+.lt-docs-prose .lt-testflight-step h3 {
+  margin: 0;
+  color: var(--lt-color-on-surface);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.lt-docs-prose .lt-testflight-step p {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.lt-testflight-step figure {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+.lt-testflight-step figure img {
+  display: block;
+  width: 14rem;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.lt-testflight-step-images {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+.lt-testflight-step-images figure {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+@media (max-width: 52rem) {
+  .lt-testflight-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Tables: dense reference material is most of the server docs; give them the
    hairline/tonal treatment the marketing tables use. */
 .lt-docs-prose table {
