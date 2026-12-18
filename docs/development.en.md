@@ -483,7 +483,7 @@ would render with Simplified glyph shapes on the others), and Plus Jakarta Sans
 sits first in all ten. Each family's charset is therefore what templates and
 config can render — including `i18n/locales.ts`, whose endonyms the switcher puts
 on every page in every locale — plus that family's locales' dictionaries, plus
-the 160 Chinese docs articles for the two faces /docs can render. A subset whose
+the Markdown articles for those same locales. A subset whose
 characters live only in some other locale's dictionary is unreachable dead weight
 and goes. Measured on the built stylesheet: 411 `@font-face` rules and 411 woff2
 files (MiSans 62 + Noto Sans TC 86 + JP 154 + KR 106 + PJS 3); the shared file is

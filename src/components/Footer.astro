@@ -25,7 +25,7 @@ const nav: NavItem[] = [
   { href: routeUrl(locale, "home"), label: t("nav.home") },
   { href: routeUrl(locale, "features"), label: t("nav.features") },
   { href: routeUrl(locale, "community"), label: t("nav.community") },
-  { href: "/docs/", label: t("nav.docs") },
+  { href: routeUrl(locale, "docs"), label: t("nav.docs") },
 ];
 
 /*
@@ -38,7 +38,7 @@ const nav: NavItem[] = [
  * names its zone (UTC+8) because nothing on the line says where the clock is.
  */
 const resources: ResourceItem[] = [
-  { href: "/calendar/", label: t("footer.resources.calendar") },
+  { href: routeUrl(locale, "calendar"), label: t("footer.resources.calendar") },
   { href: routeUrl(locale, "openData"), label: t("openData.title") },
   { href: routeUrl(locale, "status"), label: t("footer.resources.status") },
   { href: routeUrl(locale, "brand"), label: t("footer.resources.brand") },

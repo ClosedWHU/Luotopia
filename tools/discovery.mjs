@@ -75,7 +75,7 @@ function verifyDiscovery(root) {
         if (indexed.has(pathname) !== indexable(html)) {
           throw new Error(`[discovery] sitemap membership disagrees with page metadata: ${pathname}`);
         }
-        if (pathname.startsWith('/docs/') && indexable(html) && pathname !== '/docs/') {
+        if (/^\/(?:[a-z-]+\/)?docs\/(user|client)\//.test(pathname) && indexable(html)) {
           const markdown = `${pathname}index.md`;
           if (!linked.has(markdown) || !html.includes(`href="${markdown}"`)) {
             throw new Error(`[discovery] documentation missing from llms.txt or alternate link: ${pathname}`);

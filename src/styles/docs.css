@@ -13,6 +13,8 @@
 /* ── prose ─────────────────────────────────────────────────────────────── */
 
 .lt-docs-prose {
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   /*
    * 15px, one step above the site's body-medium (14px), because these are
    * long-form articles read in a narrow column. It used to be spelled
@@ -171,6 +173,8 @@ html.dark .lt-docs-prose .markdown-alert {
   margin-top: 1.5em;
 }
 .lt-testflight-step {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--lt-glass-divider);
@@ -189,26 +193,17 @@ html.dark .lt-docs-prose .markdown-alert {
   line-height: 1.65;
 }
 .lt-testflight-step figure {
-  margin: 1rem 0 0;
+  margin: auto 0 0;
+  padding-top: 1rem;
   text-align: center;
 }
 .lt-testflight-step figure img {
   display: block;
   width: 14rem;
+  height: auto;
   max-width: 100%;
   margin: 0 auto;
 }
-.lt-testflight-step-images {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-}
-.lt-testflight-step-images figure {
-  flex: 1 1 10rem;
-  max-width: 14rem;
-}
-
 @media (max-width: 52rem) {
   .lt-testflight-steps {
     grid-template-columns: 1fr;

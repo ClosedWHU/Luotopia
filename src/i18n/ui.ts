@@ -191,7 +191,7 @@ export function hreflangAlternates(pathname: string): HreflangAlternate[] {
   const routeKey = routeKeyForPath(rest);
 
   /*
-   * Paths outside the route table (the /docs site, ad-hoc utility pages) have
+   * Paths outside the route table (ad-hoc utility pages) have
    * no locale variants at all — claiming ten alternates that 404 would poison
    * the cluster, so only x-default is emitted. This is the case the doc
    * comment above describes; before the docs merge nothing ever reached it.

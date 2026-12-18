@@ -17,7 +17,7 @@ import { discoverySitemap } from './tools/discovery.mjs';
 /*
  * The documentation site (merged from ClosedWHU/Luotopia-Docs, see
  * docs/docs-site.md) lives under /docs as first-class pages of THIS project —
- * src/pages/docs/[...slug].astro renders the src/content/docs collection
+ * src/pages/[...lang]/docs/[...slug].astro renders the src/content/docs collection
  * through the marketing site's own shell. Its legacy URL map is
  * docs-root-relative; every key and target gains the /docs prefix here. The
  * same module drives the docs.whu.sb 301s in functions/lib/docs-redirects.ts,

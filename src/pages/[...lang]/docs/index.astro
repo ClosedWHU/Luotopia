@@ -1,0 +1,10 @@
+---
+import { PUBLISHED_LOCALES } from "../../../i18n/locales";
+import DocsIndexPage from "../../../components/pages/DocsIndexPage.astro";
+
+export function getStaticPaths() {
+  return PUBLISHED_LOCALES.map((locale) => ({ params: { lang: locale.path || undefined } }));
+}
+---
+
+<DocsIndexPage />

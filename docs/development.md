@@ -131,7 +131,7 @@ src/
   styles/         # tokens.css —— 设计 token 的唯一来源（--lt-*，营销页与文档共用）
                   # global.css —— Tailwind 入口 + @theme 别名 + 组件规则
                   # docs.css —— /docs 的 prose 与外壳样式（全部引用 lt token）
-  content/docs/   # 文档内容（content collection，160 篇中文 markdown），见 docs/docs-site.md
+  content/docs/   # 文档内容（content collection，按小写语言代码分目录的 Markdown），见 docs/docs-site.md
 functions/        # Cloudflare Pages Functions
   api/            # /api/releases、/api/appstore、/api/status
   lib/            # 运行时无关的核心逻辑（可被 Node 直接 import）
@@ -505,8 +505,7 @@ certutil -hashfile dist\legal\terms.md SHA256
 `--font-sans` 里 MiSans 只被 zh-Hans 点名、Noto Sans TC/JP/KR 各只被一个语种点名
 （MiSans 是简体导向，没有 `locl`，简繁同码位的字会渲染成简体字形），于是每个字族的
 字符集 = 模板与配置能渲染的字符（含 `i18n/locales.ts` 的本地名——切换器在每种语种的
-每页都渲染它们）+ 该语种的词典 +（仅 MiSans 与 PJS）`src/content/docs` 的 160 篇中文
-markdown。只出现在别的语种词典里的字，对这个字族就是不可达分片，直接裁掉。构建产物
+每页都渲染它们）+ 该语种的词典和 `src/content/docs/<locale>/` 中的 Markdown。只出现在别的语种词典里的字，对这个字族就是不可达分片，直接裁掉。构建产物
 实测：411 条 `@font-face` 规则、411 个 woff2 文件（MiSans 62 + Noto Sans TC 86 + JP 154
 + KR 106 + PJS 3）；共享样式表 450 KB raw、146 KB gzip、53 KB brotli，其中字体分片占
 raw 的 86%、`unicode-range` 列表占 71%。

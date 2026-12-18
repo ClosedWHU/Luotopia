@@ -1,9 +1,13 @@
 ---
+import { resolveLocale, useTranslations } from "../../i18n/ui";
 /**
  * Right-hand "on this page" rail. Headings come from Astro's render()
  * (h2/h3 only); the active entry is tracked with an IntersectionObserver
  * through onPageSetup, so it survives Client Router navigations.
  */
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
 interface Props {
   headings: { depth: number; slug: string; text: string }[];
 }
@@ -14,8 +18,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 {
   toc.length > 0 && (
-    <aside class="lt-docs-toc hidden xl:block sticky top-24 self-start" aria-label="本页目录">
-      <p class="lt-navlabel text-label-medium text-outline px-2 pb-2">本页内容</p>
+    <aside class="lt-docs-toc hidden xl:block sticky top-24 self-start" aria-label={t("docs.here")}>
+      <p class="lt-navlabel text-label-medium text-outline px-2 pb-2">{t("docs.here")}</p>
       <ul class="flex flex-col gap-0.5 border-l border-glass-divider">
         {toc.map((h) => (
           <li>

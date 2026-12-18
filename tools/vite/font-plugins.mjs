@@ -104,17 +104,13 @@ export function misansWeights() {
  * dictionary, Noto TC rules for Simplified-only characters, and so on. Pruning
  * against the whole-site charset (what this used to do) cannot see that; it
  * keeps every subset any locale's text mentions, for every family.
- *
- * `docs` marks the families rendered on /docs, which is zh-Hans-only: the 160
- * markdown articles are a large charset source the other three CJK faces can
- * never be asked for.
  */
 const FONT_FAMILIES = [
-  { name: 'misans', css: /\/misans\/lib\/Normal\/[^/]+\.css$/, locales: ['zh-Hans'], docs: true },
-  { name: 'pjs', css: /\/@fontsource-variable\/plus-jakarta-sans\/[^/]+\.css$/, locales: 'all', docs: true },
-  { name: 'noto-tc', css: /\/@fontsource\/noto-sans-tc\/[^/]+\.css$/, locales: ['zh-Hant'], docs: false },
-  { name: 'noto-jp', css: /\/@fontsource\/noto-sans-jp\/[^/]+\.css$/, locales: ['ja'], docs: false },
-  { name: 'noto-kr', css: /\/@fontsource\/noto-sans-kr\/[^/]+\.css$/, locales: ['ko'], docs: false },
+  { name: 'misans', css: /\/misans\/lib\/Normal\/[^/]+\.css$/, locales: ['zh-Hans'] },
+  { name: 'pjs', css: /\/@fontsource-variable\/plus-jakarta-sans\/[^/]+\.css$/, locales: 'all' },
+  { name: 'noto-tc', css: /\/@fontsource\/noto-sans-tc\/[^/]+\.css$/, locales: ['zh-Hant'] },
+  { name: 'noto-jp', css: /\/@fontsource\/noto-sans-jp\/[^/]+\.css$/, locales: ['ja'] },
+  { name: 'noto-kr', css: /\/@fontsource\/noto-sans-kr\/[^/]+\.css$/, locales: ['ko'] },
 ];
 
 /** Text under `src/` that can contribute rendered characters. */
@@ -133,7 +129,7 @@ function parseUnicodeRange(value) {
 }
 
 /**
- * Scan source text into a codepoint set, in one of four slices:
+ * Scan source text into a codepoint set, in one of three slices:
  *
  *   `shell`  everything under src/ except the dictionaries and the docs
  *            collection — i.e. the chrome and literals every locale's pages
@@ -142,8 +138,7 @@ function parseUnicodeRange(value) {
  *            page in *every* locale, so every family needs them. Excluding the
  *            whole i18n directory once dropped exactly those glyphs and the
  *            navbar fell back to a system face for four characters.
- *   `docs`   only the docs collection, which renders solely under zh-Hans.
- *   `dict`   one locale's dictionary.
+ *   `locale` one locale's dictionary and Markdown articles.
  *   `all`    the union, i.e. the old whole-site charset.
  *
  * Deriving `shell` by *subtracting* the dictionaries from `all` would be wrong:
@@ -174,8 +169,7 @@ function collectCharset(root, mode, code) {
       const isDocs = rel.startsWith('content/docs/');
       const take =
         mode === 'all' ? true
-        : mode === 'docs' ? isDocs
-        : mode === 'dict' ? rel === `i18n/${code}.json`
+        : mode === 'locale' ? rel === `i18n/${code}.json` || rel.startsWith(`content/docs/${code.toLowerCase()}/`)
         : !isDict && !isDocs;
       if (!take) continue;
       try {
@@ -196,8 +190,7 @@ export function pruneFontSubsets() {
   /*
    * The charset a family is pruned against: every character a *template* can
    * render on any page (shared chrome, hardcoded literals, the docs shell),
-   * plus the dictionaries of the locales whose `--font-sans` names the family,
-   * plus the docs collection for the two faces /docs can render. Plus Jakarta
+   * plus dictionaries and articles for locales using the family. Plus Jakarta
    * Sans takes the whole-site set — it is first in every stack, so anything
    * any page renders in Latin is its business.
    */
@@ -205,17 +198,15 @@ export function pruneFontSubsets() {
     scanned ??= {
       all: collectCharset(root, 'all'),
       shell: collectCharset(root, 'shell'),
-      docs: collectCharset(root, 'docs'),
-      dicts: new Map(),
+      localized: new Map(),
     };
     if (family.locales === 'all') return scanned.all;
     const set = new Set(scanned.shell);
-    if (family.docs) for (const cp of scanned.docs) set.add(cp);
     for (const code of family.locales) {
-      let dict = scanned.dicts.get(code);
+      let dict = scanned.localized.get(code);
       if (!dict) {
-        dict = collectCharset(root, 'dict', code);
-        scanned.dicts.set(code, dict);
+        dict = collectCharset(root, 'locale', code);
+        scanned.localized.set(code, dict);
       }
       for (const cp of dict) set.add(cp);
     }

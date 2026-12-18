@@ -31,14 +31,12 @@ const links = [
   { route: "home", label: t("nav.home") },
   { route: "features", label: t("nav.features") },
   { route: "download", label: t("nav.download") },
-  // The docs site (merged from Luotopia-Docs, served under /docs) is zh-Hans only,
-  // so unlike every other entry it has no per-locale URL — one href for all.
-  { href: "/docs/", label: t("nav.docs") },
+  { route: "docs", label: t("nav.docs") },
   { route: "community", label: t("nav.community") },
 ] as const;
 
 const linkHref = (link: (typeof links)[number]) =>
-  "href" in link ? link.href : routeUrl(locale, link.route);
+  routeUrl(locale, link.route);
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 /*

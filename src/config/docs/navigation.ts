@@ -1,3 +1,5 @@
+import { PUBLISHED_LOCALES } from "../../i18n/locales";
+import { routeUrl, useTranslations } from "../../i18n/ui";
 import type { CollectionEntry } from "astro:content";
 /*
  * The sidebar structure is generated (migrated from the old Docusaurus
@@ -12,7 +14,7 @@ import { userSidebar, clientSidebar } from "./sidebar.mjs";
 
 export interface DocsLink {
   kind: "link";
-  /** Full site slug, e.g. `docs/server/cli-reference`. */
+  /** Full site slug, e.g. `en/docs/user/accounts`. */
   slug: string;
   label: string;
   url: string;
@@ -34,38 +36,45 @@ export interface DocsTopic {
   structure: unknown[];
 }
 
-export const DOCS_TOPICS: DocsTopic[] = [
-  {
-    id: "user",
-    label: "用户指南",
-    icon: "menu_book",
-    blurb: "安装、课表、成绩、校园服务与常见问题——面向使用者的操作手册。",
-    url: "/docs/user/",
-    structure: userSidebar,
-  },
-  {
-    id: "client",
-    label: "客户端开发",
-    icon: "code",
-    blurb: "Flutter 架构、Feature 约定、状态管理、多端与热更新。",
-    url: "/docs/client/",
-    structure: clientSidebar,
-  },
-  // The server and ebike sections moved to the private Luotopia-Docs repo
-  // (2026-10 split): backend architecture/API and third-party e-bike protocol
-  // analysis live beside the closed-source code they describe. Legacy
-  // docs.whu.sb URLs for them land on the /docs/ landing via
-  // functions/lib/docs-redirects.ts.
-];
+export function docsTopics(locale: string): DocsTopic[] {
+  const t = useTranslations(locale);
+  return [
+    {
+      id: "user",
+      label: t("docs.user"),
+      icon: "menu_book",
+      blurb: t("docs.userBlurb"),
+      url: routeUrl(locale, "docsUser"),
+      structure: userSidebar,
+    },
+    {
+      id: "client",
+      label: t("docs.client"),
+      icon: "code",
+      blurb: t("docs.clientBlurb"),
+      url: routeUrl(locale, "docsClient"),
+      structure: clientSidebar,
+    },
+  ];
+}
 
 type DocEntry = CollectionEntry<"docs">;
 
-/** The full site slug of an entry (`docs/...`); every entry carries one. */
+const locales = new Map(PUBLISHED_LOCALES.map((locale) => [locale.code.toLowerCase(), locale]));
+
+export function docRoute(entry: DocEntry) {
+  const [directory, topic, ...parts] = entry.id.split("/");
+  const locale = locales.get(directory);
+  if (!locale || !["user", "client"].includes(topic)) {
+    throw new Error(`Unknown documentation path: ${entry.id}`);
+  }
+  const slug = [topic, ...parts].join("/");
+  return { locale, topic, slug };
+}
+
 export function pathOf(entry: DocEntry): string {
-  if (entry.data.slug) return entry.data.slug;
-  // Fallback: the glob loader's ids are content-dir-relative with extension
-  // ("docs/server/index.md"), so they are already slug-shaped.
-  return entry.id.replace(/\.md$/, "").replace(/(^|\/)index$/, "");
+  const { locale, slug } = docRoute(entry);
+  return [locale.path, "docs", slug].filter(Boolean).join("/");
 }
 
 export function urlOfSlug(slug: string): string {
@@ -74,10 +83,6 @@ export function urlOfSlug(slug: string): string {
 
 export function markdownUrlOf(entry: DocEntry): string {
   return `${urlOfSlug(pathOf(entry))}index.md`;
-}
-
-export function topicForSlug(slug: string): DocsTopic | undefined {
-  return DOCS_TOPICS.find((t) => slug === `docs/${t.id}` || slug.startsWith(`docs/${t.id}/`));
 }
 
 function linkOf(entry: DocEntry): DocsLink {
@@ -99,13 +104,14 @@ function linkOf(entry: DocEntry): DocsLink {
 export function resolveTopicNav(topic: DocsTopic, entries: DocEntry[]): DocsNavEntry[] {
   const byPath = new Map<string, DocEntry>();
   for (const entry of entries) {
-    byPath.set(pathOf(entry).replace(/^docs\//, ""), entry);
+    byPath.set(docRoute(entry).slug, entry);
   }
   const directChildren = (dir: string): DocEntry[] =>
     entries
       .filter((e) => {
-        const p = pathOf(e).replace(/^docs\//, "");
-        return p.startsWith(dir + "/") && !p.slice(dir.length + 1).includes("/");
+        const p = docRoute(e).slug;
+        // The glob loader strips /index, so the overview has the directory ID.
+        return p === dir || (p.startsWith(dir + "/") && !p.slice(dir.length + 1).includes("/"));
       })
       .sort(
         (a, b) =>

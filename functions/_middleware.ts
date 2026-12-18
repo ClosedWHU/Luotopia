@@ -59,12 +59,6 @@ const NON_PAGE_PREFIXES = [
   "/fonts/",
   "/img/",
   "/media/promo/",
-  // The documentation site is rendered by this site's own shell under /docs
-  // (no docs framework) and is zh-Hans only; locale negotiation must never
-  // prefix it (/en/docs does not exist).
-  "/docs",
-  // The calendar tool also has a single Chinese page, not locale-prefixed copies.
-  "/calendar",
 ];
 
 /** True for anything that is a file or an endpoint rather than a routable page. */

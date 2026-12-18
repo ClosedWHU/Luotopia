@@ -1,0 +1,44 @@
+---
+import { resolveLocale, useTranslations } from "../../i18n/ui";
+/**
+ * The documentation landing: the site's own hero grammar (PageHeader wash +
+ * glass cards, exactly like the marketing pages) instead of a docs-framework
+ * splash — /docs is a section of this site, not a tenant of it.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../PageHeader.astro";
+import Icon from "../Icon.astro";
+import { docsTopics } from "../../config/docs/navigation";
+import "../../styles/docs.css";
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+---
+
+<BaseLayout title={t("nav.docs")} description={t("docs.userBlurb") + " " + t("docs.clientBlurb")}>
+  <PageHeader title={t("nav.docs")} subtitle={t("docs.user") + " · " + t("docs.client")} />
+  <div class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {
+        docsTopics(locale).map((topic) => (
+          <a
+            href={topic.url}
+            class="lt-lift state-layer glass rounded-card p-6 flex flex-col gap-3 no-underline group"
+          >
+            <span class="lt-docs-topic-icon inline-flex items-center justify-center w-11 h-11 rounded-nested bg-primary-container text-on-primary-container">
+              <Icon name={topic.icon} class="text-2xl" />
+            </span>
+            <span class="text-title-medium text-on-surface flex items-center gap-1.5">
+              {topic.label}
+              <Icon
+                name="arrow_forward"
+                class="text-base text-outline opacity-0 group-hover:opacity-100 transition-opacity"
+              />
+            </span>
+            <span class="text-body-medium text-on-surface-variant">{topic.blurb}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -385,9 +385,8 @@ URL（旧 Docusaurus 下划线 slug 等）经 `src/config/docs/redirects.mjs` �
 
 - 需在 Pages 自定义域名绑定 `docs.whu.sb`（与 `luotopia.whu.sb` 同样方式），并
   **删除旧 `luotopia-docs` Worker 上对该域名的绑定**，否则请求到不了本站中间件。
-- `/docs` 前缀在 `NON_PAGE_PREFIXES` 里：文档只有 zh-Hans，语言协商永不给它加
-  `/en/` 之类前缀（`/en/docs` 不存在）；hreflang 对路由表之外的路径只发
-  x-default。
+- 文档 HTML 与主站共用语言协商，默认语言沿用 `/docs/`，其他语言使用 `/en/docs/` 等路径。
+  `index.md` 按静态文件处理，不参与语言协商。
 - 镜像构建（`MIRROR_ASSETS_ONLY=1`）照常包含文档页面，但它们的 HTML 与其他
   页面一样被替换为跳回主域的桩（镜像只分发资产）。
 - user/client 页面改名/移动后，同步更新 `src/config/docs/redirects.mjs`，

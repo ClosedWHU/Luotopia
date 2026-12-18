@@ -13,8 +13,8 @@
 
 | 路由 | 内容 | 源目录 |
 |------|------|--------|
-| **`/docs/user`** | 用户操作指南 | `src/content/docs/user/` |
-| **`/docs/client`** | 客户端开发 | `src/content/docs/client/` |
+| **`/docs/user`** | 用户操作指南 | `src/content/docs/<locale>/user/` |
+| **`/docs/client`** | 客户端开发 | `src/content/docs/<locale>/client/` |
 
 `/docs/` 是文档首页（主站 PageHeader + 分区玻璃卡）。主站 Navbar（「文档」）
 与 Footer（「文档中心」）都有入口。
@@ -30,7 +30,7 @@ TOC、prev/next、告警框、mermaid 图——全部用主站既有约定实现
 **站内搜索是有意不做的**（曾短暂接过 Pagefind，后按产品决定移除）。
 
 渲染链：`src/content/docs`（content collection，schema 见
-`src/content.config.ts`）→ `src/pages/docs/[...slug].astro`（薄路由）→
+`src/content.config.ts`）→ `src/pages/[...lang]/docs/[...slug].astro`（薄路由）→
 `DocsPage.astro`（外壳：侧栏/文章/TOC/翻页/编辑链接）→ `docs.css`（prose
 与外壳样式，全部 var(--lt-*) 引用，随主站调色板与暗色自动联动）。
 文章面板与法律文档同款（`--lt-reading-panel-bg` 高不透明阅读面板，
@@ -55,8 +55,10 @@ npm run build   # astro build，全站（营销页 + 文档）一次产出
 
 ## 配置要点
 
-- **每篇文档 frontmatter 都带 `slug: docs/<路径>`**（迁移时统一写入）：路由
-  params 与导航解析都读它，URL 单一来源
+- 所有语言共用 `src/content/docs/<locale>/<topic>/<article>.md`。目录名为小写语言代码，
+  包括 `zh-hans` 和 `zh-hant`。分区首页使用 `index.md`，无需在 frontmatter 重复 URL。
+  页面和 Markdown 端点共用 `src/config/docs/paths.ts`。新增文章时在 `src/i18n/routes.ts`
+  登记无语言前缀的路径，并补齐各语言文件。构建会检查语言覆盖。
 - 内容里的站内链接一律写**绝对 URL**（`/docs/client/setup/`，可带 `#锚点`）：
   Astro 的相对 `.md` 链接自动转换在自定义 markdown processor 下不生效，
   迁移时已把全部相对 `.md` 链接与 Docusaurus `pathname:///` 链接重写为绝对
@@ -65,7 +67,7 @@ npm run build   # astro build，全站（营销页 + 文档）一次产出
 - 侧边栏结构：`src/config/docs/sidebar.mjs`（生成自旧 `sidebars*.ts` +
   `_category_.json`，已裁剪为 user/client 两区）由
   `src/config/docs/navigation.ts` 解析——**叶子目录是 `autogenerate`**：
-  目录里新增页面无需改配置，顺序/名称由 frontmatter `sidebar.order` /
+  目录里新增页面无需改侧栏配置，顺序/名称由 frontmatter `sidebar.order` /
   `sidebar.label` 决定；client 分区无子目录层级，全部 autogenerate
 - 重定向：`src/config/docs/redirects.mjs`（仅剩 user/client 相关的 3 条历史
   键；docs 相对路径）。两个消费方各自加 `/docs` 前缀：astro.config 的站内
@@ -78,12 +80,11 @@ npm run build   # astro build，全站（营销页 + 文档）一次产出
   主站自身不渲染 markdown（legal 是 .md.ts 原文端点），该设置实际只作用于文档
 - mermaid 运行时在 `DocsPage.astro` 的 `onPageSetup` 里懒加载（仅含图页面
   下载 ~1MB 运行时）；切换明暗后已渲染的图不自动重着色（刷新即可）
-- 语言协商：`/docs` 在 middleware 的 `NON_PAGE_PREFIXES` 里——文档只有
-  zh-Hans，永不生成 `/en/docs`；hreflang 对路由表之外的路径只发 x-default
-  （`ui.ts` 的 `hreflangAlternates`）
+- 语言协商、语言切换器和 hreflang 与站点其他页面共用路由表。默认语言网址为
+  `/docs/user/`，其他语言使用对应前缀，例如 `/en/docs/user/`。文章内链接需指向
+  当前语言，并核对翻译后的标题锚点。
 - 标题单一来源：frontmatter `title` 即页首 H1，正文不再写 `# H1`
-- 「编辑页面」链接指向本仓库 `src/content/docs/<file>`（index 页会探测真实
-  文件名）；页面不显示最后更新时间
+- 「编辑页面」链接指向本仓库 `src/content/docs/<file>`（使用内容集合的 `filePath`）；页面不显示最后更新时间
 
 ## 维护
 
@@ -93,12 +94,12 @@ npm run build   # astro build，全站（营销页 + 文档）一次产出
 
 - `/sitemap-index.xml` 与分片：由 `@astrojs/sitemap` 读取实际构建路由，
   `tools/discovery.mjs` 根据最终 HTML 的 `noindex` / meta refresh 排除工具页与重定向页。
-  已发布的多语言页面自然包含在内，文档仍只有中文。
+  已发布的多语言页面自然包含在内，包含各语言的文档页面。
 - `/robots.txt`：从 Astro 的 `site` 派生 sitemap 地址。
-- `/docs/<slug>/index.md`：与 HTML 共用 content collection 的 slug、标题和正文，
+- `/docs/<slug>/index.md`：与 HTML 共用内容路径、标题和正文，
   不输出 frontmatter；加上标题和原网页地址。HTML 通过
   `rel="alternate" type="text/markdown"` 声明该地址。
-- `/llms.txt`：项目简介读取默认语言的站点描述，文档按 `DOCS_TOPICS` 分区，
+- `/llms.txt`：项目简介读取默认语言的站点描述，文档按语言和 `docsTopics` 分区，
   列表使用各篇 frontmatter 的标题、描述与排序。法律文档复用原有 Markdown 入口。
   版本、下载包和实时状态只链接到对应页面，不复制这些动态数据。
 
@@ -108,21 +109,22 @@ npm run build   # astro build，全站（营销页 + 文档）一次产出
 
 构建直接检查 sitemap 与可索引 HTML 的双向覆盖、llms 链接目标是否存在，
 以及每篇文档是否有 Markdown 产物和发现链接；缺失即构建失败。
-新增或修改文档只编辑内容集合，产物始终随同一次部署发布。
+修改正文时只编辑内容集合，产物始终随同一次部署发布。
 
 | 改什么 | 改哪里 |
 |--------|--------|
-| 用户怎么用 App | `src/content/docs/user/` |
-| Flutter 开发 | `src/content/docs/client/` |
+| 用户怎么用 App | `src/content/docs/<locale>/user/` |
+| Flutter 开发 | `src/content/docs/<locale>/client/` |
 | Go / 部署 / 电单车 | **私有仓 `ClosedWHU/Luotopia-Docs`**（server/ebike 分区；其 README 有结构与约定） |
 
 ### 推荐侧栏顺序
 
-**用户** `1→11`：概览 → 开始 → 账户 → 课表 → 成绩 → 校园 → 日程 → AI → 设置 → 隐私 → FAQ  
+**用户**：概览 → 开始 → TestFlight 安装 → 账户 → 课表 → 成绩 → 校园 → 日程 → AI → 设置 → 隐私 → FAQ
+
 
 **客户端** `0→19`：概览 → 环境 → 架构 → 目录 → Feature 约定 → 状态 → UI → 多端 → 认证 → API → 校园 → 教务认证 → 子应用 → WebView → 功能地图 → 更新 → 测试 → 已移除与迁移 → 云控 → 声明式 UI  
 
-废弃协议与目录迁移：客户端 [已移除与迁移](../src/content/docs/client/removed-and-migrated.md)（服务端对应页在私有仓）。
+废弃协议与目录迁移：客户端 [已移除与迁移](../src/content/docs/zh-hans/client/removed-and-migrated.md)（服务端对应页在私有仓）。
 
 ### 近期易漂移点（改代码时记得同步文档）
 

@@ -1,4 +1,5 @@
 ---
+import { resolveLocale, useTranslations } from "../../i18n/ui";
 /**
  * The docs left rail: the four-topic switcher and the current topic's tree.
  * One glass card, matching the site's surface language; sticky beside the
@@ -8,6 +9,9 @@
 import type { DocsNavEntry, DocsTopic } from "../../config/docs/navigation";
 import Icon from "../Icon.astro";
 import DocsTree from "./DocsTree.astro";
+
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale);
 
 interface Props {
   topics: DocsTopic[];
@@ -34,7 +38,7 @@ const { topics, currentTopic, items, currentPath } = Astro.props;
     leaving a dead zone exactly where the user is pointing.
   -->
   <div class="lt-docs-scroller lt-scroll-y overflow-y-auto flex flex-col gap-3 lg:max-h-[calc(100vh-7.5rem)]">
-    <nav aria-label="文档分区" class="flex flex-col gap-0.5">
+    <nav aria-label={t("docs.sections")} class="flex flex-col gap-0.5">
       {
         topics.map((topic) => (
           <a
@@ -55,7 +59,7 @@ const { topics, currentTopic, items, currentPath } = Astro.props;
     </nav>
     <details open class="lt-docs-nav">
       <summary class="lg:hidden flex items-center gap-1 rounded-control px-2.5 py-2 text-label-large text-on-surface cursor-pointer select-none list-none state-layer border-t border-glass-divider pt-3">
-        <span class="flex-1">目录</span>
+        <span class="flex-1">{t("docs.contents")}</span>
         <Icon name="keyboard_arrow_down" class="lt-docs-caret text-base text-outline" />
       </summary>
       <div class="lt-docs-navbody border-t border-glass-divider pt-2 max-lg:pb-1">
