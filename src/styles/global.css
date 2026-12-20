@@ -823,6 +823,12 @@ body {
  * Above the navbar (z-50) but below dialogs (z-70/z-100): it must not be
  * buried under the fixed glass bar it exists to bypass, and must not out-rank a
  * modal that has deliberately trapped focus.
+ *
+ * The slide is declared on the focused state only, so it is the way in that
+ * animates and the way out is immediate. A transition on this rule also ran
+ * whenever the stylesheet took effect: a browser that paints before the sheet
+ * applies drew the link unstyled for a frame and then slid it out over 200 ms,
+ * which read as a flash in the header on every load (reported on phones).
  */
 .lt-skip {
   position: fixed;
@@ -836,7 +842,6 @@ body {
   text-decoration: none;
   white-space: nowrap;
   transform: translate(-50%, -120%);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lt-skip:focus-visible {
@@ -844,6 +849,7 @@ body {
    * outline is invisible, so invert it against the fill instead. */
   outline-color: var(--lt-color-on-primary);
   transform: translate(-50%, 0);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* The skip target is focused programmatically, not by the user; a ring around
@@ -854,7 +860,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lt-skip {
+  .lt-skip:focus-visible {
     transition: none;
   }
 }
