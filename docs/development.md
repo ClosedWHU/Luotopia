@@ -211,6 +211,19 @@ CLI 快照为 `tools/dev-fixtures/cli-releases.json`。不配置 Token 也能预
 快照只提供展示数据；验证真实 API 和安装包下载仍需
 `npm run build && npx wrangler pages dev dist` 及具有 CLI 私有仓库读取权限的 `GITHUB_TOKEN`。
 
+**`minifyHtmlPages()`** —— `astro:build:done` 的最后一步，用 `html-minifier-terser`
+清理产物 HTML：去掉注释、折叠空白、压缩 `is:inline` 脚本和内联 CSS。Astro 自带的
+`compressHTML` 只折叠标签间空白，注释和 `is:inline` 脚本原样输出；打包的 JS / CSS 已由
+Vite 压缩，这里不再碰。`<pre>` / `<textarea>` 的内容逐字节保留，布尔属性仍是 `disabled`
+这种只写属性名的形式。内联脚本只去注释和空白（不 `compress`、不 `mangle`）：它们是在
+模块加载前运行的主题 / reveal 兜底，并与模块共享全局变量（`__ltDeeplinkRoots`、
+`window.__ltRevealsFallback`）；terser 不改写语法，Chrome 66 下限不受影响。内联 CSS 由
+`compactCss()` 用 postcss 只去节点之间的空白，不用库自带的 clean-css——后者还会改写输入，
+会调换已压缩样式的选择器顺序。解析不了的脚本或样式会告警并保持原样。**静态文本若依赖
+自身换行**（`whitespace-pre-line` / `pre-wrap`）会被折叠掉——目前唯一的
+`whitespace-pre-line` 元素（`FriendLinks`）由运行时填充，不依赖静态换行；新增这类静态
+内容时要注意。
+
 ## 构建目标：Chrome 66
 
 ```js

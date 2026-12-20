@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import postcss from 'postcss';
 import { rehypeShiki, unified } from '@astrojs/markdown-remark';
+import { minify as minifyHtml } from 'html-minifier-terser';
 import { remarkAlert } from 'remark-github-blockquote-alert';
 import rehypePreMermaid from './src/plugins/rehype-pre-mermaid.mjs';
 import { redirects as docsRedirects } from './src/config/docs/redirects.mjs';
@@ -334,6 +335,117 @@ function assetsOnlyMirror() {
 }
 
 /**
+ * Removes from the built HTML what was only ever meant for whoever reads the
+ * component.
+ *
+ * Astro's `compressHTML` folds the whitespace between tags but keeps every
+ * comment and never touches `is:inline` scripts, so each page shipped the
+ * component's explanatory comments and the hand-formatted source of its head
+ * scripts. Vite has already minified the bundled JS and CSS, so this is the
+ * one place left, and it rewrites HTML only.
+ *
+ * `<pre>` and `<textarea>` keep their content byte for byte; the minifier
+ * tracks them by tag. Inline scripts lose comments and whitespace and nothing
+ * else — no `compress`, no `mangle` — because these are the theme and reveal
+ * failsafes that run before any module loads, and they share globals
+ * (`__ltDeeplinkRoots`, `window.__ltRevealsFallback`) with those modules.
+ * Terser prints the syntax it was given, so the Chrome 66 floor holds. A
+ * script it cannot parse is reported and left as written.
+ *
+ * Inline CSS gets the same whitespace-only treatment from postcss rather than
+ * from the library's clean-css, whose default pass also rewrites what it is
+ * given — it reordered the selector lists of Astro's already-minified
+ * stylesheets for a tenth of a percent. Postcss reprints only the gaps between
+ * nodes, so values, selectors and rule order come out as written.
+ *
+ * Static text whose own line breaks matter (`whitespace-pre-line` and the
+ * like) would lose them here. The one such element today (`FriendLinks`) is
+ * filled at runtime, so nothing static depends on its breaks.
+ */
+const HTML_MINIFY_OPTIONS = {
+  collapseWhitespace: true,
+  collapseBooleanAttributes: true,
+  removeComments: true,
+  minifyJS: { compress: false, mangle: false },
+};
+
+/** Whitespace-only compaction of inline CSS; `type` follows the minifier's. */
+function compactCss(css, type) {
+  // A `media` attribute is a query, not a rule block: `and` keeps its spaces.
+  if (type === 'media') return css.trim().replace(/\s+/g, ' ');
+  const inline = type === 'inline';
+  const root = postcss.parse(inline ? `x{${css}}` : css);
+  root.walkComments((comment) => {
+    comment.remove();
+  });
+  root.walk((node) => {
+    node.raws.before = '';
+    node.raws.after = '';
+    if (node.type === 'decl') node.raws.between = ':';
+    if (node.type === 'rule') node.raws.between = '';
+  });
+  root.raws.before = '';
+  root.raws.after = '';
+  const printed = root.toString();
+  return inline ? printed.slice(2, -1) : printed;
+}
+
+/** @returns {import('astro').AstroIntegration} */
+function minifyHtmlPages() {
+  return {
+    name: 'luotopia-minify-html-pages',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const report = (error) => logger.warn(`[minify-html] ${error?.message ?? error}`);
+        const options = {
+          ...HTML_MINIFY_OPTIONS,
+          minifyCSS: (css, type) => {
+            try {
+              return compactCss(css, type);
+            } catch (error) {
+              report(error);
+              return css;
+            }
+          },
+          // The library's default log is silent, which would hide a script it
+          // could not minify; it also reports each page's timing through the
+          // same channel, which is not worth a warning.
+          log: (message) => {
+            if (typeof message === 'string' && message.startsWith('minified in:')) return;
+            report(message);
+          },
+        };
+        const root = fileURLToPath(dir);
+        let pages = 0;
+        let before = 0;
+        let after = 0;
+        const walk = async (current) => {
+          for (const entry of readdirSync(current, { withFileTypes: true })) {
+            const full = path.join(current, entry.name);
+            if (entry.isDirectory()) {
+              await walk(full);
+              continue;
+            }
+            if (!entry.name.endsWith('.html')) continue;
+            const html = readFileSync(full, 'utf8');
+            const minified = await minifyHtml(html, options);
+            pages += 1;
+            before += Buffer.byteLength(html);
+            after += Buffer.byteLength(minified);
+            writeFileSync(full, minified);
+          }
+        };
+        await walk(root);
+        const saved = before - after;
+        logger.info(
+          `[minify-html] ${pages} page(s), ${saved} bytes removed (${(100 * saved / before).toFixed(1)}%)`,
+        );
+      },
+    },
+  };
+}
+
+/**
  * The locales the site builds, shared with `src/i18n/locales.ts` and
  * `tools/check-i18n.mjs`.
  *
@@ -349,7 +461,14 @@ const PUBLISHED = JSON.parse(
 export default defineConfig({
   site: SITE_ORIGIN,
   redirects: siteRedirects,
-  integrations: [preloadSharedChunks(), discoverySitemap(), assetsOnlyMirror()],
+  // Order is load-bearing: the sitemap reads pages before the mirror replaces
+  // them, and minification runs last so it sees the final markup of each page.
+  integrations: [
+    preloadSharedChunks(),
+    discoverySitemap(),
+    assetsOnlyMirror(),
+    minifyHtmlPages(),
+  ],
   /*
    * Site-wide markdown processor, configured for the docs collection (the
    * only markdown this project renders — legal pages are .md.ts endpoints
