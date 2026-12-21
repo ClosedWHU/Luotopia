@@ -257,7 +257,9 @@ const i18n = {
   // the head scripts in BaseLayout.
   (function () {
     var ua = navigator.userAgent || "";
-    var isAndroid = /Android/i.test(ua);
+    // ArkWeb advertises both Android and Chrome for compatibility, but only
+    // the custom scheme reaches the HarmonyOS ability.
+    var isAndroid = /Android/i.test(ua) && !/\b(?:OpenHarmony|HarmonyOS|ArkWeb)\b/i.test(ua);
     var needsBrowserHint = /MicroMessenger|QQ\/[0-9]|Weibo|DingTalk/i.test(ua);
     // Real Chrome (not a Chrome-UA in-app browser): understands intent://,
     // which buys the native confirmation dialog and a fallback-url reload.
