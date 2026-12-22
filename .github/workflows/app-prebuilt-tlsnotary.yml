@@ -10,12 +10,12 @@ on:
         description: Apple build host (Intel hosts cross-compile ARM64 too)
         type: choice
         options: [macos-26, macos-15, macos-26-intel, macos-15-intel]
-        default: macos-26
+        default: macos-26-intel
   repository_dispatch:
     types: [build_tlsnotary]
 permissions:
   contents: read
-concurrency: tlsnotary-${{ github.event.client_payload.source_sha || inputs.source_sha }}-${{ inputs.apple_runner || 'macos-26' }}
+concurrency: tlsnotary-${{ github.event.client_payload.source_sha || inputs.source_sha }}-${{ inputs.apple_runner || 'macos-26-intel' }}
 env:
   APP_REPO: ClosedWHU/Luotopia-app
   SOURCE: ${{ github.event.client_payload.source_sha || inputs.source_sha }}
@@ -47,13 +47,14 @@ jobs:
           - {os: windows-latest, target: x86_64-pc-windows-msvc}
           - {os: windows-11-arm, target: aarch64-pc-windows-msvc}
           # One available Mac can build all three libraries, including on Intel.
-          - os: ${{ inputs.apple_runner || 'macos-26' }}
+          - os: ${{ inputs.apple_runner || 'macos-26-intel' }}
             target: aarch64-apple-darwin,aarch64-apple-ios,aarch64-apple-ios-sim
     runs-on: ${{ matrix.os }}
     env:
       TARGET: ${{ matrix.target }}
       MACOSX_DEPLOYMENT_TARGET: '13.5'
-      IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+      # Flutter 3.50 generates MinimumOSVersion 15.0 for native asset frameworks.
+      IPHONEOS_DEPLOYMENT_TARGET: '15.0'
       CARGO_PROFILE_RELEASE_STRIP: debuginfo
     steps:
       - id: existing
@@ -104,6 +105,9 @@ jobs:
           mkdir -p stage
           for triple in ${TARGET//,/ }; do
             cargo build --locked --release --target "$triple" --target-dir target
+            if [[ "$triple" == *-apple-ios* ]]; then
+              xcrun vtool -show-build "target/$triple/release/$lib" | grep -E 'minos 15\.0(\.0)?$'
+            fi
             cp "target/$triple/release/$lib" "stage/$triple.${lib##*.}"
           done
       - name: Upload to private release
