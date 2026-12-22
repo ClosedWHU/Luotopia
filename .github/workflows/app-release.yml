@@ -1174,6 +1174,9 @@ jobs:
           fi
           mkdir -p dist
           for f in "${APKS[@]}"; do
+            abi=${f##*/app-}
+            abi=${abi%-direct-release.apk}
+            unzip -tq "$f" "lib/$abi/libluotopia_prover.so"
             cp -v "$f" "dist/$(basename "$f")"
           done
           rm -rf build/debug-info
@@ -1247,6 +1250,9 @@ jobs:
           # The flavor moves the output into bundle/playRelease/.
           AAB="$(find build/app/outputs/bundle -type f -name '*.aab' -print -quit)"
           test -s "$AAB"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -tq "$AAB" "base/lib/$abi/libluotopia_prover.so"
+          done
           SAFE_TAG='${{ needs.context.outputs.tag }}'
           SAFE_TAG="${SAFE_TAG#v}"
           SAFE_TAG="${SAFE_TAG//+/-}"
@@ -1500,6 +1506,7 @@ jobs:
 
           rm -rf "$STAGE" "$DMG_PATH"
           mkdir -p "$STAGE" dist
+          test -s "$APP_PATH/Contents/Frameworks/luotopia_prover.framework/luotopia_prover"
           ditto "$APP_PATH" "$STAGE/Luotopia.app"
           ln -s /Applications "$STAGE/Applications"
           cat > "$STAGE/安装说明.txt" <<'EOF'
@@ -1758,6 +1765,7 @@ jobs:
             find build/windows -maxdepth 5 -type d 2>/dev/null || true
             exit 1
           fi
+          test -s "$REL_DIR/luotopia_prover.dll"
           if [ ! -f "$REL_DIR/luotopia.exe" ]; then
             echo "::error::luotopia.exe missing in $REL_DIR"
             ls -la "$REL_DIR"
@@ -2726,6 +2734,7 @@ jobs:
             --split-debug-info=build/debug-info \
             --no-pub \
             "${EXTRA[@]}"
+          test -s "build/linux/${{ matrix.arch }}/release/bundle/lib/libluotopia_prover.so"
 
       # Flutter filters Ninja's output. Re-run only the public MPP target on
       # failure to expose its linker diagnostics without verbose private app logs.
