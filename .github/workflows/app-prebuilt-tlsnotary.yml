@@ -6,11 +6,16 @@ on:
         required: true
         type: string
         description: Full Luotopia-app commit
+      apple_runner:
+        description: Apple build host (Intel hosts cross-compile ARM64 too)
+        type: choice
+        options: [macos-26, macos-15, macos-26-intel, macos-15-intel]
+        default: macos-26
   repository_dispatch:
     types: [build_tlsnotary]
 permissions:
   contents: read
-concurrency: tlsnotary-${{ github.event.client_payload.source_sha || inputs.source_sha }}
+concurrency: tlsnotary-${{ github.event.client_payload.source_sha || inputs.source_sha }}-${{ inputs.apple_runner || 'macos-26' }}
 env:
   APP_REPO: ClosedWHU/Luotopia-app
   SOURCE: ${{ github.event.client_payload.source_sha || inputs.source_sha }}
@@ -41,9 +46,9 @@ jobs:
           - {os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
           - {os: windows-latest, target: x86_64-pc-windows-msvc}
           - {os: windows-11-arm, target: aarch64-pc-windows-msvc}
-          - {os: macos-15, target: aarch64-apple-darwin}
-          - {os: macos-15, target: aarch64-apple-ios}
-          - {os: macos-15, target: aarch64-apple-ios-sim}
+          # One available Mac can build all three libraries, including on Intel.
+          - os: ${{ inputs.apple_runner || 'macos-26' }}
+            target: aarch64-apple-darwin,aarch64-apple-ios,aarch64-apple-ios-sim
     runs-on: ${{ matrix.os }}
     env:
       TARGET: ${{ matrix.target }}
@@ -58,7 +63,10 @@ jobs:
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
           assets=$(gh release view "$TAG" -R "$APP_REPO" --json assets --jq '.assets[].name')
-          if grep -qF "$TARGET." <<<"$assets"; then echo 'found=true' >> "$GITHUB_OUTPUT"; fi
+          for triple in ${TARGET//,/ }; do
+            grep -qF "$triple." <<<"$assets" || exit 0
+          done
+          echo 'found=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.existing.outputs.found != 'true'
         with:
@@ -93,8 +101,11 @@ jobs:
             *apple*) lib=libluotopia_prover.dylib ;;
             *windows*) lib=luotopia_prover.dll ;;
           esac
-          cargo build --locked --release --target "$TARGET" --target-dir target
-          cp "target/$TARGET/release/$lib" "$TARGET.${lib##*.}"
+          mkdir -p stage
+          for triple in ${TARGET//,/ }; do
+            cargo build --locked --release --target "$triple" --target-dir target
+            cp "target/$triple/release/$lib" "stage/$triple.${lib##*.}"
+          done
       - name: Upload to private release
         if: steps.existing.outputs.found != 'true'
         shell: bash
@@ -102,9 +113,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
           TAG: ${{ needs.plan.outputs.tag }}
-        run: gh release upload "$TAG" "$TARGET".* -R "$APP_REPO"
+        run: |
+          for file in stage/*; do
+            # Concurrent hosts can finish together. Never replace a published binary.
+            gh release upload "$TAG" "$file" -R "$APP_REPO" || \
+              gh release view "$TAG" -R "$APP_REPO" --json assets --jq '.assets[].name' | grep -Fx "${file##*/}"
+          done
   checksums:
     needs: [plan, build]
+    concurrency: finalize-${{ needs.plan.outputs.tag }}
     runs-on: ubuntu-latest
     steps:
       - env:
@@ -116,6 +133,7 @@ jobs:
           test "$(wc -l < SHA256SUMS)" -eq 10
           gh release upload "$TAG" SHA256SUMS -R "$APP_REPO" --clobber
       - uses: actions/checkout@v7
+        if: github.event_name == 'repository_dispatch'
         with:
           repository: ${{ env.APP_REPO }}
           token: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
@@ -126,12 +144,13 @@ jobs:
             native/tlsnotary
             scripts
       - name: Pin verified libraries if the prover source is still current
+        if: github.event_name == 'repository_dispatch'
         working-directory: app
         env:
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
           git fetch --depth=1 origin "$SOURCE"
-          git diff --exit-code --quiet FETCH_HEAD HEAD -- native/tlsnotary
+          git diff --exit-code --quiet FETCH_HEAD HEAD -- native/tlsnotary ':!native/tlsnotary/README.md'
           python3 scripts/pin_tlsnotary.py "$TAG" ../SHA256SUMS
           lock=native/key_obfuscator/prebuilts.lock.json
           if git diff --quiet -- "$lock"; then exit 0; fi
