@@ -2051,7 +2051,13 @@ jobs:
   translate-notes:
     name: Translate release notes
     needs: context
-    if: ${{ !inputs.linux_ci_only && needs.context.outputs.tag != '' }}
+    # An OHOS-only retry should only replace the HAP and sideload instructions.
+    if: >-
+      !inputs.linux_ci_only && needs.context.outputs.tag != '' &&
+      !(needs.context.outputs.build_ohos == 'true' &&
+        needs.context.outputs.build_android != 'true' && needs.context.outputs.build_windows != 'true' &&
+        needs.context.outputs.build_linux != 'true' && needs.context.outputs.build_macos != 'true' &&
+        needs.context.outputs.apple_platforms == '[]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -3354,8 +3360,10 @@ jobs:
             '@ohos:registry=https://repo.harmonyos.com/npm/' \
             > "$HOME/.npmrc"
 
-      # tool/ohos/build.sh fetches the generation-bound signed FJS supplement.
-      # The App workflow no longer installs Rust or rebuilds FJS on each release.
+      # FJS is prebuilt, but the TLSNotary prover is compiled for each HAP.
+      - name: Install OHOS Rust target for TLSNotary
+        run: rustup target add aarch64-unknown-linux-ohos
+
       - name: Build unsigned HAP (release)
         timeout-minutes: 45
         shell: bash
