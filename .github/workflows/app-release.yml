@@ -1179,7 +1179,6 @@ jobs:
             unzip -tq "$f" "lib/$abi/libluotopia_prover.so"
             cp -v "$f" "dist/$(basename "$f")"
           done
-          rm -rf build/debug-info
           ls -la dist
 
       - name: Upload APKs to homepage release
