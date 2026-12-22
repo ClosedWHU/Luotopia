@@ -115,3 +115,27 @@ jobs:
           sha256sum *.so *.dll *.dylib > SHA256SUMS
           test "$(wc -l < SHA256SUMS)" -eq 10
           gh release upload "$TAG" SHA256SUMS -R "$APP_REPO" --clobber
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.APP_REPO }}
+          token: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+          ref: main
+          path: app
+          sparse-checkout: |
+            native/key_obfuscator
+            native/tlsnotary
+            scripts
+      - name: Pin verified libraries if the prover source is still current
+        working-directory: app
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          git fetch --depth=1 origin "$SOURCE"
+          git diff --exit-code --quiet FETCH_HEAD HEAD -- native/tlsnotary
+          python3 scripts/pin_tlsnotary.py "$TAG" ../SHA256SUMS
+          lock=native/key_obfuscator/prebuilts.lock.json
+          if git diff --quiet -- "$lock"; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Pin campus prover prebuilts to $TAG" -- "$lock"
+          git push origin HEAD:main
