@@ -1,0 +1,104 @@
+name: App TLSNotary prebuilts
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        required: true
+        type: string
+        description: Full Luotopia-app commit
+  repository_dispatch:
+    types: [build_tlsnotary]
+permissions:
+  contents: read
+concurrency: tlsnotary-${{ github.event.client_payload.source_sha || inputs.source_sha }}
+env:
+  APP_REPO: ClosedWHU/Luotopia-app
+  SOURCE: ${{ github.event.client_payload.source_sha || inputs.source_sha }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+        run: |
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          tag=tlsnotary-$SOURCE
+          gh release view "$tag" -R "$APP_REPO" || gh release create "$tag" -R "$APP_REPO" --target "$SOURCE" --prerelease --latest=false --notes "Native campus prover for $SOURCE"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: aarch64-linux-android}
+          - {os: ubuntu-24.04, target: armv7-linux-androideabi}
+          - {os: ubuntu-24.04, target: x86_64-linux-android}
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+          - {os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
+          - {os: windows-latest, target: x86_64-pc-windows-msvc}
+          - {os: windows-11-arm, target: aarch64-pc-windows-msvc}
+          - {os: macos-26, target: aarch64-apple-darwin}
+          - {os: macos-26, target: aarch64-apple-ios}
+          - {os: macos-26, target: aarch64-apple-ios-sim}
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      MACOSX_DEPLOYMENT_TARGET: '13.5'
+      IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.APP_REPO }}
+          token: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+          ref: ${{ env.SOURCE }}
+          sparse-checkout: native/tlsnotary
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.97.1
+          targets: ${{ matrix.target }}
+      - name: Compile pinned prover
+        shell: bash
+        working-directory: native/tlsnotary
+        run: |
+          set -euo pipefail
+          bash prepare.sh
+          lib=libluotopia_prover.so
+          case "$TARGET" in
+            *android*)
+              ndk=28.2.13676358
+              bin="$ANDROID_HOME/ndk/$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+              [[ -d "$bin" ]] || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk"
+              triple=${TARGET/armv7-/armv7a-}
+              key=${TARGET//-/_}
+              export "CC_$key=$bin/${triple}24-clang" "AR_$key=$bin/llvm-ar"
+              export "CARGO_TARGET_${key^^}_LINKER=$bin/${triple}24-clang"
+              ;;
+            *apple*) lib=libluotopia_prover.dylib ;;
+            *windows*) lib=luotopia_prover.dll ;;
+          esac
+          cargo build --locked --release --target "$TARGET" --target-dir target
+          cp "target/$TARGET/release/$lib" "$TARGET.${lib##*.}"
+      - name: Upload to private release
+        shell: bash
+        working-directory: native/tlsnotary
+        env:
+          GH_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: gh release upload "$TAG" "$TARGET".* -R "$APP_REPO" --clobber
+  checksums:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          gh release download "$TAG" -R "$APP_REPO" --pattern '*.*'
+          sha256sum *.so *.dll *.dylib > SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS -R "$APP_REPO" --clobber
