@@ -664,7 +664,7 @@ jobs:
       group: apple-testflight-${{ matrix.platform }}-${{ needs.context.outputs.tag }}${{ needs.context.outputs.apple_action == 'status' && '-status' || '' }}
       cancel-in-progress: false
     name: ${{ matrix.platform }} TestFlight ${{ needs.context.outputs.apple_action }}
-    runs-on: ${{ needs.context.outputs.apple_action != 'build' && 'ubuntu-latest' || matrix.platform == 'ios' && 'xcode-27' || 'macos-26' }}
+    runs-on: ${{ needs.context.outputs.apple_action != 'build' && 'ubuntu-latest' || matrix.platform == 'ios' && 'xcode-27' || vars.APPLE_MACOS_RUNNER || 'macos-26-intel' }}
     timeout-minutes: 90
     environment: testflight
     env:
@@ -1360,7 +1360,7 @@ jobs:
     # version (6.2.1), which firebase_messaging 17 pulls in — the v1.2.0+17
     # DMG died exactly there. Xcode 26.6 threads both needles and is the
     # version the TestFlight legs build this same tree with.
-    runs-on: macos-26
+    runs-on: ${{ vars.APPLE_MACOS_RUNNER || 'macos-26-intel' }}
     permissions:
       contents: write
     env:
