@@ -16,7 +16,7 @@ sidebar:
 `LuotopiaAuthRepository` gère inscription et connexion via identity. Stockez les jetons avec `core/security`. Dans `api_providers.dart`, injectez `Authorization: Bearer …`. Sur 401, appelez `refreshSession`, réessayez en cas de succès ou effacez la session en cas d’échec. Les routes `/api/v1/*` exigent une connexion sauf exception explicite.
 
 ## Base URL
-- `AppConfig.apiBaseUrl` vaut `https://api-whu-sb.tsinbei.cn` par défaut. Définissez `LUOTOPIA_API_URL` à la compilation ou `customServerUrl` dans les options de développement. Voir [configuration](/fr/docs/client/setup/).
+- `AppConfig.apiBaseUrl` vaut `https://luotopia-api-prod.tsinbei.cn` par défaut. Définissez `LUOTOPIA_API_URL` à la compilation ou `customServerUrl` dans les options de développement. Voir [configuration](/fr/docs/client/setup/).
 - `AppConfig.siteBaseUrl` reste `https://www.whu.sb` pour les versions, scripts, textes juridiques et liens.
 
 ## Sécurité

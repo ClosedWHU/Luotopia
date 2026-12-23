@@ -30,7 +30,7 @@ Hai hệ thống độc lập. Không dùng lẫn thông tin xác thực.
 
 | Tham số | URL |
 |---|---|
-| `AppConfig.apiBaseUrl` | `https://api-whu-sb.tsinbei.cn`, ghi đè khi biên dịch qua `LUOTOPIA_API_URL` |
+| `AppConfig.apiBaseUrl` | `https://luotopia-api-prod.tsinbei.cn`, ghi đè khi biên dịch qua `LUOTOPIA_API_URL` |
 | `customServerUrl` | Giả lập `http://10.0.2.2:6262`, máy thật `http://<LAN-IP>:6262` |
 | `AppConfig.siteBaseUrl` | `https://www.whu.sb` (cập nhật, tập lệnh, pháp lý và liên kết) |
 

@@ -30,7 +30,7 @@ sidebar:
 
 | Параметр | URL |
 |---|---|
-| `AppConfig.apiBaseUrl` | `https://api-whu-sb.tsinbei.cn`, при сборке заменяется через `LUOTOPIA_API_URL` |
+| `AppConfig.apiBaseUrl` | `https://luotopia-api-prod.tsinbei.cn`, при сборке заменяется через `LUOTOPIA_API_URL` |
 | `customServerUrl` | Эмулятор `http://10.0.2.2:6262`, устройство `http://<LAN-IP>:6262` |
 | `AppConfig.siteBaseUrl` | `https://www.whu.sb` (обновления, скрипты, правовые документы и ссылки) |
 

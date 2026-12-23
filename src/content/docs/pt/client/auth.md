@@ -30,7 +30,7 @@ Mantenha as duas identidades e suas credenciais separadas.
 
 | Configuração | Valor |
 |---|---|
-| `AppConfig.apiBaseUrl` | `https://api-whu-sb.tsinbei.cn` ou `LUOTOPIA_API_URL` ao compilar |
+| `AppConfig.apiBaseUrl` | `https://luotopia-api-prod.tsinbei.cn` ou `LUOTOPIA_API_URL` ao compilar |
 | `customServerUrl` | Substitui só a API de negócio. Emulador `http://10.0.2.2:6262`, aparelho físico `http://<IP-LAN>:6262` |
 | `AppConfig.siteBaseUrl` | `https://www.whu.sb` para atualizações, documentos legais e links |
 

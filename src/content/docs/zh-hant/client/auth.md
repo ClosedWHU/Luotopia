@@ -32,7 +32,7 @@ sidebar:
 
 | 設定 | 典型 |
 |------|------|
-| `AppConfig.apiBaseUrl` | 預設 `https://api-whu-sb.tsinbei.cn`（可由 `LUOTOPIA_API_URL` 編譯期覆蓋） |
+| `AppConfig.apiBaseUrl` | 預設 `https://luotopia-api-prod.tsinbei.cn`（可由 `LUOTOPIA_API_URL` 編譯期覆蓋） |
 | 開發者 `customServerUrl` | 覆蓋預設，如模擬器 `http://10.0.2.2:6262`、真機 `http://<區域網路 IP>:6262` |
 | `AppConfig.siteBaseUrl` | 官網 `https://www.whu.sb`（更新 / 熱更新 / 法律 / 友情連結） |
 

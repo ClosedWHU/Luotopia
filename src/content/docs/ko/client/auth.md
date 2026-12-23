@@ -32,7 +32,7 @@ sidebar:
 
 | 설정 | 값 |
 |---|---|
-| `AppConfig.apiBaseUrl` | `https://api-whu-sb.tsinbei.cn` (빌드 시 `LUOTOPIA_API_URL`로 변경 가능) |
+| `AppConfig.apiBaseUrl` | `https://luotopia-api-prod.tsinbei.cn` (빌드 시 `LUOTOPIA_API_URL`로 변경 가능) |
 | `customServerUrl` | Android 에뮬레이터 `http://10.0.2.2:6262`, 실제 기기 `http://<LAN-IP>:6262` |
 | `AppConfig.siteBaseUrl` | `https://www.whu.sb` (업데이트, 법률 문서, 관련 링크) |
 
