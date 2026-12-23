@@ -139,7 +139,7 @@ on:
         type: boolean
         default: false
       build_ohos:
-        description: "Build HarmonyOS HAP on the self-hosted Linux runner (setup-ohos + OH Flutter)"
+        description: "Build HarmonyOS HAP with the shared DevEco SDK and OH Flutter on Linux"
         required: false
         type: boolean
         default: true
@@ -3163,9 +3163,12 @@ jobs:
         run: rm -rf assets render dist-checkout brew-checkout
 
   # Publish unsigned HarmonyOS HAPs for users to sign for their own devices.
-  # Self-hosted Linux + pinned ErBWs CLI/SDK mirror + OH Flutter clone.
+  # All runners share the writable OH Flutter engine cache and release HAR.
   ohos:
     name: HarmonyOS HAP (sideload)
+    concurrency:
+      group: shared-oh-flutter
+      cancel-in-progress: false
     needs: context
     if: needs.context.outputs.build_ohos == 'true'
     runs-on: [self-hosted, Linux, X64]
@@ -3174,7 +3177,7 @@ jobs:
       contents: write
     env:
       APP_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
-      # Reuse a pinned CLI only when its version stamp and SDK target match.
+      # Provisioned by the runner fleet, shared read-only across all jobs.
       OHOS_CLI_VERSION: "26.0.0.821"
       # OpenHarmony Flutter (CPF / openharmony-sig). Override via repo variable if needed.
       # OHOS keeps its independent Flutter 3.47 / Dart 3.13.5 dependency graph.
@@ -3213,67 +3216,22 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Detect persistent HarmonyOS CLI tools
-        id: ohos-cli
-        shell: bash
-        run: |
-          if [ -x "$HOME/ohos-sdk/command-line-tools/bin/ohpm" ] && \
-             python3 tool/ohos/scripts/check_sdk.py "$HOME/ohos-sdk/command-line-tools/sdk"; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "HOS_SDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk" >> "$GITHUB_ENV"
-            echo "DEVECO_SDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk" >> "$GITHUB_ENV"
-            echo "OHOS_SDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk/default/openharmony" >> "$GITHUB_ENV"
-            echo "$HOME/ohos-sdk/command-line-tools/bin" >> "$GITHUB_PATH"
-            echo "$HOME/ohos-sdk/command-line-tools/tool/node/bin" >> "$GITHUB_PATH"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            # setup-ohos skips its download whenever ohpm already exists.
-            # Preserve an old or incomplete toolchain outside that path so it
-            # cannot silently satisfy a request for a different CLI release.
-            if [ -e "$HOME/ohos-sdk" ]; then
-              previous="$(mktemp -d "$HOME/ohos-sdk.previous.XXXXXX")"
-              mv "$HOME/ohos-sdk" "$previous/ohos-sdk"
-              echo "Previous HarmonyOS toolchain preserved in $previous"
-            fi
-          fi
-
-      - name: Setup HarmonyOS CLI tools
-        if: steps.ohos-cli.outputs.ready != 'true'
-        timeout-minutes: 15
+      - name: Verify shared HarmonyOS toolchain
         shell: bash
         run: |
           set -euo pipefail
-          # Keep downloads outside the installation so interrupted transfers
-          # survive SDK validation failures. The upstream release is itself a
-          # HarmonyOS SDK mirror; verify its complete archive before extraction.
-          cache="$AGENT_TOOLSDIRECTORY/ohos-downloads/$OHOS_CLI_VERSION"
-          mkdir -p "$cache"
-          exec 9>"$cache/download.lock"
-          flock -w 30 9
-          cd "$cache"
-          archive=ohos-sdk-linux-amd64.tar.gz
-          base="https://github.com/ErBWs/ohos-sdk/releases/download/$OHOS_CLI_VERSION"
-          for file in "$archive.aa" "$archive.ab" "$archive.sha256"; do
-            curl --http1.1 --fail --location --silent --show-error \
-              --connect-timeout 15 --max-time 300 \
-              --speed-limit 262144 --speed-time 30 \
-              --continue-at - --output "$file" "$base/$file"
-          done
-          cat "$archive.aa" "$archive.ab" > "$archive"
-          sha256sum -c "$archive.sha256"
-          mkdir -p "$HOME/ohos-sdk"
-          tar -xzf "$archive" -C "$HOME/ohos-sdk"
-          echo "HOS_SDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk" >> "$GITHUB_ENV"
-          echo "OHOS_NDK_HOME=$HOME/ohos-sdk/command-line-tools/sdk/default/openharmony" >> "$GITHUB_ENV"
-          echo "$HOME/ohos-sdk/command-line-tools/bin" >> "$GITHUB_PATH"
-          echo "$HOME/ohos-sdk/command-line-tools/tool/node/bin" >> "$GITHUB_PATH"
-
-      - name: Verify HarmonyOS SDK target
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tool/ohos/scripts/check_sdk.py "$HOS_SDK_HOME"
-          printf '%s\n' "$OHOS_CLI_VERSION" > "$AGENT_TOOLSDIRECTORY/luotopia-ohos-cli-version"
+          cli="$HOME/ohos-sdk/command-line-tools"
+          mountpoint "$HOME/ohos-sdk"
+          mountpoint "$HOME/oh-flutter"
+          test ! -w "$HOME/ohos-sdk"
+          test -x "$cli/bin/ohpm"
+          grep -Fx "# Version: $OHOS_CLI_VERSION" "$cli/version.txt"
+          python3 tool/ohos/scripts/check_sdk.py "$cli/sdk"
+          echo "HOS_SDK_HOME=$cli/sdk" >> "$GITHUB_ENV"
+          echo "DEVECO_SDK_HOME=$cli/sdk" >> "$GITHUB_ENV"
+          echo "OHOS_SDK_HOME=$cli/sdk/default/openharmony" >> "$GITHUB_ENV"
+          echo "$cli/bin" >> "$GITHUB_PATH"
+          echo "$cli/tool/node/bin" >> "$GITHUB_PATH"
 
       - name: Bootstrap OH Flutter
         timeout-minutes: 15
@@ -3284,35 +3242,9 @@ jobs:
           export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://pub.dev}"
           export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}"
 
-          need_clone=1
-          if [ -x "$HOME/oh-flutter/bin/flutter" ]; then
-            cached_revision="$(git -C "$HOME/oh-flutter" rev-parse --verify HEAD 2>/dev/null || true)"
-            expected_revision="$(git -C "$HOME/oh-flutter" rev-parse --verify "${OH_FLUTTER_REF}^{commit}" 2>/dev/null || true)"
-            cached_remote="$(git -C "$HOME/oh-flutter" remote get-url origin 2>/dev/null || true)"
-            if [ -n "$expected_revision" ] && [ "$cached_revision" = "$expected_revision" ] && [ "$cached_remote" = "$OH_FLUTTER_REPO" ]; then
-              need_clone=0
-            else
-              echo "Cached Flutter does not match $OH_FLUTTER_REPO at $OH_FLUTTER_REF; recloning"
-              rm -rf "$HOME/oh-flutter"
-            fi
-          fi
-
-          if [ "$need_clone" = "1" ]; then
-            rm -rf "$HOME/oh-flutter"
-            # Tag or branch: --branch works for both when depth=1
-            set +e
-            git clone --filter=blob:none --depth 1 --branch "$OH_FLUTTER_REF" \
-              "$OH_FLUTTER_REPO" "$HOME/oh-flutter"
-            clone_rc=$?
-            set -e
-            if [ $clone_rc -ne 0 ]; then
-              echo "Shallow clone of $OH_FLUTTER_REF failed; trying unshallow fetch"
-              git clone --filter=blob:none "$OH_FLUTTER_REPO" "$HOME/oh-flutter"
-              git -C "$HOME/oh-flutter" fetch --tags --depth 1 origin "$OH_FLUTTER_REF"
-              git -C "$HOME/oh-flutter" checkout "$OH_FLUTTER_REF" \
-                || git -C "$HOME/oh-flutter" checkout "tags/$OH_FLUTTER_REF"
-            fi
-          fi
+          expected_revision=$(git -C "$HOME/oh-flutter" rev-parse --verify "${OH_FLUTTER_REF}^{commit}")
+          test "$(git -C "$HOME/oh-flutter" rev-parse HEAD)" = "$expected_revision"
+          test "$(git -C "$HOME/oh-flutter" remote get-url origin)" = "$OH_FLUTTER_REPO"
 
           git -C "$HOME/oh-flutter" rev-parse --abbrev-ref HEAD || true
           git -C "$HOME/oh-flutter" log -1 --oneline || true
