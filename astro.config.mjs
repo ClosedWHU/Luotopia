@@ -561,6 +561,14 @@ export default defineConfig({
        */
       target: ['chrome66', 'safari12', 'firefox68', 'edge88'],
       cssMinify: 'esbuild',
+      /*
+       * Mermaid is deliberately loaded only by documentation pages that
+       * contain a diagram. Its optional ELK layout chunk is about 1.5 MB after
+       * minification, so the default 500 KB warning describes an intentional
+       * lazy chunk rather than a first-load regression. Keep the warning for
+       * future growth above the known Mermaid ceiling.
+       */
+      chunkSizeWarningLimit: 1600,
       assetsInlineLimit(filePath, content) {
         if (filePath.endsWith(".woff2")) return false;
         return content.byteLength < 4096;

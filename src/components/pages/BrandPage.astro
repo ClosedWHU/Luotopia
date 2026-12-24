@@ -142,7 +142,7 @@ const i18n = {
   <PageHeader title={t("brand.header")} subtitle={t("brand.subtitle")} />
 
   <!-- ── 3D marks ────────────────────────────────────────── -->
-  <section class="relative px-4 pb-16">
+  <section class="relative px-4 pb-16" data-brand-3d-section>
     <div class="max-w-content mx-auto">
       <div class="lt-reveal flex items-start gap-3 mb-6">
         <span class="lt-icon-chip text-primary text-[22px]"><Icon name="3d_rotation" /></span>
@@ -410,12 +410,96 @@ const i18n = {
 
   .dont { line-height: 1.5; }
   .dont-icon { color: var(--lt-color-error, #d9534f); }
+
+  /* The app opens the existing brand route in kiosk mode. Keep the route's
+   * canonical 3D implementation while removing the documentation chrome. */
+  :global(html[data-kiosk="true"] body) {
+    overflow: hidden;
+  }
+
+  :global(html[data-kiosk="true"] #lt-main) {
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  :global(html[data-kiosk="true"] #lt-main > :not([data-brand-3d-section])) {
+    display: none;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section]) {
+    height: 100%;
+    min-height: 100%;
+    padding: 0;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] > .max-w-content) {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] > .max-w-content > .lt-reveal) {
+    display: none;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .grid) {
+    display: block;
+    height: 100%;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d) {
+    display: none;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d[data-kiosk-selected="true"]) {
+    display: block;
+  }
+
+  :global(html[data-kiosk-kind="wu"] [data-brand-3d-section] .brand3d[data-brand3d="wu"]),
+  :global(html[data-kiosk-kind="luo"] [data-brand-3d-section] .brand3d[data-brand3d="luo"]) {
+    display: block;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .viewer) {
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d figcaption) {
+    position: absolute;
+    left: 50%;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    z-index: 1;
+    transform: translateX(-50%);
+    padding: 0;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d figcaption h3) {
+    display: none;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .controls) {
+    margin: 0;
+    flex-wrap: nowrap;
+  }
 </style>
 
 <script>
   import { onPageSetup } from "../../scripts/page-lifecycle";
 
   onPageSetup((signal) => {
+    const kioskKind = document.documentElement.dataset.kioskKind;
+    if (kioskKind) {
+      document.querySelectorAll<HTMLElement>("[data-brand3d]").forEach((figure) => {
+        figure.dataset.kioskSelected = String(figure.dataset.brand3d === kioskKind);
+      });
+    }
+
     /**
      * `{name}` substitution — the same helper `ScreenshotCarousel.astro` carries.
      *

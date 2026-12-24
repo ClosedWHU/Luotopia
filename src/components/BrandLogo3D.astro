@@ -190,7 +190,9 @@ const i18n = {
     syncPauseButtons();
 
     // Lazily mount the WebGL viewers when they near the viewport.
-    const figs = Array.from(document.querySelectorAll<HTMLElement>(".brand3d[data-brand3d]"));
+    const kioskKind = document.documentElement.dataset.kioskKind;
+    const figs = Array.from(document.querySelectorAll<HTMLElement>(".brand3d[data-brand3d]"))
+      .filter((fig) => !kioskKind || fig.dataset.brand3d === kioskKind);
     if (!figs.length) return;
 
     const instances: Array<{ dispose?: () => void }> = [];

@@ -113,6 +113,10 @@
       const params = new URLSearchParams(window.location.search);
       if (params.get("kiosk") === "1") {
         document.documentElement.dataset.kiosk = "true";
+        const kind = params.get("kind");
+        if (kind === "wu" || kind === "luo") {
+          document.documentElement.dataset.kioskKind = kind;
+        }
       }
     </script>
     <style is:global>
@@ -291,6 +295,9 @@
     const kiosk = document.documentElement.dataset.kiosk;
     if (kiosk) nextRoot.dataset.kiosk = kiosk;
     else nextRoot.removeAttribute("data-kiosk");
+    const kioskKind = document.documentElement.dataset.kioskKind;
+    if (kioskKind) nextRoot.dataset.kioskKind = kioskKind;
+    else nextRoot.removeAttribute("data-kiosk-kind");
   }
 
   /* Scroll reveal. Unobserve after firing — a reveal that can retrigger on
