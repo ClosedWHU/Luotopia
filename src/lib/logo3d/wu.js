@@ -19,6 +19,7 @@ export async function mountWu(canvas, opts = {}) {
   const layersUrl = opts.layersUrl || '/brand/wu-layers.json';
   const offsetAmp = opts.offsetAmp ?? 0.18;
   const depthBase = opts.depthBase ?? 0.5;
+  const artScale = opts.scale ?? 1;
 
   const renderer = makeRenderer(canvas, { alpha: false, exposure: 1.06 });
   renderer.shadowMap.enabled = true;
@@ -74,6 +75,7 @@ export async function mountWu(canvas, opts = {}) {
   scene.add(new THREE.HemisphereLight(0x2a4a6d, 0x080e16, 0.55));
 
   const art = new THREE.Group();
+  art.scale.setScalar(artScale);
   scene.add(art);
 
   const data = await (await fetch(layersUrl)).json();

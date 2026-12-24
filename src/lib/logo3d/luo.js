@@ -12,6 +12,7 @@ const toY = (y) => (512 - y) * S;
 export async function mountLuo(canvas, opts = {}) {
   const reduced = opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svgUrl = opts.svgUrl || '/brand/logo-luo.svg';
+  const artScale = opts.scale ?? 1;
 
   const renderer = makeRenderer(canvas, { alpha: false, exposure: 1.12 });
 
@@ -245,6 +246,7 @@ export async function mountLuo(canvas, opts = {}) {
   }));
 
   const art = new THREE.Group();
+  art.scale.setScalar(artScale);
   scene.add(art);
 
   const strokeMesh = buildPart(classified.stroke, { depth: 58, bevel: 9, curveSegments: 5 });

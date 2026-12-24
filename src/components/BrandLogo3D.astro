@@ -221,7 +221,10 @@ const i18n = {
           : await import("../lib/logo3d/luo.js");
         const mountFn = kind === "wu" ? mod.mountWu : mod.mountLuo;
         if (cancelled) return;
-        const inst = await mountFn(canvas, { reduced: reduceMotion });
+        const inst = await mountFn(canvas, {
+          reduced: reduceMotion,
+          scale: kioskKind ? 0.78 : 1,
+        });
         if (cancelled) { inst.dispose?.(); return; }
         instances.push(inst);
         fig.classList.add("is-live");

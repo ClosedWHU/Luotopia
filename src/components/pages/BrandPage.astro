@@ -454,6 +454,8 @@ const i18n = {
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+    transform: none !important;
+    transition: none !important;
   }
 
   :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d[data-kiosk-selected="true"]) {
@@ -468,6 +470,13 @@ const i18n = {
   :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .viewer) {
     height: 100svh;
     aspect-ratio: auto !important;
+  }
+
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .viewer canvas),
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .viewer .poster),
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .tag),
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .lt-btn) {
+    transition: none !important;
   }
 
   :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d figcaption) {
