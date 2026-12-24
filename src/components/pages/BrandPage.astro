@@ -479,6 +479,10 @@ const i18n = {
     transition: none !important;
   }
 
+  :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .tag) {
+    display: none;
+  }
+
   :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d figcaption) {
     position: absolute;
     left: 50%;
