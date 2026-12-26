@@ -4,8 +4,9 @@ import ImageLightbox from "./ImageLightbox.astro";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-// Mirrors have no R2 binding; published galleries use the canonical endpoint.
-const screenshotOrigin = import.meta.env.DEV ? "" : "https://www.whu.sb";
+// Keep screenshots on the page origin so Vercel can rewrite them to Cloudflare.
+// Mirrors use the same relative path and proxy it through their own adapter.
+const screenshotOrigin = "";
 // Bump after publishing a complete screenshot batch to R2.
 const screenshotVersion = "20261207-r2-02";
 const screenshotUrl = (form: string, name: string) => `${screenshotOrigin}/screenshots/${locale}/light/${form}/${name}.webp?v=${screenshotVersion}`;
