@@ -114,7 +114,7 @@ export async function middleware(context) {
   try {
     const reqHeaders = { "User-Agent": "Luotopia-Homepage-Mirror" };
     // Forward conditional headers so an unchanged file is a cheap 304 end to end.
-    for (const h of ["If-None-Match", "If-Modified-Since"]) {
+    for (const h of ["If-None-Match", "If-Modified-Since", "Range", "If-Range"]) {
       const v = request.headers.get(h);
       if (v) reqHeaders[h] = v;
     }

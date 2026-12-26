@@ -14,7 +14,15 @@ const CDN_ORIGINS = [
   "https://cf-origin.whu.sb",
 ];
 const DEFAULT_ORIGIN = CDN_ORIGINS[0];
-const PROBE_PATH = "/hot-update/manifest.json";
+const PROBES = [
+  { key: "/hot-update/", path: "/hot-update/manifest.json" },
+  { key: "/screenshots/", path: "/screenshots/zh-Hans/light/phone/schedule.webp" },
+  {
+    key: "/media/promo/",
+    path: "/media/promo/v1.1.0/video.mp4",
+    headers: { Range: "bytes=0-0" },
+  },
+];
 const ASSET_PREFIXES = [
   "/hot-update/",
   "/screenshots/",
@@ -26,7 +34,7 @@ const ASSET_PREFIXES = [
   "/apple-touch-icon",
 ];
 
-let activeOrigin = DEFAULT_ORIGIN;
+const activeOrigins = new Map();
 let benchmarkStarted = false;
 
 function isAssetPath(pathname) {
@@ -42,6 +50,10 @@ function isStaticAssetPath(pathname) {
 
 function upstreamUrl(origin, requestUrl) {
   return `${origin}${requestUrl.pathname}${requestUrl.search}`;
+}
+
+function assetGroup(pathname) {
+  return ASSET_PREFIXES.find((prefix) => pathname.startsWith(prefix)) ?? "";
 }
 
 function forwardedHeaders(request, staticAsset) {
@@ -70,12 +82,14 @@ async function fetchFromOrigin(request, origin) {
 }
 
 async function fetchAsset(request) {
-  const origins = [activeOrigin].concat(CDN_ORIGINS.filter((origin) => origin !== activeOrigin));
+  const group = assetGroup(new URL(request.url).pathname);
+  const preferredOrigin = activeOrigins.get(group) ?? DEFAULT_ORIGIN;
+  const origins = [preferredOrigin].concat(CDN_ORIGINS.filter((origin) => origin !== preferredOrigin));
   for (const origin of origins) {
     try {
       const response = await fetchFromOrigin(request, origin);
       if (response.ok || response.status === 304 || response.type === "opaque") {
-        if (origin !== activeOrigin) activeOrigin = origin;
+        activeOrigins.set(group, origin);
         return response;
       }
     } catch {
@@ -85,11 +99,12 @@ async function fetchAsset(request) {
   return fetch(request);
 }
 
-async function probeOrigin(origin) {
+async function probeOrigin(origin, probe) {
   const started = Date.now();
-  const separator = PROBE_PATH.includes("?") ? "&" : "?";
-  const response = await fetch(`${origin}${PROBE_PATH}${separator}cdn_probe=${started}`, {
+  const separator = probe.path.includes("?") ? "&" : "?";
+  const response = await fetch(`${origin}${probe.path}${separator}cdn_probe=${started}`, {
     method: "GET",
+    headers: probe.headers,
     mode: "cors",
     credentials: "omit",
     cache: "no-store",
@@ -99,12 +114,10 @@ async function probeOrigin(origin) {
   return { origin, elapsed: Date.now() - started };
 }
 
-async function benchmarkOrigins() {
-  if (benchmarkStarted) return;
-  benchmarkStarted = true;
+async function benchmarkProbe(probe) {
   const results = await Promise.all(CDN_ORIGINS.map(async (origin) => {
     try {
-      return await probeOrigin(origin);
+      return await probeOrigin(origin, probe);
     } catch {
       return null;
     }
@@ -112,11 +125,13 @@ async function benchmarkOrigins() {
   const healthy = results.filter(Boolean);
   if (healthy.length === 0) return;
   healthy.sort((a, b) => a.elapsed - b.elapsed);
-  const fastest = healthy[0];
-  const current = healthy.find((result) => result.origin === activeOrigin);
-  if (!current || fastest.elapsed < current.elapsed) {
-    activeOrigin = fastest.origin;
-  }
+  activeOrigins.set(probe.key, healthy[0].origin);
+}
+
+async function benchmarkOrigins() {
+  if (benchmarkStarted) return;
+  benchmarkStarted = true;
+  await Promise.all(PROBES.map(benchmarkProbe));
 }
 
 self.addEventListener("install", (event) => {
