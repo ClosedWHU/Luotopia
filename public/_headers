@@ -1,5 +1,6 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 
 # On-demand MiSans weights fetched by the mobile client. Immutable + the
 # client's own versioned cache keep these ~7.5 MB faces off the wire on
@@ -10,6 +11,13 @@
 
 /img/*
   Cache-Control: public, max-age=604800
+  Access-Control-Allow-Origin: *
+
+/favicon*
+  Access-Control-Allow-Origin: *
+
+/apple-touch-icon*
+  Access-Control-Allow-Origin: *
 
 # Documentation Markdown and legal docs (also fetched by the mobile client).
 # Short max-age + Pages' automatic ETag allow inexpensive revalidation.

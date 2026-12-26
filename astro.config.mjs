@@ -28,6 +28,72 @@ const siteRedirects = Object.fromEntries(
   Object.entries(docsRedirects).map(([from, to]) => [`/docs${from}`, `/docs${to}`]),
 );
 
+const DEFAULT_ASSET_CDN_ORIGIN = 'https://whu-homepage-esa.tsinbei.cn';
+const configuredAssetCdnOrigin = (process.env.ASSET_CDN_ORIGIN ?? '').trim();
+const ASSET_CDN_ORIGIN = (() => {
+  if (!configuredAssetCdnOrigin) return DEFAULT_ASSET_CDN_ORIGIN;
+  try {
+    const url = new URL(configuredAssetCdnOrigin);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+      throw new Error('must be an HTTPS origin without a path, query, or fragment');
+    }
+    return url.origin;
+  } catch (error) {
+    throw new Error(`ASSET_CDN_ORIGIN ${error.message}`);
+  }
+})();
+
+const CDN_ASSET_PATHS = [
+  '/_astro/',
+  '/img/',
+  '/favicon',
+  '/apple-touch-icon',
+];
+
+function isCdnAssetPath(path) {
+  return CDN_ASSET_PATHS.some((prefix) => path.startsWith(prefix));
+}
+
+function rewriteCdnAssetUrls(html) {
+  return html.replace(/(\b(?:src|href|content|poster)=['"])(\/[^'"\s>]+)/gi, (match, prefix, path) => {
+    const [pathname, suffix = ''] = path.split(/([?#].*)/, 2);
+    if (!isCdnAssetPath(pathname) || path.startsWith('//')) return match;
+    return `${prefix}${ASSET_CDN_ORIGIN}${pathname}${suffix}`;
+  });
+}
+
+/** Rewrite first-wave static resources to the default CDN before the SW exists. */
+function cdnAssetUrls() {
+  return {
+    name: 'luotopia-cdn-asset-urls',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        const root = fileURLToPath(dir);
+        let pages = 0;
+        let replacements = 0;
+        const walk = (current) => {
+          for (const entry of readdirSync(current, { withFileTypes: true })) {
+            const full = path.join(current, entry.name);
+            if (entry.isDirectory()) {
+              walk(full);
+              continue;
+            }
+            if (!entry.name.endsWith('.html')) continue;
+            const html = readFileSync(full, 'utf8');
+            const rewritten = rewriteCdnAssetUrls(html);
+            if (rewritten === html) continue;
+            writeFileSync(full, rewritten);
+            pages += 1;
+            replacements += (html.match(/\b(?:src|href|content|poster)=['"]\/(?:_astro\/|img\/|favicon|apple-touch-icon)/gi) ?? []).length;
+          }
+        };
+        walk(root);
+        logger.info(`[cdn-asset-urls] ${replacements} first-wave asset URL(s) on ${pages} page(s) → ${ASSET_CDN_ORIGIN}`);
+      },
+    },
+  };
+}
+
 /**
  * Unwrap Tailwind v4's cascade layers in the built CSS.
  *
@@ -466,6 +532,7 @@ export default defineConfig({
   integrations: [
     preloadSharedChunks(),
     discoverySitemap(),
+    cdnAssetUrls(),
     assetsOnlyMirror(),
     minifyHtmlPages(),
   ],

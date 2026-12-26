@@ -513,6 +513,21 @@ API 函数面**——App 经由它拉取 hot-update 清单与脚本、`/scales/`
 后台并发探测 ESA、EdgeOne 与 Cloudflare origin。更快的健康 origin 会成为后续资源请求的
 首选，当前 origin 失败时按候选顺序回退。HTML、`/api/*` 和页面导航始终保留原站点路由。
 
+构建后的首屏 HTML 会把 `/_astro/*`、`/img/*`、`/favicon*` 和
+`/apple-touch-icon*` 直接写成 ESA 绝对 URL，避免等待 Service Worker 注册后才切换。
+截图、宣传片、热更新和 Google 字体镜像保持同源相对 URL，由 Service Worker 选择 origin。
+跨域的 `/_astro/*`、`/img/*`、`/favicon*` 和 Apple touch icon 必须允许字体、脚本、样式和
+图片从 `www.whu.sb` 加载。EdgeOne 的 `edgeone.json` 已声明 `Access-Control-Allow-Origin: *`。
+ESA Pages 的静态文件不会经过 `platform/esa-routine.ts`，需要在 ESA 站点响应头规则中添加：
+
+```text
+匹配路径：/_astro/*、/img/*、/favicon*
+响应头：Access-Control-Allow-Origin: *
+```
+
+ESA 控制台的响应头规则是仓库构建配置之外的站点设置，不能由 `esa.jsonc` 代替。缺少该规则
+时，跨域字体会被浏览器的 CORS 策略拦截。
+
 - `MIRROR_ASSETS_ONLY=1`：构建期由 `astro.config.mjs` 的 `assetsOnlyMirror`
   把全部 HTML 页面替换为跳转存根——一个几百字节的文档，用 JS
   `location.replace`（保留 query 和 hash）立即把访客送到主域名的同路径，

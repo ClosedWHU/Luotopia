@@ -4,8 +4,8 @@ import ImageLightbox from "./ImageLightbox.astro";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-// Keep screenshots on the page origin so Vercel can rewrite them to Cloudflare.
-// Mirrors use the same relative path and proxy it through their own adapter.
+// Keep screenshots on the page origin so the CDN Service Worker can select an
+// origin. The page host keeps its existing rewrite as the fallback path.
 const screenshotOrigin = "";
 // Bump after publishing a complete screenshot batch to R2.
 const screenshotVersion = "20261207-r2-02";

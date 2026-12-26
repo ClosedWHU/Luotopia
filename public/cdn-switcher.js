@@ -1,5 +1,5 @@
 /*
- * Select the fastest origin for dynamic homepage assets.
+ * Select the fastest origin for homepage assets.
  *
  * ESA is deliberately the initial route. A background probe can move the
  * selection to EdgeOne or Cloudflare after the page is already usable. The
@@ -21,6 +21,9 @@ const ASSET_PREFIXES = [
   "/media/promo/",
   "/fonts/gstatic/",
   "/_astro/",
+  "/img/",
+  "/favicon",
+  "/apple-touch-icon",
 ];
 
 let activeOrigin = DEFAULT_ORIGIN;
@@ -30,13 +33,20 @@ function isAssetPath(pathname) {
   return ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
+function isStaticAssetPath(pathname) {
+  return pathname.startsWith("/_astro/") ||
+    pathname.startsWith("/img/") ||
+    pathname.startsWith("/favicon") ||
+    pathname.startsWith("/apple-touch-icon");
+}
+
 function upstreamUrl(origin, requestUrl) {
   return `${origin}${requestUrl.pathname}${requestUrl.search}`;
 }
 
-function forwardedHeaders(request, staticAstroAsset) {
+function forwardedHeaders(request, staticAsset) {
   const headers = new Headers();
-  const names = staticAstroAsset
+  const names = staticAsset
     ? ["Accept"]
     : ["Accept", "Range", "If-None-Match", "If-Modified-Since", "If-Range"];
   for (const name of names) {
@@ -48,14 +58,11 @@ function forwardedHeaders(request, staticAstroAsset) {
 
 async function fetchFromOrigin(request, origin) {
   const requestUrl = new URL(request.url);
-  const staticAstroAsset = requestUrl.pathname.startsWith("/_astro/");
+  const staticAsset = isStaticAssetPath(requestUrl.pathname);
   return fetch(upstreamUrl(origin, requestUrl), {
     method: request.method,
-    headers: forwardedHeaders(request, staticAstroAsset),
-    // The static mirror hosts do not expose CORS headers for hashed Astro
-    // files. An opaque response is valid for a script, stylesheet, font, image,
-    // or media subresource and still keeps those bytes on the selected CDN.
-    mode: staticAstroAsset ? "no-cors" : "cors",
+    headers: forwardedHeaders(request, staticAsset),
+    mode: "cors",
     credentials: "omit",
     redirect: "follow",
     cache: "default",
