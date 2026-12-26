@@ -1,3 +1,5 @@
+import { rewrite } from "@vercel/functions";
+
 /**
  * EdgeOne Makers middleware — lives at the PROJECT ROOT (beside edgeone.json),
  * which is where EdgeOne's own pipeline compiles it from. (An earlier attempt put
@@ -19,11 +21,8 @@
  *   /fonts/gstatic/*                              → fonts.gstatic.com proxy
  *   /api/releases/download/*                      → GitHub Release asset proxy
  *
- * The middleware keeps the EdgeOne proxy classification narrow. Self-contained
- * on purpose (no imports): EdgeOne compiles this file from the project root
- * with its own toolchain. Vercel's deep-link rewrite lives separately in
- * `proxy.ts`, because Vercel supports a dedicated proxy entrypoint for other
- * frameworks. The hot-update proxy mirrors
+ * The named export keeps the EdgeOne proxy classification narrow. The default
+ * export below is Vercel's routing middleware entry. The hot-update proxy mirrors
  * functions/lib/hot-update-origin.ts (the ESA path) — keep the cache intent in
  * sync; gstatic/releases keep the origin's own Cache-Control (immutable fonts,
  * long-lived assets).
@@ -42,6 +41,25 @@ const HOT_UPDATE_PATHS = new Set([
 
 /** Path prefixes proxied from the origin (extension-bearing, no static copy). */
 const PROXIED_PREFIXES = ["/fonts/gstatic/", "/api/releases/download/", "/api/cli/releases/download/"];
+
+const DEEPLINK_HOST = "luotopia.whu.sb";
+const DEFAULT_GITHUB_MIRROR = "https://mirrors.tsinbei.cn";
+const LOCALES = new Set(["en", "ja", "ko", "es", "fr", "pt", "ru", "vi", "zh-hant"]);
+
+function githubMirrorOrigin(value) {
+  if (!value) return DEFAULT_GITHUB_MIRROR;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+      return DEFAULT_GITHUB_MIRROR;
+    }
+    return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return DEFAULT_GITHUB_MIRROR;
+  }
+}
+
+const GITHUB_MIRROR = githubMirrorOrigin(typeof process !== "undefined" ? process.env.GITHUB_MIRROR : "");
 
 function classify(pathname) {
   if (HOT_UPDATE_PATHS.has(pathname)) return "hot-update";
@@ -130,12 +148,89 @@ export async function middleware(context) {
   }
 }
 
+function localeFromTag(value) {
+  const tag = String(value || "").trim().toLowerCase().replace(/_/g, "-");
+  if (!tag) return "";
+  if (tag === "zh-tw" || tag === "zh-hk" || tag.startsWith("zh-hant")) return "zh-hant";
+  const base = tag.split("-")[0];
+  return LOCALES.has(base) ? base : "";
+}
+
+function localeFromCookie(cookie) {
+  const match = String(cookie || "").match(/(?:^|;\s*)luotopia_lang=([^;]+)/);
+  if (!match) return "";
+  try {
+    return localeFromTag(decodeURIComponent(match[1]));
+  } catch {
+    return "";
+  }
+}
+
+function localeFromAcceptLanguage(value) {
+  return String(value || "")
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.find((item) => item.trim().startsWith("q="));
+      return { tag, q: q ? Number(q.trim().slice(2)) : 1 };
+    })
+    .filter((item) => item.q > 0)
+    .sort((a, b) => b.q - a.q)
+    .map((item) => localeFromTag(item.tag))
+    .find(Boolean) || "";
+}
+
+function githubReleaseDownloadRedirect(url) {
+  const prefix = "/api/releases/download/";
+  if (!url.pathname.startsWith(prefix)) return null;
+  const parts = url.pathname.slice(prefix.length).split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+
+  let tag = "";
+  let name = "";
+  try {
+    tag = decodeURIComponent(parts.shift() || "");
+    name = parts.map((part) => decodeURIComponent(part)).join("/");
+  } catch {
+    return null;
+  }
+  if (!tag || !name || tag.includes("..") || name.includes("..") || name.includes("\\")) return null;
+
+  const mirrorUrl = new URL(
+    `${GITHUB_MIRROR}/github/releases/ClosedWHU/Luotopia/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`,
+  );
+  mirrorUrl.search = url.search;
+  return Response.redirect(mirrorUrl, 302);
+}
+
+/** Vercel routing middleware for app deep links and public App Release downloads. */
+export default function vercelMiddleware(request) {
+  const url = new URL(request.url);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const downloadRedirect = githubReleaseDownloadRedirect(url);
+    if (downloadRedirect) return downloadRedirect;
+  }
+  if (url.hostname !== DEEPLINK_HOST || request.method !== "GET") return;
+  if (
+    url.pathname === "/open" ||
+    url.pathname.startsWith("/open/") ||
+    url.pathname.startsWith("/.well-known/")
+  ) {
+    return;
+  }
+
+  const locale =
+    localeFromTag(url.searchParams.get("lang")) ||
+    localeFromCookie(request.headers.get("cookie")) ||
+    localeFromAcceptLanguage(request.headers.get("accept-language")) ||
+    "";
+  const target = new URL(locale ? `/${locale}/open/` : "/open/", url);
+  target.search = url.search;
+  target.searchParams.delete("lang");
+  return rewrite(target);
+}
+
 export const config = {
-  matcher: [
-    "/hot-update/manifest.json",
-    "/hot-update/assets/model-metadata-catalog.json.gz",
-    "/fonts/gstatic/:path*",
-    "/api/releases/download/:path*",
-    "/api/cli/releases/download/:path*",
-  ],
+  runtime: "nodejs",
+  matcher: ["/:path*"],
 };

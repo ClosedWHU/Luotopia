@@ -175,7 +175,7 @@ Preview 环境没有运行时 secret，所以：
 `APPSTORE_CONNECT` 未启用时，`/api/appstore/latest` 会退回公开的 iTunes Lookup
 （不需要 JWT）。
 
-Vercel 部署中，`/api/releases/download/<tag>/<file>` 会由 `proxy.ts` 直接返回
+Vercel 部署中，`/api/releases/download/<tag>/<file>` 会由根目录 `middleware.ts` 直接返回
 `302`，目标是 `mirrors.tsinbei.cn` 的 GitHub Release 资产路径。这样大文件不经过
 Vercel 或 Cloudflare Function 的响应流。`/api/cli/releases/download/*` 保留走
 Cloudflare origin，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`。
@@ -184,7 +184,7 @@ GitHub Release 列表、最新版本和贡献者 API 仍由 Cloudflare Functions
 `GITHUB_MIRROR`，把 API 请求映射到 `https://mirrors.tsinbei.cn/github/api/...`，
 镜像失败时回退 GitHub。Vercel 项目不需要复制 GitHub API token 逻辑。
 
-Vercel 项目的 `GITHUB_MIRROR` 也会控制 `proxy.ts` 的下载跳转目标。未设置时使用
+Vercel 项目的 `GITHUB_MIRROR` 也会控制根目录 `middleware.ts` 的下载跳转目标。未设置时使用
 `https://mirrors.tsinbei.cn`，值必须是 HTTPS origin，可包含路径前缀，不能带账号、密码、
 查询参数或 fragment。
 
@@ -483,9 +483,12 @@ npx astro add cloudflare
 
 ### Vercel
 
-导入仓库即可，Astro 会被自动识别，Framework Preset 保持默认。`functions/` 是
-Cloudflare Pages Functions 的约定，Vercel 上不会生效 —— `/api/*` 需要改写成
-`api/` 目录下的 Vercel Serverless Functions。
+导入仓库时将 Root Directory 设为 `homepage`，Astro 会被自动识别，Framework Preset
+保持默认。根目录 `vercel.json` 把 `/api/*`、R2 资源、宣传片和截图改写到
+`https://cf-origin.whu.sb`，因此 `functions/` 继续由 Cloudflare Pages 执行。
+根目录 `middleware.ts` 的 default export 负责 `luotopia.whu.sb` 深链和 App Release
+下载跳转，named `middleware` export 继续供 EdgeOne 使用。Astro 项目不能使用
+`vercel.json` 的 `proxy` 属性。
 
 ### 静态托管
 

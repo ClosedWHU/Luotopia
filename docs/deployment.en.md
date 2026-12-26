@@ -198,7 +198,8 @@ With `APPSTORE_CONNECT` off, `/api/appstore/latest` falls back to the public iTu
 Lookup, which needs no JWT.
 
 On the Vercel deployment, `/api/releases/download/<tag>/<file>` returns a direct
-`302` from `proxy.ts` to the matching GitHub Release asset on `mirrors.tsinbei.cn`.
+`302` from the root `middleware.ts` to the matching GitHub Release asset on
+`mirrors.tsinbei.cn`.
 Large files therefore do not stream through Vercel or a Cloudflare Function.
 `/api/cli/releases/download/*` remains on the Cloudflare origin because CLI releases
 may come from a private repository and require `GITHUB_TOKEN`.
@@ -209,7 +210,7 @@ Cloudflare Functions. They read `GITHUB_MIRROR`, map API requests to
 is unavailable. The Vercel project does not duplicate the GitHub API token logic.
 
 The Vercel project's `GITHUB_MIRROR` also controls the download redirect target in
-`proxy.ts`. When unset, it defaults to `https://mirrors.tsinbei.cn`. The value must be
+the root `middleware.ts`. When unset, it defaults to `https://mirrors.tsinbei.cn`. The value must be
 an HTTPS origin, optionally with a path prefix, without credentials, query parameters,
 or a fragment.
 
@@ -475,10 +476,13 @@ changes how 404s are handled (see above), and `functions/` has to be migrated to
 
 ### Vercel
 
-Import the repository; Astro is detected automatically and the default Framework
-Preset is correct. `functions/` follows the Cloudflare Pages Functions convention
-and does nothing on Vercel — the `/api/*` routes would have to be rewritten as
-Vercel Serverless Functions under `api/`.
+Set the Root Directory to `homepage` when importing the repository. Astro is detected
+automatically and the default Framework Preset is correct. The root `vercel.json`
+rewrites `/api/*`, R2 assets, promotional media, and screenshots to
+`https://cf-origin.whu.sb`, so `functions/` continues to run on Cloudflare Pages.
+The default export in the root `middleware.ts` handles `luotopia.whu.sb` deep links and
+App Release download redirects. Its named `middleware` export remains the EdgeOne
+entry. Astro projects cannot use the `proxy` property in `vercel.json`.
 
 ### Static hosting
 
