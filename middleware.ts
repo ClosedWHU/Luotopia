@@ -1,5 +1,3 @@
-import { rewrite } from "@vercel/functions";
-
 /**
  * EdgeOne Makers middleware — lives at the PROJECT ROOT (beside edgeone.json),
  * which is where EdgeOne's own pipeline compiles it from. (An earlier attempt put
@@ -45,6 +43,17 @@ const PROXIED_PREFIXES = ["/fonts/gstatic/", "/api/releases/download/", "/api/cl
 const DEEPLINK_HOST = "luotopia.whu.sb";
 const DEFAULT_GITHUB_MIRROR = "https://mirrors.tsinbei.cn";
 const LOCALES = new Set(["en", "ja", "ko", "es", "fr", "pt", "ru", "vi", "zh-hant"]);
+
+/**
+ * Vercel middleware's rewrite protocol is represented by a response header.
+ * Keep this tiny adapter local because EdgeOne also loads this module for its
+ * named middleware and cannot resolve the Vercel helper package there.
+ */
+function vercelRewrite(destination) {
+  return new Response(null, {
+    headers: { "x-middleware-rewrite": String(destination) },
+  });
+}
 
 function githubMirrorOrigin(value) {
   if (!value) return DEFAULT_GITHUB_MIRROR;
@@ -227,10 +236,17 @@ export default function vercelMiddleware(request) {
   const target = new URL(locale ? `/${locale}/open/` : "/open/", url);
   target.search = url.search;
   target.searchParams.delete("lang");
-  return rewrite(target);
+  return vercelRewrite(target);
 }
 
 export const config = {
   runtime: "nodejs",
-  matcher: ["/:path*"],
+  matcher: [
+    "/hot-update/manifest.json",
+    "/hot-update/assets/model-metadata-catalog.json.gz",
+    "/fonts/gstatic/:path*",
+    "/api/releases/download/:path*",
+    "/api/cli/releases/download/:path*",
+    "/:path*",
+  ],
 };
