@@ -504,9 +504,14 @@ npm run build
 
 `whu-homepage-edgeone.tsinbei.cn`（EdgeOne Pages）从同一仓库构建，定位是**文件分发 +
 API 函数面**——App 经由它拉取 hot-update 清单与脚本、`/scales/`、字体、`/_astro/`
-产物，以及 `/api/*`、`/fonts/gstatic/*` 端点——不承担网页浏览。
+产物、截图和宣传片，以及 `/api/*`、`/fonts/gstatic/*` 端点——不承担网页浏览。
 `whu-homepage-esa.tsinbei.cn`（阿里云 ESA）承担同一角色，是
 第二家云的冗余镜像。镜像项目需要的构建期变量：
+
+主站会注册 `/cdn-switcher.js` Service Worker。它默认从 ESA 获取 `/_astro/*`、
+`/hot-update/*`、`/screenshots/*`、`/media/promo/*` 和 `/fonts/gstatic/*`，页面可用后在
+后台并发探测 ESA、EdgeOne 与 Cloudflare origin。更快的健康 origin 会成为后续资源请求的
+首选，当前 origin 失败时按候选顺序回退。HTML、`/api/*` 和页面导航始终保留原站点路由。
 
 - `MIRROR_ASSETS_ONLY=1`：构建期由 `astro.config.mjs` 的 `assetsOnlyMirror`
   把全部 HTML 页面替换为跳转存根——一个几百字节的文档，用 JS

@@ -38,7 +38,13 @@ const HOT_UPDATE_PATHS = new Set([
 ]);
 
 /** Path prefixes proxied from the origin (extension-bearing, no static copy). */
-const PROXIED_PREFIXES = ["/fonts/gstatic/", "/api/releases/download/", "/api/cli/releases/download/"];
+const PROXIED_PREFIXES = [
+  "/fonts/gstatic/",
+  "/api/releases/download/",
+  "/api/cli/releases/download/",
+  "/screenshots/",
+  "/media/promo/",
+];
 
 const DEEPLINK_HOST = "luotopia.whu.sb";
 const DEFAULT_GITHUB_MIRROR = "https://mirrors.tsinbei.cn";

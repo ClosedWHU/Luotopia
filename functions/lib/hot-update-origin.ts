@@ -1,8 +1,9 @@
 /**
- * Mirror-side `/hot-update/*` proxy, shared by the EdgeOne and ESA adapters
+ * Mirror-side dynamic-asset proxy, shared by the EdgeOne and ESA adapters
  * through `dispatch.ts`.
  *
- * The signed `manifest.json` and the model-metadata catalog `.gz` no longer
+ * The signed `manifest.json`, model-metadata catalog `.gz`, screenshots, and
+ * promotional media no longer
  * live in the repository: they are published to R2 and served on Cloudflare by
  * `functions/hot-update/[[path]].ts` (see that file and the hot-update README
  * for why — a ~137 KB gzip that never delta-compresses was landing in git every
@@ -15,10 +16,9 @@
  * the catalog go stale.
  *
  * Parser scripts and the rare data assets are still committed static files. On
- * ESA the platform serves those before the routine runs, so only the two
- * R2-backed paths ever reach this proxy; on EdgeOne the catch-all entry cannot
- * fall through to static at all, so scripts arrive here too and are proxied from
- * the origin, which serves them statically. One handler covers both.
+ * ESA the platform serves those before the routine runs. On EdgeOne the root
+ * middleware handles extension-bearing paths before static routing. One handler
+ * covers both and preserves byte-serving headers for media.
  *
  * Portable by construction (WinterCG `fetch`/`Response` only), so it runs
  * unchanged on the EdgeOne and ESA runtimes.
@@ -39,6 +39,11 @@ const DEFAULT_ORIGIN = "https://cf-origin.whu.sb";
  * is simply retried on the next check — fail-closed, never corrupt).
  */
 const EDGE_TTL = 120;
+const PROXIED_PREFIXES = ["/hot-update/", "/screenshots/", "/media/promo/"];
+
+function isProxiedPath(pathname: string): boolean {
+  return PROXIED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
 
 export interface HotUpdateProxyContext {
   request: Request;
@@ -48,16 +53,21 @@ export interface HotUpdateProxyContext {
 export async function onRequestGet(context: HotUpdateProxyContext): Promise<Response> {
   const { request, env } = context;
   const url = new URL(request.url);
+  if (!isProxiedPath(url.pathname)) {
+    return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
   const origin = (env && env.HOT_UPDATE_ORIGIN) || DEFAULT_ORIGIN;
 
   try {
-    // Forward the client's conditional header so an unchanged file costs a 304
-    // end to end rather than a full re-transfer from the origin.
+    // Forward validators and byte ranges so unchanged files can finish with a
+    // 304 and promotional video remains seekable.
     const headers: Record<string, string> = {
       "User-Agent": "Luotopia-Homepage-Mirror",
     };
-    const ifNoneMatch = request.headers.get("If-None-Match");
-    if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
+    for (const name of ["If-None-Match", "If-Modified-Since", "Range", "If-Range"]) {
+      const value = request.headers.get(name);
+      if (value) headers[name] = value;
+    }
 
     const upstream = await fetch(`${origin}${url.pathname}`, {
       method: request.method === "HEAD" ? "HEAD" : "GET",
@@ -69,7 +79,12 @@ export async function onRequestGet(context: HotUpdateProxyContext): Promise<Resp
       const notModified = new Headers();
       const etag = upstream.headers.get("ETag");
       if (etag) notModified.set("ETag", etag);
-      notModified.set("Cache-Control", `public, max-age=0, s-maxage=${EDGE_TTL}, must-revalidate`);
+      notModified.set(
+        "Cache-Control",
+        url.pathname.startsWith("/hot-update/")
+          ? `public, max-age=0, s-maxage=${EDGE_TTL}, must-revalidate`
+          : (upstream.headers.get("Cache-Control") ?? "public, max-age=300"),
+      );
       return new Response(null, { status: 304, headers: notModified });
     }
 
@@ -87,13 +102,25 @@ export async function onRequestGet(context: HotUpdateProxyContext): Promise<Resp
      * conditional request can 304.
      */
     const out = new Headers();
-    const contentType = upstream.headers.get("Content-Type");
-    if (contentType) out.set("Content-Type", contentType);
-    const etag = upstream.headers.get("ETag");
-    if (etag) out.set("ETag", etag);
-    const contentLength = upstream.headers.get("Content-Length");
-    if (contentLength) out.set("Content-Length", contentLength);
-    out.set("Cache-Control", `public, max-age=0, s-maxage=${EDGE_TTL}, must-revalidate`);
+    for (const name of [
+      "Content-Type",
+      "Content-Length",
+      "Content-Range",
+      "Accept-Ranges",
+      "Content-Disposition",
+      "ETag",
+      "Last-Modified",
+      "Content-Encoding",
+    ]) {
+      const value = upstream.headers.get(name);
+      if (value) out.set(name, value);
+    }
+    out.set(
+      "Cache-Control",
+      url.pathname.startsWith("/hot-update/")
+        ? `public, max-age=0, s-maxage=${EDGE_TTL}, must-revalidate`
+        : (upstream.headers.get("Cache-Control") ?? "public, max-age=300"),
+    );
     out.set("Access-Control-Allow-Origin", "*");
     out.set("X-Content-Type-Options", "nosniff");
 

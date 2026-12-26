@@ -188,20 +188,15 @@
       </style>
     </noscript>
     <script is:inline>
-      // Drop legacy Service Workers / caches from the previous site on this domain
+      // Register the asset CDN selector at the root scope. It starts on ESA and
+      // benchmarks the other origins in the background after this page is usable.
       (function () {
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            regs.forEach(function (reg) {
-              reg.unregister();
-            });
-          });
-        }
-        if ("caches" in window) {
-          caches.keys().then(function (keys) {
-            keys.forEach(function (key) {
-              caches.delete(key);
-            });
+          navigator.serviceWorker.register("/cdn-switcher.js", {
+            scope: "/",
+            updateViaCache: "none",
+          }).catch(function () {
+            // Asset requests continue through the page host if registration fails.
           });
         }
       })();

@@ -47,7 +47,8 @@ export interface ApiRequestContext {
 /**
  * Dispatch one request to the API surface.
  *
- * Returns `null` for paths outside `/api/*` and `/fonts/gstatic/*`: those are
+ * Returns `null` for paths outside `/api/*`, `/fonts/gstatic/*`, and the
+ * mirrored dynamic asset prefixes: those are
  * the platform's business (a static file, a redirect stub, its own 404). The
  * adapters decide what a `null` means where the function *was* invoked anyway
  * — ESA answers with [apiNotFound], EdgeOne entries fall through to `next()`.
@@ -65,7 +66,9 @@ export async function routeApiRequest(
   if (
     !pathname.startsWith("/api/") &&
     !pathname.startsWith("/fonts/gstatic/") &&
-    !pathname.startsWith("/hot-update/")
+    !pathname.startsWith("/hot-update/") &&
+    !pathname.startsWith("/screenshots/") &&
+    !pathname.startsWith("/media/promo/")
   ) {
     return null;
   }
@@ -116,15 +119,16 @@ export async function routeApiRequest(
     const rest = pathname.slice("/fonts/gstatic".length).replace(/^\//, "");
     return gstaticFontGet({ request, params: { path: rest } });
   }
-  if (pathname === "/hot-update" || pathname.startsWith("/hot-update/")) {
-    // Mirror path: the signed manifest.json and the model-metadata catalog .gz
-    // live in R2 and are not static files here, so the whole prefix is proxied
-    // from the canonical origin (which reads R2). On ESA the committed scripts
-    // and rare assets are served before the routine runs, so only those two ever
-    // arrive; on EdgeOne the catch-all cannot fall through to static, so scripts
-    // arrive too and are proxied. See functions/lib/hot-update-origin.ts.
-    return hotUpdateOriginGet({ request, env });
-  }
+   if (
+     pathname === "/hot-update" ||
+     pathname.startsWith("/hot-update/") ||
+     pathname.startsWith("/screenshots/") ||
+     pathname.startsWith("/media/promo/")
+   ) {
+     // These prefixes are proxied from the canonical Cloudflare origin. The
+     // handler preserves validators and Range headers for the asset consumers.
+     return hotUpdateOriginGet({ request, env });
+   }
   // An unmatched /api/* or /fonts/gstatic/* path: no route, no asset — 404
   // rather than `null`, because the platform already proved it has nothing
   // (that is why the function was invoked at all).
