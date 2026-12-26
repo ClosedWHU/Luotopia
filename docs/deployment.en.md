@@ -2,8 +2,40 @@
 
 [简体中文](./deployment.md)
 
-Production runs on Cloudflare Pages at `www.whu.sb`. For local development see
+Production HTML is served by Vercel at `www.whu.sb`. Cloudflare Pages remains at
+`cf-origin.whu.sb` as the API, R2, and Cloudflare Functions origin. For local development, see
 [development.md](./development.md).
+
+## Vercel HTML and the Cloudflare origin
+
+The root `vercel.json` rewrites dynamic and R2-backed paths to
+`https://cf-origin.whu.sb`. Vercel serves Astro HTML and ordinary static assets. The
+following paths continue to run on Cloudflare Pages Functions:
+
+- `/api/*`
+- `/hot-update/manifest.json`
+- `/hot-update/assets/model-metadata-catalog.json.gz`
+- `/media/promo/*`
+- `/screenshots/*`
+- `/fonts/gstatic/*`
+
+Before switching DNS, attach `cf-origin.whu.sb` to the existing Cloudflare Pages
+project and keep it in the allow-list in `functions/_middleware.ts`. Keep the
+`HOT_UPDATE_R2` binding and existing Function environment variables on that
+Cloudflare project. After `www.whu.sb` points to Vercel, the rewrites preserve the
+path, query string, Range, and conditional request headers before Cloudflare Functions
+read R2 or call another upstream.
+
+Use these Vercel build settings:
+
+```text
+Build command: npm run build
+Output directory: dist
+MIRROR_ASSETS_ONLY: unset
+```
+
+Do not set `MIRROR_ASSETS_ONLY=1` in the Vercel project. That setting turns HTML into
+redirect stubs.
 
 ## Cloudflare Pages
 

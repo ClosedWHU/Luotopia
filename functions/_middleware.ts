@@ -180,6 +180,7 @@ const WHITELIST: string[] = [
   "127.0.0.1",
   "127.0.0.1:4321",
   "www.whu.sb",
+  "cf-origin.whu.sb",
   "whu.sb",
   "*.whu.sb",
 ];

@@ -28,7 +28,8 @@
  * long-lived assets).
  */
 
-const ORIGIN = "https://www.whu.sb";
+// Cloudflare Pages remains the R2/API origin after www.whu.sb moves to Vercel.
+const ORIGIN = "https://cf-origin.whu.sb";
 
 /** Mutable, revalidated often: a short edge TTL beats a cross-cloud hit per check. */
 const HOT_UPDATE_EDGE_TTL = 120;

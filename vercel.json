@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cf-origin.whu.sb/api/:path*" },
+    { "source": "/hot-update/manifest.json", "destination": "https://cf-origin.whu.sb/hot-update/manifest.json" },
+    { "source": "/hot-update/assets/model-metadata-catalog.json.gz", "destination": "https://cf-origin.whu.sb/hot-update/assets/model-metadata-catalog.json.gz" },
+    { "source": "/media/promo/:path*", "destination": "https://cf-origin.whu.sb/media/promo/:path*" },
+    { "source": "/screenshots/:path*", "destination": "https://cf-origin.whu.sb/screenshots/:path*" },
+    { "source": "/fonts/gstatic/:path*", "destination": "https://cf-origin.whu.sb/fonts/gstatic/:path*" }
+  ]
+}

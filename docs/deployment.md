@@ -2,8 +2,38 @@
 
 [English](./deployment.en.md)
 
-生产环境是 Cloudflare Pages，域名 `www.whu.sb`。本地开发见
+生产环境的 HTML 由 Vercel 提供，域名 `www.whu.sb`。Cloudflare Pages 保留为
+`cf-origin.whu.sb`，负责 API、R2 资源和 Cloudflare Functions。本地开发见
 [development.md](./development.md)。
+
+## Vercel HTML 与 Cloudflare origin
+
+仓库根目录的 `vercel.json` 把动态和 R2 资源路径代理到
+`https://cf-origin.whu.sb`。Vercel 只提供 Astro 生成的 HTML 和普通静态资源，下面
+这些路径继续由 Cloudflare Pages Functions 处理：
+
+- `/api/*`
+- `/hot-update/manifest.json`
+- `/hot-update/assets/model-metadata-catalog.json.gz`
+- `/media/promo/*`
+- `/screenshots/*`
+- `/fonts/gstatic/*`
+
+切换前需要给现有 Cloudflare Pages 项目绑定自定义域名 `cf-origin.whu.sb`，并确认该
+域名在 `functions/_middleware.ts` 的白名单中。Cloudflare Pages 的 `HOT_UPDATE_R2`
+绑定和现有 Functions 环境变量继续配置在这个项目上。`www.whu.sb` 的 DNS 切到
+Vercel 后，Vercel rewrite 会保留原始路径、查询参数、Range 和条件请求头，再由
+Cloudflare Functions 读取 R2 或访问其他上游。
+
+Vercel 项目的构建配置仍使用：
+
+```text
+Build command: npm run build
+Output directory: dist
+MIRROR_ASSETS_ONLY: 不设置
+```
+
+不要在 Vercel 项目设置 `MIRROR_ASSETS_ONLY=1`，否则 HTML 会被构建成跳转存根。
 
 ## Cloudflare Pages
 

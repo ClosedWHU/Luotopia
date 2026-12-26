@@ -27,7 +27,8 @@
 import type { ApiEnv } from "./dispatch";
 
 /** Canonical origin: the Cloudflare Pages deployment that reads R2. */
-const DEFAULT_ORIGIN = "https://www.whu.sb";
+// Keep R2 reads on Cloudflare after www.whu.sb moves to Vercel.
+const DEFAULT_ORIGIN = "https://cf-origin.whu.sb";
 
 /**
  * Edge cache lifetime, in seconds. The catalog changes at most daily and clients
