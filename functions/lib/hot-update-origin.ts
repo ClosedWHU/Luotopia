@@ -88,7 +88,7 @@ export async function onRequestGet(context: HotUpdateProxyContext): Promise<Resp
       return new Response(null, { status: 304, headers: notModified });
     }
 
-    if (!upstream.ok || !upstream.body) {
+    if (!upstream.ok || (!upstream.body && request.method !== "HEAD")) {
       return new Response("Upstream error", {
         status: upstream.status === 404 ? 404 : 502,
         headers: { "Cache-Control": "public, s-maxage=30" },
@@ -124,7 +124,7 @@ export async function onRequestGet(context: HotUpdateProxyContext): Promise<Resp
     out.set("Access-Control-Allow-Origin", "*");
     out.set("X-Content-Type-Options", "nosniff");
 
-    return new Response(upstream.body, { status: 200, headers: out });
+    return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch (e) {
     return new Response(e instanceof Error ? e.message : "Fetch failed", {
       status: 502,
