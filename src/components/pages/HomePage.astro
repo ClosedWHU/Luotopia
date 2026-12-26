@@ -461,6 +461,19 @@ const heroSrPrefix = t("home.hero.srPrefix");
   import { onPageSetup } from "../../scripts/page-lifecycle";
 
   onPageSetup((signal) => {
+    const promoLink = document.querySelector<HTMLAnchorElement>('a[href="#promo"]');
+    const promoSection = document.getElementById("promo");
+    if (promoLink && promoSection) {
+      promoLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        history.pushState(null, "", "#promo");
+        promoSection.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      }, { signal });
+    }
+
     const rotator = document.querySelector("[data-lt-rotator]");
     if (!rotator) return;
 
