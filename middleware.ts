@@ -28,6 +28,7 @@
 
 // Cloudflare Pages remains the R2/API origin after www.whu.sb moves to Vercel.
 const ORIGIN = "https://cf-origin.whu.sb";
+const FALLBACK_ORIGINS = [ORIGIN, "https://whu-homepage-esa.tsinbei.cn"];
 
 /** Mutable, revalidated often: a short edge TTL beats a cross-cloud hit per check. */
 const HOT_UPDATE_EDGE_TTL = 120;
@@ -84,6 +85,24 @@ function classify(pathname) {
   return null;
 }
 
+async function fetchFromOrigins(path, init) {
+  let lastResponse = null;
+  let lastError = null;
+  for (const origin of FALLBACK_ORIGINS) {
+    try {
+      const response = await fetch(origin + path, init);
+      lastResponse = response;
+      if (response.ok || response.status === 304 || (response.status >= 300 && response.status < 400)) {
+        return response;
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (lastResponse) return lastResponse;
+  throw lastError ?? new Error("All asset origins failed");
+}
+
 export async function middleware(context) {
   const { request, next } = context;
   const url = new URL(request.url);
@@ -100,7 +119,7 @@ export async function middleware(context) {
       if (v) reqHeaders[h] = v;
     }
 
-    const upstream = await fetch(ORIGIN + url.pathname + url.search, {
+    const upstream = await fetchFromOrigins(url.pathname + url.search, {
       method: request.method === "HEAD" ? "HEAD" : "GET",
       headers: reqHeaders,
       redirect: "manual",
