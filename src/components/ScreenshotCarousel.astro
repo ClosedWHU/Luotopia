@@ -104,7 +104,7 @@ const i18n = {
     <div id="carousel-track" class="flex transition-transform duration-500 ease-out">
       {slides.map((slide) => (
         <div class="shrink-0 p-1.5">
-         <figure class="lt-shot overflow-hidden rounded-nested">
+          <figure class="lt-shot overflow-hidden rounded-nested">
             <a class="lt-shot-open" href={screenshotUrl("phone", slide.name)} target="_blank" rel="noopener" data-shot-open data-image-lightbox="shot-preview-dialog" aria-label={t("carousel.enlarge", { name: slide.label })}>
            <img
              src={screenshotUrl("phone", slide.name)}
@@ -123,9 +123,12 @@ const i18n = {
              height="2532"
             loading="lazy"
             decoding="async"
-              class="lt-shot-image"
-           />
-           </a>
+               class="lt-shot-image"
+            />
+            <span class="lt-shot-loading" aria-hidden="true">
+              <span class="lt-shot-spinner"></span>
+            </span>
+            </a>
           <figcaption class="lt-shot-caption px-3 py-2 text-center text-label-large text-on-surface">
             {slide.label}
           </figcaption>
@@ -240,8 +243,61 @@ const i18n = {
     text-overflow: ellipsis;
   }
 
-  .lt-shot-open { display: block; cursor: zoom-in; }
+  .lt-shot-open {
+    display: block;
+    position: relative;
+    aspect-ratio: var(--shot-ratio);
+    overflow: hidden;
+    cursor: zoom-in;
+    background-color: var(--lt-glass-subtle);
+  }
   .lt-shot-open:focus-visible { outline: 2px solid var(--lt-color-primary); outline-offset: -2px; }
+
+  .lt-shot-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+  }
+
+  .lt-shot-image[data-loaded="true"] {
+    opacity: 1;
+  }
+
+  .lt-shot[data-loading="true"] .lt-shot-image {
+    opacity: 0.32;
+    filter: saturate(0.65);
+  }
+
+  .lt-shot-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+    background: hsl(215 25% 12% / 0.08);
+    transition: opacity 0.2s ease;
+  }
+
+  .lt-shot[data-loading="true"] .lt-shot-loading {
+    opacity: 1;
+  }
+
+  .lt-shot-spinner {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid hsl(0 0% 100% / 0.28);
+    border-top-color: var(--lt-color-primary);
+    border-radius: 50%;
+    animation: lt-shot-spin 0.8s linear infinite;
+  }
+
+  @keyframes lt-shot-spin {
+    to { transform: rotate(360deg); }
+  }
 
   [data-carousel-form-controls] {
     z-index: 2;
@@ -306,12 +362,6 @@ const i18n = {
   #carousel-track > div {
     flex: 0 0 100%;
     min-width: 0;
-  }
-
-  .lt-shot-image {
-    display: block;
-    width: 100%;
-    height: auto;
   }
 
   [data-carousel-root][data-form="phone"] #carousel-track > div {
@@ -486,6 +536,15 @@ const i18n = {
       transition: none;
     }
 
+    .lt-shot-image,
+    .lt-shot-loading {
+      transition: none;
+    }
+
+    .lt-shot-spinner {
+      animation: none;
+    }
+
     /* `transition: none` alone would leave the hover/press scale as an instant
      * jump; FriendLinks makes the same point for its dialog buttons. */
     .lt-arrow {
@@ -567,6 +626,23 @@ const i18n = {
       },
     };
 
+    function markImageLoaded(image: HTMLImageElement, loaded: boolean) {
+      const shot = image.closest<HTMLElement>(".lt-shot");
+      image.dataset.loaded = String(loaded);
+      shot?.setAttribute("data-loading", String(!loaded));
+      if (loaded) shot?.removeAttribute("data-load-error");
+    }
+
+    track.querySelectorAll<HTMLImageElement>("img[data-shot-name]").forEach((image) => {
+      image.addEventListener("load", () => markImageLoaded(image, true), { signal });
+      image.addEventListener("error", () => {
+        markImageLoaded(image, false);
+        image.closest<HTMLElement>(".lt-shot")?.setAttribute("data-load-error", "true");
+      }, { signal });
+      if (image.complete && image.naturalWidth > 0) markImageLoaded(image, true);
+      else markImageLoaded(image, false);
+    });
+
     let selectedTheme = "auto";
     let selectedForm = "phone";
     themeControls.forEach((button) => {
@@ -604,9 +680,12 @@ const i18n = {
        track.querySelectorAll<HTMLImageElement>("img[data-shot-name]").forEach((image) => {
          const name = image.dataset.shotName;
          if (!name) return;
-         const source = `${origin}/screenshots/${locale}/${theme}/${selectedForm}/${name}.webp?v=${encodeURIComponent(version)}`;
-         image.src = source;
-         const link = image.closest<HTMLAnchorElement>("[data-shot-open]");
+          const source = `${origin}/screenshots/${locale}/${theme}/${selectedForm}/${name}.webp?v=${encodeURIComponent(version)}`;
+          if (image.getAttribute("src") !== source) {
+            markImageLoaded(image, false);
+            image.src = source;
+          }
+          const link = image.closest<HTMLAnchorElement>("[data-shot-open]");
          if (link) link.href = source;
       });
     }
