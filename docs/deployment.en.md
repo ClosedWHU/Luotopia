@@ -197,6 +197,22 @@ them in `.dev.vars` (see `.dev.vars.example`); `.env.example` is the full list.
 With `APPSTORE_CONNECT` off, `/api/appstore/latest` falls back to the public iTunes
 Lookup, which needs no JWT.
 
+On the Vercel deployment, `/api/releases/download/<tag>/<file>` returns a direct
+`302` from `proxy.ts` to the matching GitHub Release asset on `mirrors.tsinbei.cn`.
+Large files therefore do not stream through Vercel or a Cloudflare Function.
+`/api/cli/releases/download/*` remains on the Cloudflare origin because CLI releases
+may come from a private repository and require `GITHUB_TOKEN`.
+
+GitHub release lists, latest-release lookups, and contributor APIs continue to run in
+Cloudflare Functions. They read `GITHUB_MIRROR`, map API requests to
+`https://mirrors.tsinbei.cn/github/api/...`, and fall back to GitHub when the mirror
+is unavailable. The Vercel project does not duplicate the GitHub API token logic.
+
+The Vercel project's `GITHUB_MIRROR` also controls the download redirect target in
+`proxy.ts`. When unset, it defaults to `https://mirrors.tsinbei.cn`. The value must be
+an HTTPS origin, optionally with a path prefix, without credentials, query parameters,
+or a fragment.
+
 > [!CAUTION]
 > Secrets belong in Pages, never in the repository. `.dev.vars` and `.env*` (except
 > `.example`) are gitignored. The former `status` sub-project committed an `.env`

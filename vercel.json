@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "proxy": {
+    "entrypoint": "proxy.ts",
+    "matcher": ["/api/releases/download/:path*", "/:path*"]
+  },
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://cf-origin.whu.sb/api/:path*" },
     { "source": "/hot-update/manifest.json", "destination": "https://cf-origin.whu.sb/hot-update/manifest.json" },

@@ -19,10 +19,11 @@
  *   /fonts/gstatic/*                              → fonts.gstatic.com proxy
  *   /api/releases/download/*                      → GitHub Release asset proxy
  *
- * The `matcher` keeps middleware off every other path, so the committed parser
- * scripts, rare data assets, pages and bundles fall through to EdgeOne's static
- * copy untouched. Self-contained on purpose (no imports): EdgeOne compiles it
- * from the project root with its own toolchain. The hot-update proxy mirrors
+ * The middleware keeps the EdgeOne proxy classification narrow. Self-contained
+ * on purpose (no imports): EdgeOne compiles this file from the project root
+ * with its own toolchain. Vercel's deep-link rewrite lives separately in
+ * `proxy.ts`, because Vercel supports a dedicated proxy entrypoint for other
+ * frameworks. The hot-update proxy mirrors
  * functions/lib/hot-update-origin.ts (the ESA path) — keep the cache intent in
  * sync; gstatic/releases keep the origin's own Cache-Control (immutable fonts,
  * long-lived assets).

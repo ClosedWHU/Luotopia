@@ -175,6 +175,19 @@ Preview 环境没有运行时 secret，所以：
 `APPSTORE_CONNECT` 未启用时，`/api/appstore/latest` 会退回公开的 iTunes Lookup
 （不需要 JWT）。
 
+Vercel 部署中，`/api/releases/download/<tag>/<file>` 会由 `proxy.ts` 直接返回
+`302`，目标是 `mirrors.tsinbei.cn` 的 GitHub Release 资产路径。这样大文件不经过
+Vercel 或 Cloudflare Function 的响应流。`/api/cli/releases/download/*` 保留走
+Cloudflare origin，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`。
+
+GitHub Release 列表、最新版本和贡献者 API 仍由 Cloudflare Functions 处理。它们读取
+`GITHUB_MIRROR`，把 API 请求映射到 `https://mirrors.tsinbei.cn/github/api/...`，
+镜像失败时回退 GitHub。Vercel 项目不需要复制 GitHub API token 逻辑。
+
+Vercel 项目的 `GITHUB_MIRROR` 也会控制 `proxy.ts` 的下载跳转目标。未设置时使用
+`https://mirrors.tsinbei.cn`，值必须是 HTTPS origin，可包含路径前缀，不能带账号、密码、
+查询参数或 fragment。
+
 `/api/msstore/latest` 合并两个无文档公开源：badge 工具的 `v8.0/sdk/products`
 （在架状态与元数据）和 DisplayCatalog 的 `v7.0/products`（版本号、发布日期）。
 后者解析失败时版本字段为 null，下载页只保留静态 Store 链接——两个源都无文档
@@ -198,7 +211,7 @@ delta 压缩的目录 blob 与随之而来的 bot commit 就不再进仓库历�
    与 `publish-hot-update.yml` 用 `wrangler r2 object get/put --remote` 搬运这两个
    文件，account id 从 secret 读取（不再内联）。
 
-EdgeOne / ESA 镜像**不需要** R2 凭证：两者都从源站 `www.whu.sb`（即上面的
+EdgeOne / ESA 镜像**不需要** R2 凭证：两者都从源站 `cf-origin.whu.sb`（即上面的
 Cloudflare 函数）代理这两个文件并在边缘缓存，但机制不同——
 
 - **ESA**：非静态路径统一走共享 `dispatch.ts` → `functions/lib/hot-update-origin.ts`
@@ -503,7 +516,7 @@ API 函数面**——App 经由它拉取 hot-update 清单与脚本、`/scales/`
   命中才是确定的 404，而不是被弹去主域名再 404 一次。
 - ~~`HOT_UPDATE_ED25519_PRIVATE_KEY`~~：**不再需要**。prebuild 现在只跑
   `hot-update:verify-scripts`（不签名）；签名清单与模型目录已移到 R2，镜像经
-  `functions/lib/hot-update-origin.ts` 从源站 `www.whu.sb` 代理（见上文「热更新 R2」
+  `functions/lib/hot-update-origin.ts` 从源站 `cf-origin.whu.sb` 代理（见上文「热更新 R2」
   小节）。镜像构建全程不接触私钥，也就没有「私钥只给生产部署」这条纪律了。
 
 **函数面怎么上去的**（两家共用一套核心，仿 `../proxy` 的多平台模式）：
