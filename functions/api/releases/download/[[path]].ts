@@ -20,6 +20,7 @@ import {
   GH_API_CACHE_TTL,
   GH_ASSET_CACHE_TTL,
   ghFetch,
+  githubMirrorUrl,
   json,
   type GhRelease,
 } from "../../../lib/github-releases";
@@ -48,6 +49,10 @@ function parsePath(raw: string | string[] | undefined): { tag: string; name: str
  */
 function releaseDownloadUrl(repo: string, tag: string, name: string): string {
   return `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+}
+
+function mirrorReleaseDownloadUrl(mirror: string | undefined, repo: string, tag: string, name: string): string {
+  return githubMirrorUrl(mirror, "releases", `${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`);
 }
 
 /** Shared success tail: stream the upstream body with the download headers. */
@@ -79,7 +84,7 @@ function assetResponse(
 
 export async function onRequestGet(context: {
   request: Request;
-  env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_ASSET_MIRROR?: string };
+  env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_ASSET_MIRROR?: string; GITHUB_MIRROR?: string };
   params: { path?: string | string[] };
 }): Promise<Response> {
   const { env, params } = context;
@@ -93,6 +98,25 @@ export async function onRequestGet(context: {
     });
   }
   const { tag, name } = parsed;
+
+  const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
+  if (mirrorDownloadUrl) {
+    try {
+      const mirrored = await fetch(mirrorDownloadUrl, {
+        headers: { "User-Agent": "Luotopia-Homepage-Pages", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        redirect: "follow",
+        cf: {
+          cacheTtl: GH_ASSET_CACHE_TTL,
+          cacheEverything: true,
+          cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 },
+        },
+      } as RequestInit);
+      if (mirrored.ok && mirrored.body) return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host);
+      await mirrored.body?.cancel();
+    } catch {
+      // Fall through to the configured public mirrors and GitHub API.
+    }
+  }
 
   /*
    * Mirror hops, when configured. `GITHUB_ASSET_MIRROR` takes a comma/space-
@@ -139,6 +163,7 @@ export async function onRequestGet(context: {
     // Resolve release by tag (cached at edge)
     const relRes = await ghFetch(`/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`, token, {
       cacheTtl: GH_API_CACHE_TTL,
+      githubMirror: env.GITHUB_MIRROR,
     });
     if (relRes.status === 404) {
       return json({ error: "not_found", message: `Release tag not found: ${tag}` }, 404, {
@@ -175,12 +200,13 @@ export async function onRequestGet(context: {
       accept: "application/octet-stream",
       cacheTtl: GH_ASSET_CACHE_TTL,
       redirect: "follow",
+      githubMirror: env.GITHUB_MIRROR,
     });
 
     let upstream = assetApi;
     // Fallback to browser_download_url if API asset path fails
     if (!upstream.ok && asset.browser_download_url) {
-      upstream = await fetch(asset.browser_download_url, {
+      upstream = await fetch(mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name) || asset.browser_download_url, {
         headers: {
           "User-Agent": "Luotopia-Homepage-Pages",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),

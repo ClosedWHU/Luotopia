@@ -20,8 +20,8 @@ function release(assets) {
     draft: false, prerelease: false, published_at: '2026-11-23T00:00:00Z',
     created_at: '2026-11-23T00:00:00Z', assets };
 }
-function context(path = '/api/releases/latest') {
-  return { request: new Request(`https://site.test${path}`), env: {} };
+function context(path = '/api/releases/latest', env = {}) {
+  return { request: new Request(`https://site.test${path}`), env };
 }
 function upstream(t, response) {
   const saved = globalThis.fetch;
@@ -108,4 +108,30 @@ test('the shared download route streams the selected HAP with attachment headers
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Content-Disposition'), `attachment; filename="${hapName}"`);
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([72, 65, 80]));
+});
+
+test('MirrorDock is used for the release API when configured', async (t) => {
+  const saved = globalThis.fetch;
+  t.after(() => { globalThis.fetch = saved; });
+  globalThis.fetch = mock.fn(async (input) => {
+    assert.equal(String(input), 'https://mirrors.tsinbei.cn/github/api/repos/ClosedWHU/Luotopia/releases/latest');
+    return Response.json(release([asset(hapName)]));
+  });
+  const response = await latest(context('/api/releases/latest', { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn/' }));
+  assert.equal(response.status, 200);
+  assert.equal(globalThis.fetch.mock.callCount(), 1);
+});
+
+test('MirrorDock release downloads stream directly without resolving the GitHub API', async (t) => {
+  const saved = globalThis.fetch;
+  t.after(() => { globalThis.fetch = saved; });
+  globalThis.fetch = mock.fn(async (input) => {
+    assert.equal(String(input), `https://mirrors.tsinbei.cn/github/releases/ClosedWHU/Luotopia/releases/download/v1.5.0%2B21/${hapName}`);
+    return new Response(new Uint8Array([72, 65, 80]), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+  });
+  const response = await download({ ...context(`/api/releases/download/v1.5.0%2B21/${hapName}`, { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn' }),
+    params: { path: ['v1.5.0+21', hapName] } });
+  assert.equal(response.status, 200);
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([72, 65, 80]));
+  assert.equal(globalThis.fetch.mock.callCount(), 1);
 });

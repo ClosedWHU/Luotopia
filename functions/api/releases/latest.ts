@@ -26,7 +26,7 @@ export async function onRequestGet(context: {
 
   try {
     if (!allowPre) {
-      const res = await ghFetch(`/repos/${repo}/releases/latest`, token);
+       const res = await ghFetch(`/repos/${repo}/releases/latest`, token, { githubMirror: env.GITHUB_MIRROR });
       if (res.ok) {
         const data = (await res.json()) as GhRelease;
         if (!data.draft && !isPrerelease(data)) {
@@ -35,7 +35,7 @@ export async function onRequestGet(context: {
       }
     }
 
-    const listRes = await ghFetch(`/repos/${repo}/releases?per_page=15`, token);
+     const listRes = await ghFetch(`/repos/${repo}/releases?per_page=15`, token, { githubMirror: env.GITHUB_MIRROR });
     if (!listRes.ok) {
       const text = await listRes.text();
       return json(

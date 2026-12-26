@@ -464,7 +464,27 @@ type GhFetchOptions = {
   cacheTtl?: number;
   /** Follow redirects (default true). */
   redirect?: RequestRedirect;
+  /** Optional MirrorDock origin. GitHub remains the authoritative fallback. */
+  githubMirror?: string;
 };
+
+function normalizeGithubMirror(value: string | undefined): string {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return "";
+    return url.origin + url.pathname.replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+export function githubMirrorUrl(mirror: string | undefined, route: "api" | "releases" | "raw" | "avatars", path: string): string {
+  const base = normalizeGithubMirror(mirror);
+  if (!base) return "";
+  const prefix = route === "avatars" ? "/avatars/github" : `/github/${route}`;
+  return `${base}${prefix}/${path.replace(/^\/+/, "")}`;
+}
 
 export async function ghFetch(path: string, token: string, opts: GhFetchOptions = {}) {
   const headers: Record<string, string> = {
@@ -475,6 +495,24 @@ export async function ghFetch(path: string, token: string, opts: GhFetchOptions 
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const cacheTtl = opts.cacheTtl ?? GH_API_CACHE_TTL;
+  const mirrorUrl = githubMirrorUrl(opts.githubMirror, "api", path);
+  if (mirrorUrl) {
+    try {
+      const mirrored = await fetch(mirrorUrl, {
+        headers,
+        redirect: opts.redirect ?? "follow",
+        cf: {
+          cacheTtl,
+          cacheEverything: true,
+          cacheTtlByStatus: { "200-299": cacheTtl, "404": 60, "500-599": 0 },
+        },
+      } as RequestInit);
+      if (mirrored.status < 500 && mirrored.status !== 429 && !(mirrored.status === 401 && !token)) return mirrored;
+      await mirrored.body?.cancel();
+    } catch {
+      // MirrorDock is an accelerator. Fall through to GitHub when it is unavailable.
+    }
+  }
   // Pages Functions run on CF; `cf` is honored on the edge
   return fetch(`https://api.github.com${path}`, {
     headers,

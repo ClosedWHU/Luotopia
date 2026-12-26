@@ -31,7 +31,7 @@ export async function onRequestGet(context: {
   const includePrerelease = url.searchParams.get("prerelease") !== "0";
 
   try {
-    const res = await ghFetch(`/repos/${repo}/releases?page=${page}&per_page=${perPage}`, token);
+     const res = await ghFetch(`/repos/${repo}/releases?page=${page}&per_page=${perPage}`, token, { githubMirror: env.GITHUB_MIRROR });
 
     if (!res.ok) {
       const text = await res.text();

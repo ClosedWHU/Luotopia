@@ -129,6 +129,7 @@ Preview 环境没有运行时 secret，所以：
 | `MIRROR_MAIN_DOMAIN` | 否 | 镜像跳转存根的目标域名，默认 `www.whu.sb`（应与 `functions/_middleware.ts` 的 `MAIN_DOMAIN` 一致）。仅 `MIRROR_ASSETS_ONLY` 启用时使用 |
 | `UPTIMEROBOT_API_KEY` | `/status` 需要 | Read-Only key 即可 |
 | `GITHUB_TOKEN` | App Release 可选、CLI 下载必需 | 提高 `/api/releases*` 的 GitHub API 限额；`/api/cli/releases` 和 CLI 二进制下载代理使用同一 token 读取私有 `ClosedWHU/Luotopia-CLI` 仓库。无权限或未配置时 CLI 接口不返回版本，下载页保留 GitHub 登录入口。 |
+| `GITHUB_MIRROR` | 否 | MirrorDock 根地址，例如 `https://mirrors.tsinbei.cn`。边缘函数会将 GitHub API、Release 资产和贡献者头像映射到镜像，镜像失败时回退 GitHub。MirrorDock 的 GitHub API 路由需要 `GITHUB_TOKEN`，私有仓库和较高 API 限额必须配置。 |
 | `GITHUB_ASSET_MIRROR` | 否 | release 资产下载的镜像前缀列表（逗号/空格分隔，按序尝试，如 `https://gh-proxy.com,https://ghfast.top`），全部失败回退 GitHub 直连。**国内边缘部署（EdgeOne/ESA）建议配**，Cloudflare 不配。见[其他部署方式](#其他部署方式) |
 | `REPO` | 否 | 默认 `ClosedWHU/Luotopia` |
 | `APPSTORE_CONNECT` | 否 | `1` 时启用 App Store Connect（TestFlight 构建号） |

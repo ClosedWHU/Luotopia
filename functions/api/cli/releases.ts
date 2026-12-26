@@ -4,12 +4,12 @@ import { apiCacheHeaders, ghFetch, json, mapReleaseAsset, type GhRelease } from 
 const repo = "ClosedWHU/Luotopia-CLI";
 
 export async function onRequestGet(context: {
-  env: { GITHUB_TOKEN?: string };
+  env: { GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
 }): Promise<Response> {
   const token = context.env.GITHUB_TOKEN;
   if (!token) return json({ error: "not_configured" }, 503, { "Cache-Control": "no-store" });
   try {
-    const response = await ghFetch(`/repos/${repo}/releases?per_page=30`, token);
+    const response = await ghFetch(`/repos/${repo}/releases?per_page=30`, token, { githubMirror: context.env.GITHUB_MIRROR });
     if (!response.ok) {
       return json({ error: "github_error", status: response.status }, 502, { "Cache-Control": "no-store" });
     }

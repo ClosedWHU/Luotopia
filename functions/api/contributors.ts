@@ -140,7 +140,7 @@ async function decorate(items: Contributor[] | undefined, version: number) {
 
 export async function onRequestGet(context: {
   request: Request;
-  env: { CONTRIBUTORS_REPO?: string; GITHUB_TOKEN?: string };
+  env: { CONTRIBUTORS_REPO?: string; GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
   waitUntil?(promise: Promise<unknown>): void;
 }): Promise<Response> {
   const repo = context.env.CONTRIBUTORS_REPO || "ClosedWHU/Luotopia-Contributors";
@@ -165,7 +165,7 @@ export async function onRequestGet(context: {
     const releaseResponse = await ghFetch(
       `/repos/${repo}/releases/latest`,
       token,
-      { cacheTtl: GH_API_CACHE_TTL },
+      { cacheTtl: GH_API_CACHE_TTL, githubMirror: context.env.GITHUB_MIRROR },
     );
     if (!releaseResponse.ok) {
       return json(
@@ -191,6 +191,7 @@ export async function onRequestGet(context: {
         accept: "application/octet-stream",
         cacheTtl: GH_API_CACHE_TTL,
         redirect: "follow",
+        githubMirror: context.env.GITHUB_MIRROR,
       },
     );
     if (!assetResponse.ok) {
