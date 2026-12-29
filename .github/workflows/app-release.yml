@@ -172,7 +172,7 @@ env:
   # moves to the next patch release between two runs of the same tag, and the
   # linux arm64 leg clones Flutter from git where "stable" drifts too. Bump this
   # together with the app repo.
-  FLUTTER_VERSION: "3.50.1"
+  FLUTTER_VERSION: "3.50.4"
   # Private repo the app source is fetched from. APP_TOKEN is resolved per job as
   # `secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN` (contents: read/write on
   # the app repo). Keep it job-scoped so unrelated steps never see the token.
@@ -1016,9 +1016,13 @@ jobs:
             exit 1
           fi
 
+      # Older app refs still need the patch for their pinned freerasp version.
       - name: Patch freerasp for AGP 9 built-in Kotlin
         shell: bash
-        run: bash tool/patch_freerasp_agp9.sh
+        run: |
+          if [[ -f tool/patch_freerasp_agp9.sh ]]; then
+            bash tool/patch_freerasp_agp9.sh
+          fi
 
       - name: Build release split APKs (signed, obfuscated)
         if: matrix.package == 'apk'
@@ -1678,9 +1682,21 @@ jobs:
         shell: pwsh
         run: ./scripts/stage_mdk_sdk.ps1
 
-      - name: Patch Windows plugin source encoding
+      # The required patches vary with the dependencies pinned by each app ref.
+      - name: Apply Windows plugin patches when present
         shell: pwsh
-        run: ./scripts/patch_whisper_utf8.ps1; ./scripts/patch_no_screenshot_utf8.ps1; ./scripts/patch_windows_deps.ps1
+        run: |
+          $patches = @(
+            './scripts/patch_whisper_utf8.ps1'
+            './scripts/patch_no_screenshot_utf8.ps1'
+            './scripts/patch_windows_deps.ps1'
+          )
+          foreach ($patch in $patches) {
+            if (Test-Path -LiteralPath $patch -PathType Leaf) {
+              & $patch
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            }
+          }
 
       - name: Refresh model metadata catalog
         shell: bash
