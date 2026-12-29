@@ -3258,7 +3258,18 @@ jobs:
           export PUB_HOSTED_URL="${PUB_HOSTED_URL:-https://pub.dev}"
           export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}"
 
-          expected_revision=$(git -C "$HOME/oh-flutter" rev-parse --verify "${OH_FLUTTER_REF}^{commit}")
+          # The shared checkout is intentionally read-only and may be detached
+          # without local tag refs. Resolve the pinned tag from its remote so
+          # BSD/Linux runners do not depend on the cache's ref namespace.
+          expected_revision=$(git ls-remote "$OH_FLUTTER_REPO" \
+            "refs/tags/${OH_FLUTTER_REF}^{}" \
+            "refs/tags/${OH_FLUTTER_REF}" \
+            "refs/heads/${OH_FLUTTER_REF}" |
+            awk 'NR == 1 || ($2 !~ /\^\{\}$/ && !found) { print $1; found=1 }')
+          if [ -z "$expected_revision" ]; then
+            echo "::error::OH Flutter ref not found: ${OH_FLUTTER_REF}"
+            exit 1
+          fi
           test "$(git -C "$HOME/oh-flutter" rev-parse HEAD)" = "$expected_revision"
           test "$(git -C "$HOME/oh-flutter" remote get-url origin)" = "$OH_FLUTTER_REPO"
 
