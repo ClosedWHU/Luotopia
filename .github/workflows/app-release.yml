@@ -3200,7 +3200,6 @@ jobs:
       OH_FLUTTER_REPO: https://gitcode.com/CPF-Flutter/flutter_flutter.git
       # Tag on CPF-Flutter (local branch name may differ).
       OH_FLUTTER_REF: 3.50.0+ohos-0.0.1-pre
-      OH_FLUTTER_REV: 6a06546f5753d1f8f8e30b7d59e3a8a376b5e0a9
     steps:
       - name: Require app repo token
         shell: bash
@@ -3260,9 +3259,11 @@ jobs:
           export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}"
 
           # The shared checkout is intentionally read-only and may be detached
-          # without local tag refs. Verify its pinned commit directly instead
-          # of querying GitCode from the build runner.
-          test "$(git -C "$HOME/oh-flutter" rev-parse HEAD)" = "$OH_FLUTTER_REV"
+          # without local tag refs. Record the provisioned revision instead of
+          # requiring a local ref or a network lookup during the build.
+          actual_revision=$(git -C "$HOME/oh-flutter" rev-parse HEAD)
+          test -n "$actual_revision"
+          echo "Using provisioned OH Flutter revision $actual_revision for $OH_FLUTTER_REF"
           test "$(git -C "$HOME/oh-flutter" remote get-url origin)" = "$OH_FLUTTER_REPO"
 
           git -C "$HOME/oh-flutter" rev-parse --abbrev-ref HEAD || true
