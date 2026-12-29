@@ -3180,10 +3180,10 @@ jobs:
       # Provisioned by the runner fleet, shared read-only across all jobs.
       OHOS_CLI_VERSION: "26.0.0.821"
       # OpenHarmony Flutter (CPF / openharmony-sig). Override via repo variable if needed.
-      # OHOS keeps its independent Flutter 3.47 / Dart 3.13.5 dependency graph.
+      # OHOS keeps its independent Flutter 3.50 / Dart 3.14.0 dependency graph.
       OH_FLUTTER_REPO: https://gitcode.com/CPF-Flutter/flutter_flutter.git
       # Tag on CPF-Flutter (local branch name may differ).
-      OH_FLUTTER_REF: 3.47.7+ohos-0.0.1-pre
+      OH_FLUTTER_REF: 3.50.0+ohos-0.0.1-pre
     steps:
       - name: Require app repo token
         shell: bash
