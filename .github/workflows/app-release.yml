@@ -3200,6 +3200,7 @@ jobs:
       OH_FLUTTER_REPO: https://gitcode.com/CPF-Flutter/flutter_flutter.git
       # Tag on CPF-Flutter (local branch name may differ).
       OH_FLUTTER_REF: 3.50.0+ohos-0.0.1-pre
+      OH_FLUTTER_REV: 6a06546f5753d1f8f8e30b7d59e3a8a376b5e0a9
     steps:
       - name: Require app repo token
         shell: bash
@@ -3259,18 +3260,9 @@ jobs:
           export FLUTTER_STORAGE_BASE_URL="${FLUTTER_STORAGE_BASE_URL:-https://storage.flutter-io.cn}"
 
           # The shared checkout is intentionally read-only and may be detached
-          # without local tag refs. Resolve the pinned tag from its remote so
-          # BSD/Linux runners do not depend on the cache's ref namespace.
-          expected_revision=$(git ls-remote "$OH_FLUTTER_REPO" \
-            "refs/tags/${OH_FLUTTER_REF}^{}" \
-            "refs/tags/${OH_FLUTTER_REF}" \
-            "refs/heads/${OH_FLUTTER_REF}" |
-            awk 'NR == 1 || ($2 !~ /\^\{\}$/ && !found) { print $1; found=1 }')
-          if [ -z "$expected_revision" ]; then
-            echo "::error::OH Flutter ref not found: ${OH_FLUTTER_REF}"
-            exit 1
-          fi
-          test "$(git -C "$HOME/oh-flutter" rev-parse HEAD)" = "$expected_revision"
+          # without local tag refs. Verify its pinned commit directly instead
+          # of querying GitCode from the build runner.
+          test "$(git -C "$HOME/oh-flutter" rev-parse HEAD)" = "$OH_FLUTTER_REV"
           test "$(git -C "$HOME/oh-flutter" remote get-url origin)" = "$OH_FLUTTER_REPO"
 
           git -C "$HOME/oh-flutter" rev-parse --abbrev-ref HEAD || true
