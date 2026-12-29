@@ -51,7 +51,7 @@ const platforms = [
         <summary class="cursor-pointer text-primary">{t("cli.workflows.agentTitle")}</summary>
         <p class="mt-3 text-on-surface-variant leading-relaxed">{t("cli.workflows.agentBody")}</p>
         <div class="mt-3 lt-inset rounded-control p-4 overflow-hidden">
-          <Code code={'import json, subprocess\n\nresult = subprocess.run(\n    ["luotopia-cli", "messages", "--unread", "--json"],\n    stdin=subprocess.DEVNULL, capture_output=True,\n    text=True, encoding="utf-8", timeout=45, check=True,\n)\ndata = json.loads(result.stdout)'} lang="python" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small text-on-surface" data-lenis-prevent-horizontal />
+          <Code code={'import json, subprocess\n\nresult = subprocess.run(\n    ["luotopia-cli", "--machine", "messages", "--unread", "--json"],\n    stdin=subprocess.DEVNULL, capture_output=True,\n    text=True, encoding="utf-8", timeout=45, check=True,\n)\ndata = json.loads(result.stdout)'} lang="python" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small text-on-surface" data-lenis-prevent-horizontal />
         </div>
       </details>
     </section>
@@ -93,7 +93,7 @@ const platforms = [
       ))}
     </div>
     </div>
-    <p class="mt-5 text-body-small text-outline leading-relaxed">{t("cli.accessNote")} <a href="https://github.com/ClosedWHU/Luotopia-CLI/releases" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{t("cli.github")}</a></p>
+    <p class="mt-5 text-body-small text-outline leading-relaxed">{t("cli.accessNote")} <a href="https://github.com/ClosedWHU/Luotopia-CLI/releases" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{t("cli.github")}</a> · <a href="https://github.com/ClosedWHU/luotopia-agent-skills" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{t("cli.skills")}</a></p>
     <section class="mt-12" aria-labelledby="cli-changelog-title" hidden>
       <h2 id="cli-changelog-title" class="text-headline-small mb-5">{t("download.changelog.title")}</h2>
       <div id="cli-releases" class="space-y-4" aria-live="polite"></div>
