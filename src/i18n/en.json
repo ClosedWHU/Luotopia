@@ -475,10 +475,9 @@
   "brand.subtitle": "Luotopia's marks, colours and usage rules, for the media, for developers and for campus partners.",
 
   "brand.logo3d.heading": "3D marks",
-  "brand.logo3d.blurb": "Both logos in three dimensions. Drag to rotate, scroll to zoom.",
-  "brand.logo3d.wu.title": "Wu · stacked slices",
+  "brand.logo3d.wu.title": "Wu in stacked slices",
   "brand.logo3d.wu.subtitle": "The Wu character is cut into fourteen stone slabs that offset layer by layer and settle into place in turn. It echoes the stacked rock of Luojia Hill; turn the viewpoint and the layering and the depth become visible.",
-  "brand.logo3d.luo.title": "Luo · growth",
+  "brand.logo3d.luo.title": "Luo in growing strokes",
   "brand.logo3d.luo.subtitle": "The Luo character is written as calligraphy: translucent jade-like strokes grow in one by one, following the stroke order, with a faint new-sprout glimmer at the brush tip, and sway lightly in the wind once the character is complete.",
   "brand.logo3d.canvasAria": "3D view of {title}",
   "brand.logo3d.hint": "Drag to rotate, scroll to zoom",
@@ -507,13 +506,12 @@
   "brand.colors.blurb": "Click a swatch to copy its HEX.",
   "brand.colors.copied": "Copied {hex}",
   "brand.color.primary.role": "Primary colour",
-  "brand.color.wu.name": "Wu · Mountain Blue",
+  "brand.color.wu.name": "Mountain Blue",
   "brand.color.wu.role": "Primary mark colour",
-  "brand.color.luo.name": "Luo · Ink Green",
+  "brand.color.luo.name": "Ink Green",
   "brand.color.luo.role": "Alternate mark colour",
 
   "brand.usage.heading": "Usage rules",
-  "brand.usage.blurb": "These conventions keep the marks consistent across every context.",
   "brand.usage.sizing.title": "Size and clear space",
   "brand.usage.sizing.minSize": "Minimum height {digital} on screen; minimum height {print} in print.",
   "brand.usage.sizing.clearSpace": "Keep clear space of at least {ratio} of the mark's height on all four sides, so it never crowds the elements around it.",
@@ -665,7 +663,7 @@
   "cli.copyFailed": "Copy failed",
   "cli.install.macosGatekeeper": "These release files are not signed by Apple. If macOS blocks the first run, allow it in System Settings → Privacy & Security, or right-click the file and choose Open.",
   "download.header": "Download Luotopia",
-  "download.subtitle": "Pick your platform and get the latest release",
+  "download.subtitle": "Pick your platform and get the latest release.",
   "download.tabs.label": "Choose a platform",
 
   "download.latest.loading": "Loading from GitHub Releases…",
@@ -723,7 +721,6 @@
   "download.install.harmony.note": "Platform limits mean some features are hidden or reduced on HarmonyOS.",
 
   "download.pkg.title": "Advanced users / package managers",
-  "download.pkg.subtitle": "For anyone who prefers installing from a CLI and upgrading reproducibly. These artifacts ship with every GitHub release.",
   "download.pkg.scoop.body": "Add the official bucket, then install (x64 / arm64 is matched automatically):",
   "download.pkg.scoop.update": "upgrade",
   "download.pkg.scoop.note": "The manifest is built on the portable zip; you can also install once from the scoop-luotopia.json attached to a release.",
@@ -795,7 +792,6 @@
   "status.title": "Service status",
   "status.description": "Live availability of every WHU.sb service, with the last 90 days of uptime history",
   "status.header": "Service status",
-  "status.subtitle": "Availability of every service, monitored live and refreshed every 5 minutes",
 
   "status.loading.title": "Fetching status…",
   "status.loading.desc": "Reading monitoring data",

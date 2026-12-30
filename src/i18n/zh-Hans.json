@@ -475,10 +475,9 @@
   "brand.subtitle": "Luotopia 的标志、色彩与使用规范，供媒体、开发者与校园伙伴取用。",
 
   "brand.logo3d.heading": "3D 标志",
-  "brand.logo3d.blurb": "两个 logo 的立体版本，可拖拽旋转、滚轮缩放。",
-  "brand.logo3d.wu.title": "武 · 层积切片",
+  "brand.logo3d.wu.title": "层积切片的「武」",
   "brand.logo3d.wu.subtitle": "「武」字切成十四层石板，逐层错开、依次落位。取意珞珈山层叠的山岩，转动视角能看到层次与厚度。",
-  "brand.logo3d.luo.title": "珞 · 生长",
+  "brand.logo3d.luo.title": "生长的「珞」",
   "brand.logo3d.luo.subtitle": "「珞」以书法笔触写成：半透明玉质笔画按笔顺一道道生长，笔尖带一点新芽的微光，写完后随风轻摆。",
   "brand.logo3d.canvasAria": "{title} 3D 展示",
   "brand.logo3d.hint": "拖拽旋转，滚轮缩放",
@@ -507,13 +506,12 @@
   "brand.colors.blurb": "点击色卡复制 HEX。",
   "brand.colors.copied": "已复制 {hex}",
   "brand.color.primary.role": "主色 / Primary",
-  "brand.color.wu.name": "武 · 山蓝",
+  "brand.color.wu.name": "山蓝",
   "brand.color.wu.role": "默认标志色",
-  "brand.color.luo.name": "珞 · 墨绿",
+  "brand.color.luo.name": "墨绿",
   "brand.color.luo.role": "备选标志色",
 
   "brand.usage.heading": "使用规范",
-  "brand.usage.blurb": "以下约定帮助标志在各种场景下保持一致。",
   "brand.usage.sizing.title": "尺寸与留白",
   "brand.usage.sizing.minSize": "数字场景最小高度 {digital}；印刷最小高度 {print}。",
   "brand.usage.sizing.clearSpace": "四周保留不小于标志高度 {ratio} 的安全间距，避免与其他元素拥挤。",
@@ -665,7 +663,7 @@
   "cli.copyFailed": "复制失败",
   "cli.install.macosGatekeeper": "发布文件未经过 Apple 官方签名。首次运行时如果被系统拦截，请在「系统设置 → 隐私与安全性」中允许，或右键点击文件并选择「打开」。",
   "download.header": "下载 Luotopia",
-  "download.subtitle": "选择你的平台，获取最新版本",
+  "download.subtitle": "选择你的平台，获取最新版本。",
   "download.tabs.label": "选择平台",
 
   "download.latest.loading": "正在从 GitHub Releases 加载…",
@@ -723,7 +721,6 @@
   "download.install.harmony.note": "受平台能力限制，部分功能会在 HarmonyOS 上隐藏或降级。",
 
   "download.pkg.title": "高级用户 / 包管理器",
-  "download.pkg.subtitle": "面向喜欢 CLI 安装、可复现升级的用户。资产随每个 GitHub Release 发布。",
   "download.pkg.scoop.body": "添加官方 bucket 后安装（x64 / arm64 自动匹配）：",
   "download.pkg.scoop.update": "升级",
   "download.pkg.scoop.note": "清单基于便携 zip；也可以直接用 Release 里的 scoop-luotopia.json 单次安装。",
@@ -795,7 +792,6 @@
   "status.title": "服务状态",
   "status.description": "WHU.sb 各项服务的实时可用状态与最近 90 天运行记录",
   "status.header": "服务状态",
-  "status.subtitle": "实时监控各项服务的可用性，数据每 5 分钟刷新一次",
 
   "status.loading.title": "正在获取状态…",
   "status.loading.desc": "正在读取监控数据",
