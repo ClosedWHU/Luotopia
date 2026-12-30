@@ -337,7 +337,7 @@ const i18n = {
                       </p>
                     </>
                   )}
-                  <DownloadDrawer title={t(p.id === "android" ? "download.install.android.title" : p.id === "windows" ? "download.windows.zipSection" : p.id === "apple" ? "download.apple.dmgSection" : "download.install.title")} icon="info">
+                  <DownloadDrawer title={t(p.id === "android" ? "download.install.android.title" : p.id === "windows" ? "download.windows.zipInstallTitle" : p.id === "apple" ? "download.apple.dmgInstallTitle" : "download.install.title")} icon="info">
                     {p.id === "android" && (
                       <p
                         set:html={rich("download.install.android.body", {
@@ -968,7 +968,7 @@ const i18n = {
         a.name
       );
       return a.format === "hap" && /(^|[-_.])unsigned([-.]|$)/i.test(a.name)
-        ? `${title} · ${copy.harmonyUnsigned}` : title;
+        ? `${title}（${copy.harmonyUnsigned}）` : title;
     }
 
     /**
@@ -1029,7 +1029,8 @@ const i18n = {
       return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="flex items-center gap-1.5 text-body-small text-on-surface-variant hover:text-primary hover:underline no-underline" download>
           ${directDownloadIcon}
           <span class="truncate min-w-0">${escapeHtml(title)}</span>
-          <span class="shrink-0 text-outline">· ${formatSize(a.size)}</span>
+          <span class="shrink-0 text-outline" aria-hidden="true">·</span>
+          <span class="shrink-0">${formatSize(a.size)}</span>
         </a>`;
     }
 
@@ -1481,9 +1482,11 @@ const i18n = {
                             .filter(Boolean)
                             .join(" · ") ||
                           a.name;
-                        const rec = a.recommended ? ` · ${copy.recommended}` : "";
+                        const rec = a.recommended
+                          ? `<span class="ml-1 px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container text-label-small leading-none">${escapeHtml(copy.recommended)}</span>`
+                          : "";
                         return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full lt-inset-raised text-label-medium text-primary no-underline hover:underline" download>
-                            ${changelogDownloadIcon}${escapeHtml(label + rec)}
+                            ${changelogDownloadIcon}${escapeHtml(label)}${rec}
                           </a>`;
                       })
                       .join("")}</div></details>`
