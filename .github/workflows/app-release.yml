@@ -2155,11 +2155,17 @@ jobs:
   play-submit:
     name: Submit AAB to Google Play
     needs: [context, android, translate-notes]
+    # `android` is a matrix over package (apk, aab), and `needs.android.result`
+    # is the aggregate: a failed APK leg reports `failure` even when the AAB
+    # leg already uploaded its bundle. Play consumes only that one AAB, so the
+    # gate is the artifact, not the matrix. The download step below fails with
+    # a pointed message when the aab leg itself produced nothing; an APK
+    # failure must not hold the Play submission back.
     if: >-
       !cancelled() && needs.context.result == 'success' &&
       needs.context.outputs.build_android == 'true' &&
       contains(fromJSON(needs.context.outputs.android_packages), 'aab') &&
-      (needs.android.result == 'success' || needs.android.result == 'skipped') &&
+      needs.android.result != 'skipped' &&
       needs.translate-notes.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -2198,8 +2204,14 @@ jobs:
           set -euo pipefail
           SAFE_TAG="${TAG#v}"
           SAFE_TAG="${SAFE_TAG//+/-}"
+          AAB="luotopia-${SAFE_TAG}-android.aab"
+          PRIVATE_ASSETS=$(gh release view "$SYMBOLS_TAG" --repo "$APP_REPO" --json assets -q '.assets[].name')
+          if ! grep -qxF "$AAB" <<<"$PRIVATE_ASSETS"; then
+            echo "::error::$AAB is not on $APP_REPO@$SYMBOLS_TAG (android matrix result: ${{ needs.android.result }}); the aab leg produced no bundle, so there is nothing to submit to Play."
+            exit 1
+          fi
           gh release download "$SYMBOLS_TAG" --repo "$APP_REPO" \
-            --pattern "luotopia-${SAFE_TAG}-android.aab" --dir play
+            --pattern "$AAB" --dir play
 
       - name: Prepare bilingual release notes
         if: steps.config.outputs.enabled == 'true'
