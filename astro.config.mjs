@@ -13,6 +13,7 @@ import { redirects as docsRedirects } from './src/config/docs/redirects.mjs';
 import { misansWeights, pruneFontSubsets } from './tools/vite/font-plugins.mjs';
 import { devFixtures } from './tools/vite/dev-fixtures.mjs';
 import { SITE_ORIGIN } from './src/config/site.mjs';
+import { resolveAssetCdnOrigin } from './src/config/asset-cdn.mjs';
 import { discoverySitemap } from './tools/discovery.mjs';
 
 /*
@@ -28,20 +29,7 @@ const siteRedirects = Object.fromEntries(
   Object.entries(docsRedirects).map(([from, to]) => [`/docs${from}`, `/docs${to}`]),
 );
 
-const DEFAULT_ASSET_CDN_ORIGIN = 'https://whu-homepage-esa.tsinbei.cn';
-const configuredAssetCdnOrigin = (process.env.ASSET_CDN_ORIGIN ?? '').trim();
-const ASSET_CDN_ORIGIN = (() => {
-  if (!configuredAssetCdnOrigin) return DEFAULT_ASSET_CDN_ORIGIN;
-  try {
-    const url = new URL(configuredAssetCdnOrigin);
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
-      throw new Error('must be an HTTPS origin without a path, query, or fragment');
-    }
-    return url.origin;
-  } catch (error) {
-    throw new Error(`ASSET_CDN_ORIGIN ${error.message}`);
-  }
-})();
+const ASSET_CDN_ORIGIN = resolveAssetCdnOrigin(process.env.ASSET_CDN_ORIGIN);
 
 const CDN_ASSET_PATHS = [
   '/_astro/',

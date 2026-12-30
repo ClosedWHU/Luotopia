@@ -11,6 +11,19 @@
    * each family — see tools/vite/font-plugins.mjs.
    */
   import { ClientRouter } from "astro:transitions";
+  import { resolveAssetCdnOrigin } from "../config/asset-cdn.mjs";
+
+  /*
+   * First-wave CSS, scripts and fonts point at the asset CDN (astro.config.mjs
+   * `cdnAssetUrls`). The CDN mirrors deploy from their own builds on their own
+   * schedule, so a page can go live naming files the mirror has not uploaded
+   * yet — or never uploads in full. The Service Worker only helps once it is
+   * active, which the first load is not. This watches the first wave and
+   * retries a failed CDN request from the page host, which always holds the
+   * files this HTML was built with.
+   */
+  const assetCdnOrigin = resolveAssetCdnOrigin(process.env.ASSET_CDN_ORIGIN);
+  const cdnFallbackScript = `(function(){var cdn=${JSON.stringify(`${assetCdnOrigin}/`)};document.addEventListener("error",function(e){var el=e.target;if(!el||!(el instanceof HTMLLinkElement||el instanceof HTMLScriptElement||el instanceof HTMLImageElement)||el.dataset.cdnFallback)return;var attr=el.tagName==="LINK"?"href":"src";var url=el.getAttribute(attr);if(!url||url.indexOf(cdn)!==0)return;el.dataset.cdnFallback="1";var copy=el.cloneNode(false);delete copy.dataset.cdnFallback;copy.setAttribute(attr,location.origin+url.slice(cdn.length-1));el.replaceWith(copy)},true)})();`;
   import "@fontsource-variable/plus-jakarta-sans/wght.css";
   import "misans/lib/Normal/MiSans-Regular.min.css";
   import "misans/lib/Normal/MiSans-Medium.min.css";
@@ -73,6 +86,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={cdnFallbackScript} />
     <ClientRouter fallback="swap" />
     <meta name="description" content={resolvedDescription} />
     <link rel="canonical" href={canonicalUrl} />

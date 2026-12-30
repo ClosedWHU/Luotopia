@@ -515,6 +515,10 @@ API 函数面**——App 经由它拉取 hot-update 清单与脚本、`/scales/`
 
 构建后的首屏 HTML 会把 `/_astro/*`、`/img/*`、`/favicon*` 和
 `/apple-touch-icon*` 直接写成 ESA 绝对 URL，避免等待 Service Worker 注册后才切换。
+镜像从各自的构建独立部署，首屏 HTML 上线时镜像可能还没上传这次构建的产物，甚至只上传了一部分；
+`BaseLayout` 在 `<head>` 最前面放一段内联脚本，捕获 `link`、`script`、`img` 的 `error` 事件，
+把 CDN 基址换成页面自身域名重试一次。Vercel 的 `dist` 与 HTML 是同一次构建，回退一定有文件。
+改写基址与回退基址都来自 `src/config/asset-cdn.mjs`，`ASSET_CDN_ORIGIN` 同时作用于两者。
 截图、宣传片、热更新和 Google 字体镜像保持同源相对 URL，由 Service Worker 选择 origin。
 跨域的 `/_astro/*`、`/img/*`、`/favicon*` 和 Apple touch icon 必须允许字体、脚本、样式和
 图片从 `www.whu.sb` 加载。EdgeOne 的 `edgeone.json` 已声明 `Access-Control-Allow-Origin: *`。
