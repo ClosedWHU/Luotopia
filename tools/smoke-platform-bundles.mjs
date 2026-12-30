@@ -461,6 +461,48 @@ esa.resetResolvedEnv();
     JSON.stringify(calls));
 }
 
+/* -------------------------------------------------------------------------- */
+/* GITHUB_MIRROR: the download route redirects, the CLI route still streams    */
+/* -------------------------------------------------------------------------- */
+
+console.log('GITHUB_MIRROR (release download redirect)');
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_MIRROR: 'https://mirror.test' };
+esa.resetResolvedEnv();
+{
+  fetchCalls.length = 0;
+  const { response } = await driveDownload();
+  check('github mirror: download answers 302 to the mirror release path',
+    response.status === 302 &&
+      response.headers.get('location') ===
+        'https://mirror.test/github/releases/ClosedWHU/Luotopia/releases/download/v1.1.0%2B16/app.apk' &&
+      response.headers.get('x-proxied-from') === 'mirror-redirect',
+    `status ${response.status} location ${response.headers.get('location')}`);
+  check('github mirror: the redirect spends no subrequest', fetchCalls.length === 0, JSON.stringify(fetchCalls));
+  const head = await esa.default.fetch(new Request(`${ORIGIN}${DOWNLOAD_PATH}`, { method: 'HEAD' }));
+  check('github mirror: HEAD answers the same 302',
+    head.status === 302 && head.headers.get('location') === response.headers.get('location'),
+    `status ${head.status}`);
+  const bad = await esa.default.fetch(new Request(`${ORIGIN}/api/releases/download/only-one-segment`));
+  check('github mirror: the path guard still answers 400', bad.status === 400);
+}
+
+// The CLI repository is private: a public mirror cannot serve it, so that
+// route opts out of the redirect and keeps streaming through the token.
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_TOKEN: 'smoke-private-token', GITHUB_MIRROR: 'https://mirror.test' };
+esa.resetResolvedEnv();
+{
+  const response = await esa.default.fetch(
+    new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
+  );
+  check('github mirror: CLI download keeps streaming through the authenticated proxy',
+    response.status === 200 &&
+      response.headers.get('x-proxied-from') === 'github-releases' &&
+      !response.headers.get('location'),
+    `status ${response.status} proxied ${response.headers.get('x-proxied-from')}`);
+}
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = {};
+esa.resetResolvedEnv();
+
 /*
  * EdgeOne's runtime env reaches the same handler logic.
  *

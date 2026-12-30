@@ -159,7 +159,7 @@ Preview 环境没有运行时 secret，所以：
 | `MIRROR_MAIN_DOMAIN` | 否 | 镜像跳转存根的目标域名，默认 `www.whu.sb`（应与 `functions/_middleware.ts` 的 `MAIN_DOMAIN` 一致）。仅 `MIRROR_ASSETS_ONLY` 启用时使用 |
 | `UPTIMEROBOT_API_KEY` | `/status` 需要 | Read-Only key 即可 |
 | `GITHUB_TOKEN` | App Release 可选、CLI 下载必需 | 提高 `/api/releases*` 的 GitHub API 限额；`/api/cli/releases` 和 CLI 二进制下载代理使用同一 token 读取私有 `ClosedWHU/Luotopia-CLI` 仓库。无权限或未配置时 CLI 接口不返回版本，下载页保留 GitHub 登录入口。 |
-| `GITHUB_MIRROR` | 否 | MirrorDock 根地址，例如 `https://mirrors.tsinbei.cn`。边缘函数会将 GitHub API、Release 资产和贡献者头像映射到镜像，镜像失败时回退 GitHub。MirrorDock 的 GitHub API 路由需要 `GITHUB_TOKEN`，私有仓库和较高 API 限额必须配置。 |
+| `GITHUB_MIRROR` | 否 | MirrorDock 根地址，例如 `https://mirrors.tsinbei.cn`。边缘函数会将 GitHub API、Release 资产和贡献者头像映射到镜像，镜像失败时回退 GitHub。MirrorDock 的 GitHub API 路由需要 `GITHUB_TOKEN`，私有仓库和较高 API 限额必须配置。配置后 `/api/releases/download/*` 直接 302 到镜像的 Release 资产路径（见下），提供 `www.whu.sb` 的 Pages 项目应配置。 |
 | `GITHUB_ASSET_MIRROR` | 否 | release 资产下载的镜像前缀列表（逗号/空格分隔，按序尝试，如 `https://gh-proxy.com,https://ghfast.top`），全部失败回退 GitHub 直连。**国内边缘部署（EdgeOne/ESA）建议配**，Cloudflare 不配。见[其他部署方式](#其他部署方式) |
 | `REPO` | 否 | 默认 `ClosedWHU/Luotopia` |
 | `APPSTORE_CONNECT` | 否 | `1` 时启用 App Store Connect（TestFlight 构建号） |
@@ -175,10 +175,12 @@ Preview 环境没有运行时 secret，所以：
 `APPSTORE_CONNECT` 未启用时，`/api/appstore/latest` 会退回公开的 iTunes Lookup
 （不需要 JWT）。
 
-Vercel 部署中，`/api/releases/download/<tag>/<file>` 会由根目录 `middleware.ts` 直接返回
-`302`，目标是 `mirrors.tsinbei.cn` 的 GitHub Release 资产路径。这样大文件不经过
-Vercel 或 Cloudflare Function 的响应流。`/api/cli/releases/download/*` 保留走
-Cloudflare origin，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`。
+配置了 `GITHUB_MIRROR` 的部署上，`/api/releases/download/<tag>/<file>` 直接返回 `302`，目标是
+`mirrors.tsinbei.cn` 的 GitHub Release 资产路径：Vercel 由根目录 `middleware.ts` 完成，Cloudflare
+Pages 与 ESA/EdgeOne 例程由 `functions/api/releases/download/[[path]].ts` 完成，两者语义一致。这样
+大文件不经过 Vercel 或 Cloudflare Function 的响应流，ESA 上也不消耗子请求。未配置时 Pages 例程
+回退为流式反向代理（先 `GITHUB_ASSET_MIRROR`，再 GitHub API）。`/api/cli/releases/download/*`
+始终保留流式代理，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`，公共镜像无法访问。
 
 GitHub Release 列表、最新版本和贡献者 API 仍由 Cloudflare Functions 处理。它们读取
 `GITHUB_MIRROR`，把 API 请求映射到 `https://mirrors.tsinbei.cn/github/api/...`，

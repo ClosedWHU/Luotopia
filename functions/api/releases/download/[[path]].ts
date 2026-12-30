@@ -1,10 +1,17 @@
 /**
- * Reverse-proxy GitHub Release assets with long edge cache.
+ * Release downloads: redirect to the mirror, else reverse-proxy with edge cache.
  *
- * GET /api/releases/download/:tag/:filename
+ * GET|HEAD /api/releases/download/:tag/:filename
  * Example: /api/releases/download/v1.0.0%2B3/app-arm64-v8a-release.apk
  *
  * Only serves assets that belong to REPO (default ClosedWHU/Luotopia).
+ *
+ * With `GITHUB_MIRROR` configured the route answers 302 to the mirror's
+ * release-asset path, which is what the Vercel `middleware.ts` does as well:
+ * the bytes never flow through a Function response, and on ESA the request
+ * costs no subrequest at all. A caller that must stream privately (the CLI
+ * route, whose releases live in a private repository only the token here can
+ * reach) passes `redirect: false` and takes the proxy path below.
  *
  * `GITHUB_ASSET_MIRROR` (e.g. `https://gh-proxy.com,https://ghfast.top`)
  * reroutes the byte fetch through public GitHub download proxies — the
@@ -82,11 +89,32 @@ function assetResponse(
   return new Response(upstream.body, { status: 200, headers });
 }
 
-export async function onRequestGet(context: {
+type DownloadContext = {
   request: Request;
   env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_ASSET_MIRROR?: string; GITHUB_MIRROR?: string };
   params: { path?: string | string[] };
-}): Promise<Response> {
+  /** `false` keeps the streaming proxy even when a mirror is configured. */
+  redirect?: boolean;
+};
+
+/** 302 to the mirror's release-asset path, or null when no mirror applies. */
+function mirrorRedirect(context: DownloadContext, repo: string, tag: string, name: string): Response | null {
+  if (context.redirect === false) return null;
+  const target = mirrorReleaseDownloadUrl(context.env.GITHUB_MIRROR, repo, tag, name);
+  if (!target) return null;
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: target,
+      // The mirror URL is stable; it does the per-request signing itself.
+      ...assetCacheHeaders(),
+      "X-Proxied-From": "mirror-redirect",
+      "X-Release-Tag": tag,
+    },
+  });
+}
+
+export async function onRequestGet(context: DownloadContext): Promise<Response> {
   const { env, params } = context;
   const repo = env.REPO || "ClosedWHU/Luotopia";
   const token = env.GITHUB_TOKEN || "";
@@ -98,6 +126,9 @@ export async function onRequestGet(context: {
     });
   }
   const { tag, name } = parsed;
+
+  const redirect = mirrorRedirect(context, repo, tag, name);
+  if (redirect) return redirect;
 
   const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
   if (mirrorDownloadUrl) {
@@ -248,4 +279,20 @@ export async function onRequestGet(context: {
       { "Cache-Control": "no-store" },
     );
   }
+}
+
+/**
+ * Pages does not route HEAD to `onRequestGet`; without this a HEAD fell
+ * through to the static layer and came back as a bare 404. Same answer as
+ * GET, body removed.
+ */
+export async function onRequestHead(context: DownloadContext): Promise<Response> {
+  const parsed = parsePath(context.params.path);
+  const redirect = parsed
+    ? mirrorRedirect(context, context.env.REPO || "ClosedWHU/Luotopia", parsed.tag, parsed.name)
+    : null;
+  if (redirect) return redirect;
+  const response = await onRequestGet(context);
+  await response.body?.cancel();
+  return new Response(null, response);
 }
