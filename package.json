@@ -34,10 +34,10 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "@fontsource/noto-sans-jp": "^5.3.2",
-    "@fontsource/noto-sans-kr": "^5.3.2",
-    "@fontsource/noto-sans-tc": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
+    "@fontsource/noto-sans-jp": "^6.0.0",
+    "@fontsource/noto-sans-kr": "^6.0.0",
+    "@fontsource/noto-sans-tc": "^6.0.0",
     "@material-symbols/svg-400": "^0.51.0",
     "@paper-design/shaders": "^0.0.84",
     "@tailwindcss/vite": "^4.3.5",
@@ -55,7 +55,7 @@
     "@types/html-minifier-terser": "^7.0.2",
     "@types/semver": "^7.8.0",
     "esbuild": "^0.28.1",
-    "html-minifier-terser": "^7.2.0",
+    "html-minifier-terser": "^8.0.0",
     "postcss": "^8.5.35"
   },
   "overrides": {
