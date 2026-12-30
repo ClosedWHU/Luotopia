@@ -861,6 +861,9 @@ jobs:
       contents: write
     env:
       APP_TOKEN: ${{ secrets.APP_REPO_TOKEN || secrets.CROSS_REPO_TOKEN }}
+      # The CN Flutter Maven mirror intermittently returns HTTP 522 on hosted
+      # runners. Use the official bucket for the Android engine artifacts.
+      FLUTTER_ENGINE_MAVEN_URL: https://storage.googleapis.com/download.flutter.io
     steps:
       - name: Require secrets
         env:
@@ -1048,23 +1051,27 @@ jobs:
           # ABIs); a comma list narrows --target-platform to that subset.
           ABIS='${{ needs.context.outputs.android_abis }}'
           ABIS="${ABIS:-all}"
-          if [ "$ABIS" != "all" ]; then
-            TP=""
-            IFS=',' read -ra ABI_LIST <<< "$ABIS"
-            for abi in "${ABI_LIST[@]}"; do
-              case "$abi" in
-                arm64-v8a) t=android-arm64 ;;
-                armeabi-v7a) t=android-arm ;;
-                x86_64) t=android-x64 ;;
-                *)
-                  echo "::error::Unknown android_abis entry '$abi' (want all, or a comma list of arm64-v8a/armeabi-v7a/x86_64)"
-                  exit 1
-                  ;;
-              esac
-              TP="${TP:+$TP,}$t"
-            done
-            EXTRA+=(--target-platform="$TP")
-          fi
+          case "$ABIS" in
+            all)
+              ;;
+            *)
+              TP=""
+              IFS=',' read -ra ABI_LIST <<< "$ABIS"
+              for abi in "${ABI_LIST[@]}"; do
+                case "$abi" in
+                  arm64-v8a) t=android-arm64 ;;
+                  armeabi-v7a) t=android-arm ;;
+                  x86_64) t=android-x64 ;;
+                  *)
+                    echo "::error::Unknown android_abis entry '$abi' (want all, or a comma list of arm64-v8a/armeabi-v7a/x86_64)"
+                    exit 1
+                    ;;
+                esac
+                TP="${TP:+$TP,}$t"
+              done
+              EXTRA+=(--target-platform="$TP")
+              ;;
+          esac
           # No --no-pub: release builds must regenerate the Android plugin
           # registrant without dev-only plugins (integration_test), which Gradle
           # excludes from the release compile classpath.
