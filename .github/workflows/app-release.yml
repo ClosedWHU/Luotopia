@@ -663,7 +663,7 @@ jobs:
     concurrency:
       group: apple-testflight-${{ matrix.platform }}-${{ needs.context.outputs.tag }}${{ needs.context.outputs.apple_action == 'status' && '-status' || '' }}
       cancel-in-progress: false
-    name: ${{ matrix.platform }} TestFlight ${{ needs.context.outputs.apple_action }}
+    name: ${{ matrix.platform == 'ios' && 'iOS' || 'macOS' }} TestFlight ${{ needs.context.outputs.apple_action }}
     runs-on: ${{ needs.context.outputs.apple_action != 'build' && 'ubuntu-latest' || matrix.platform == 'ios' && 'xcode-27' || vars.APPLE_MACOS_RUNNER || 'macos-26-intel' }}
     timeout-minutes: 90
     environment: testflight
