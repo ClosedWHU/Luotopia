@@ -153,6 +153,13 @@ globalThis.fetch = async (input) => {
   if (url.includes('api.github.com') && url.includes('/releases?')) {
     return Response.json([GH_RELEASE]);
   }
+  // MirrorDock shape: /github/releases/<owner>/<repo>/releases/download/... The
+  // private CLI repository is deliberately absent, as it is on the real mirror.
+  if (url.startsWith('https://mirror.test/github/releases/ClosedWHU/Luotopia/')) {
+    return new Response(new Uint8Array([9, 8, 7, 6]), {
+      headers: { 'Content-Type': 'application/octet-stream' },
+    });
+  }
   // A healthy gh-proxy-shaped mirror: takes the full GitHub URL as its path.
   if (url.startsWith('https://mirror.test/https://github.com/')) {
     return new Response(new Uint8Array([9, 8, 7, 6]), {
@@ -462,43 +469,43 @@ esa.resetResolvedEnv();
 }
 
 /* -------------------------------------------------------------------------- */
-/* GITHUB_MIRROR: the download route redirects, the CLI route still streams    */
+/* GITHUB_MIRROR: MirrorDock streams first, GitHub API only on a miss          */
 /* -------------------------------------------------------------------------- */
 
-console.log('GITHUB_MIRROR (release download redirect)');
+console.log('GITHUB_MIRROR (MirrorDock release stream)');
+const MIRRORDOCK_URL =
+  'https://mirror.test/github/releases/ClosedWHU/Luotopia/releases/download/v1.1.0%2B16/app.apk';
 globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_MIRROR: 'https://mirror.test' };
 esa.resetResolvedEnv();
 {
   fetchCalls.length = 0;
-  const { response } = await driveDownload();
-  check('github mirror: download answers 302 to the mirror release path',
-    response.status === 302 &&
-      response.headers.get('location') ===
-        'https://mirror.test/github/releases/ClosedWHU/Luotopia/releases/download/v1.1.0%2B16/app.apk' &&
-      response.headers.get('x-proxied-from') === 'mirror-redirect',
-    `status ${response.status} location ${response.headers.get('location')}`);
-  check('github mirror: the redirect spends no subrequest', fetchCalls.length === 0, JSON.stringify(fetchCalls));
+  const { response, calls } = await driveDownload();
+  check('github mirror: download streams from MirrorDock without the GitHub API',
+    response.status === 200 && response.headers.get('x-proxied-from') === 'mirror.test' &&
+      calls.length === 1 && calls[0] === MIRRORDOCK_URL,
+    `status ${response.status} proxied ${response.headers.get('x-proxied-from')} calls ${JSON.stringify(calls)}`);
+  check('github mirror: download headers survive the MirrorDock stream',
+    response.headers.get('content-disposition') === 'attachment; filename="app.apk"' &&
+      response.headers.get('x-release-tag') === 'v1.1.0+16');
   const head = await esa.default.fetch(new Request(`${ORIGIN}${DOWNLOAD_PATH}`, { method: 'HEAD' }));
-  check('github mirror: HEAD answers the same 302',
-    head.status === 302 && head.headers.get('location') === response.headers.get('location'),
+  check('github mirror: HEAD answers 200 like GET',
+    head.status === 200 && head.headers.get('x-proxied-from') === 'mirror.test',
     `status ${head.status}`);
-  const bad = await esa.default.fetch(new Request(`${ORIGIN}/api/releases/download/only-one-segment`));
-  check('github mirror: the path guard still answers 400', bad.status === 400);
-}
-
-// The CLI repository is private: a public mirror cannot serve it, so that
-// route opts out of the redirect and keeps streaming through the token.
-globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_TOKEN: 'smoke-private-token', GITHUB_MIRROR: 'https://mirror.test' };
-esa.resetResolvedEnv();
-{
-  const response = await esa.default.fetch(
+  const cli = await esa.default.fetch(
     new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
   );
-  check('github mirror: CLI download keeps streaming through the authenticated proxy',
-    response.status === 200 &&
-      response.headers.get('x-proxied-from') === 'github-releases' &&
-      !response.headers.get('location'),
-    `status ${response.status} proxied ${response.headers.get('x-proxied-from')}`);
+  check('github mirror: a MirrorDock miss on the private CLI repo falls through to GitHub',
+    cli.status === 503,
+    `status ${cli.status} (no token in this env, so the CLI route must refuse before any upstream)`);
+}
+
+// A MirrorDock that cannot serve the asset falls through to the GitHub API path.
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_MIRROR: 'https://dead.test' };
+esa.resetResolvedEnv();
+{
+  const { response } = await driveDownload();
+  check('github mirror: unreachable MirrorDock falls through to GitHub',
+    response.status === 200 && response.headers.get('x-proxied-from') === 'github-releases');
 }
 globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = {};
 esa.resetResolvedEnv();

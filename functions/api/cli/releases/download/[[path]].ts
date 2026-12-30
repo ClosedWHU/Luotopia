@@ -13,10 +13,5 @@ export async function onRequestGet(context: {
   if (!name || !/^(?:luotopia(-cli)?-|SHA256SUMS-)(windows|linux|darwin)-[A-Za-z0-9._-]+$/.test(name)) {
     return json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
   }
-  return download({
-    ...context,
-    // Private repository: the mirror cannot reach these assets, so stream them.
-    redirect: false,
-    env: { GITHUB_TOKEN: context.env.GITHUB_TOKEN, GITHUB_MIRROR: context.env.GITHUB_MIRROR, REPO: "ClosedWHU/Luotopia-CLI", GITHUB_ASSET_MIRROR: "" },
-  });
+  return download({ ...context, env: { GITHUB_TOKEN: context.env.GITHUB_TOKEN, GITHUB_MIRROR: context.env.GITHUB_MIRROR, REPO: "ClosedWHU/Luotopia-CLI", GITHUB_ASSET_MIRROR: "" } });
 }
