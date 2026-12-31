@@ -84,7 +84,10 @@ function forwardableRange(value: string | null): string | null {
  */
 async function bodyWithKnownLength(upstream: Response, status: number, headers: Headers): Promise<Response> {
   const length = Number(headers.get("Content-Length"));
-  if (!upstream.body || !Number.isSafeInteger(length) || length < 0) return new Response(upstream.body, { status, headers });
+  if (!upstream.body || !Number.isSafeInteger(length) || length < 0) {
+    headers.set("X-Length-Mode", "none");
+    return new Response(upstream.body, { status, headers });
+  }
   try {
     // @ts-ignore -- a Cloudflare runtime module; other runtimes throw and fall through.
     const { FixedLengthStream } = await import("cloudflare:streams");
@@ -92,8 +95,10 @@ async function bodyWithKnownLength(upstream: Response, status: number, headers: 
     // Not awaited: the response pulls the readable side, which drives the pipe.
     // A body shorter or longer than declared errors the stream, as it should.
     upstream.body.pipeTo(writable).catch(() => {});
+    headers.set("X-Length-Mode", "fixed");
     return new Response(readable, { status, headers });
-  } catch {
+  } catch (error) {
+    headers.set("X-Length-Mode", `passthrough: ${error instanceof Error ? error.message : String(error)}`);
     return new Response(upstream.body, { status, headers });
   }
 }
