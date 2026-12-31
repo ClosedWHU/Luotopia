@@ -59,7 +59,9 @@ App 与 CLI 下载页共用 `src/components/PlatformTabs.astro`：传入系统�
 架构选择器由 `src/scripts/architecture-picker.ts` 统一渲染与绑定，替换下载列表后会
 恢复键盘焦点。两页的转义、文件大小、日期、版本徽章和模板替换共用
 `src/scripts/download-ui.ts`，更新日志排版共用 `src/scripts/release-notes.ts`。
-发布说明中的围栏代码保留换行和缩进，只转义 HTML。用 `npm run releases:check`
+发布说明中的围栏代码先转义 HTML 并保留换行和缩进。Shell、PowerShell、Python 和 JSON
+按需加载 Shiki，和静态命令共用 `command-themes.ts`。不支持的语言或高亮资源加载失败时
+保持原文。用 `npm run releases:check`
 检查代码块及相邻段落。下载页负责翻译、分页和长文展开，CLI 页按版本折叠。
 两页和开放数据页的静态命令示例通过 `CommandSnippet.astro` 在构建时高亮。
 

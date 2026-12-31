@@ -304,7 +304,9 @@ utilities nothing uses.
 `escapeHtml()`. Monitor names and release notes both come from outside.
 
 The download and CLI pages share `src/scripts/release-notes.ts`. Fenced code
-preserves whitespace and escapes HTML. Run `npm run releases:check` to test
+preserves whitespace and escapes HTML. Shell, PowerShell, Python and JSON
+load Shiki on demand and share `command-themes.ts` with static commands.
+Unknown languages and failed loads retain plain text. Run `npm run releases:check` to test
 blocks and surrounding paragraphs. The download page handles translations,
 pagination and expansion of long notes. The CLI page groups releases in
 disclosures. Both pages and Open Data use `CommandSnippet.astro` for static

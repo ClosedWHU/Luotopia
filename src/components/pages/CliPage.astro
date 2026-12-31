@@ -112,7 +112,7 @@ const platforms = [
   import { copyText } from "../../scripts/clipboard";
   import { onPageSetup } from "../../scripts/page-lifecycle";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
-  import { formatReleaseNotes } from "../../scripts/release-notes";
+  import { formatReleaseNotes, highlightReleaseNotes } from "../../scripts/release-notes";
   import { escapeHtml as safe, formatSize, formatDate, releaseBadgeHtml, fillTemplate, setupDownloadFeedback } from "../../scripts/download-ui";
   import { normalizeIconSvg } from "../../scripts/icon-svg";
   import downloadSvg from "@material-symbols/svg-400/outlined/download.svg?raw";
@@ -243,6 +243,7 @@ const platforms = [
               <a class="inline-block text-body-small text-primary hover:underline mt-4" href="${safe(release.htmlUrl)}" target="_blank" rel="noopener noreferrer">${safe(copy.github)}</a>
             </div>
           </details>`).join("");
+        void highlightReleaseNotes(root, signal);
       } catch {
         if (signal.aborted) return;
         meta.innerHTML = `<p>${safe(copy.error)}</p><button type="button" data-retry class="state-layer lt-inset-raised rounded-full px-4 py-2 text-label-large text-primary mt-3 cursor-pointer">${safe(copy.retry)}</button>`;

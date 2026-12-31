@@ -617,7 +617,7 @@ const i18n = {
   import { observeGoogleAccess } from "../../scripts/google-access";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
   import { escapeHtml, formatSize, formatDate as formatReleaseDate, releaseBadgeHtml, fillTemplate as fill, setupDownloadFeedback } from "../../scripts/download-ui";
-  import { formatReleaseNotes } from "../../scripts/release-notes";
+  import { formatReleaseNotes, highlightReleaseNotes } from "../../scripts/release-notes";
   import { normalizeIconSvg } from "../../scripts/icon-svg";
   import downloadIconRaw from "@material-symbols/svg-400/outlined/download.svg?raw";
   import openInNewIconRaw from "@material-symbols/svg-400/outlined/open_in_new.svg?raw";
@@ -1463,6 +1463,7 @@ const i18n = {
             .join("");
         }
         clampNotes();
+        void highlightReleaseNotes(listEl, signal);
         listEl.setAttribute("aria-busy", "false");
         if (focusWasInList) listEl.focus({ preventScroll: true });
 
