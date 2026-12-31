@@ -74,6 +74,8 @@
 
 ## 许可证
 
-[MIT](LICENSE)
+网站源代码采用 [AGPL-3.0-or-later](LICENSE) 许可。
+
+网站文字和图像采用 [CC BY-NC-SA 4.0](LICENSE-content) 许可。服务条款、隐私政策和数据跨境传输告知书仅供查阅，保留所有权利。第三方材料遵循各自的许可声明。
 
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FClosedWHU%2FLuotopia.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FClosedWHU%2FLuotopia?ref=badge_large)
