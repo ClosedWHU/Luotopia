@@ -76,6 +76,29 @@ function forwardableRange(value: string | null): string | null {
 }
 
 /**
+ * Hand the runtime a body of known size. A stream whose length the runtime
+ * cannot measure is always sent chunked, with any Content-Length removed, so
+ * the header set above is dropped unless the body is wrapped in a stream that
+ * declares the exact length. Only Cloudflare's runtime has FixedLengthStream;
+ * elsewhere the plain response stands and the platform does what it can.
+ */
+async function bodyWithKnownLength(upstream: Response, status: number, headers: Headers): Promise<Response> {
+  const length = Number(headers.get("Content-Length"));
+  if (!upstream.body || !Number.isSafeInteger(length) || length < 0) return new Response(upstream.body, { status, headers });
+  try {
+    // @ts-ignore -- a Cloudflare runtime module; other runtimes throw and fall through.
+    const { FixedLengthStream } = await import("cloudflare:streams");
+    const { readable, writable } = new FixedLengthStream(length);
+    // Not awaited: the response pulls the readable side, which drives the pipe.
+    // A body shorter or longer than declared errors the stream, as it should.
+    upstream.body.pipeTo(writable).catch(() => {});
+    return new Response(readable, { status, headers });
+  } catch {
+    return new Response(upstream.body, { status, headers });
+  }
+}
+
+/**
  * Shared success tail: stream the upstream body with the download headers.
  *
  * A CDN in front of a mirror may re-chunk GET bodies and drop Content-Length
@@ -92,7 +115,7 @@ function assetResponse(
   proxiedFrom: string,
   contentLengthFallback = "",
   partial = false,
-): Response {
+): Promise<Response> {
   const contentType = upstream.headers.get("Content-Type") || contentTypeFallback;
   const range = parseContentRange(upstream.headers.get("Content-Range"));
   const contentLength =
@@ -114,7 +137,7 @@ function assetResponse(
   if (contentLength) headers.set("Content-Length", contentLength);
 
   // Stream body; do not buffer whole file in memory
-  return new Response(upstream.body, { status: partial && range ? 206 : 200, headers });
+  return bodyWithKnownLength(upstream, partial && range ? 206 : 200, headers);
 }
 
 type DownloadContext = {
