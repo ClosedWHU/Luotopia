@@ -17,7 +17,7 @@ import { onRequestGet as coreGet, onRequestHead as coreHead, type DownloadContex
 declare const FixedLengthStream: new (length: number) => { readable: ReadableStream; writable: WritableStream };
 
 function withDeclaredLength(response: Response): Response {
-  const length = Number(response.headers.get("Content-Length"));
+  const length = Number(response.headers.get("Content-Length") ?? NaN);
   if (typeof FixedLengthStream === "undefined" || !response.body || !Number.isSafeInteger(length) || length < 0) {
     return response;
   }

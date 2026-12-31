@@ -122,6 +122,8 @@ export type DownloadContext = {
   request: Request;
   env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_ASSET_MIRROR?: string; GITHUB_MIRROR?: string };
   params: { path?: string | string[] };
+  /** Only the private CLI repository requires authenticated asset requests. */
+  mirrorWithCredential?: boolean;
 };
 
 export async function onRequestGet(context: DownloadContext): Promise<Response> {
@@ -141,7 +143,10 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
   if (mirrorDownloadUrl) {
     // The client's own range goes through so a paused download can resume.
     const clientRange = forwardableRange(context.request.headers.get("Range"));
-    const mirrorHeaders = { "User-Agent": "Luotopia-Homepage-Pages", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+    const mirrorHeaders = {
+      "User-Agent": "Luotopia-Homepage-Pages",
+      ...(token && context.mirrorWithCredential ? { Authorization: `Bearer ${token}` } : {}),
+    };
     try {
       /*
        * MirrorDock sits behind a CDN that re-chunks GET bodies and drops
@@ -159,7 +164,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       } as RequestInit);
       const total = head.ok ? head.headers.get("Content-Length") : null;
       if (total) {
-        const cache = clientRange
+        const cache = clientRange || context.mirrorWithCredential
           ? { cache: "no-store" }
           : { cf: { cacheTtl: GH_ASSET_CACHE_TTL, cacheEverything: true, cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 } } };
         const mirrored = await fetch(head.url || mirrorDownloadUrl, {
@@ -266,10 +271,10 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
     let upstream = assetApi;
     // Fallback to browser_download_url if API asset path fails
     if (!upstream.ok && asset.browser_download_url) {
-      upstream = await fetch(mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name) || asset.browser_download_url, {
+      upstream = await fetch(mirrorDownloadUrl || asset.browser_download_url, {
         headers: {
           "User-Agent": "Luotopia-Homepage-Pages",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(token && context.mirrorWithCredential ? { Authorization: `Bearer ${token}` } : {}),
         },
         redirect: "follow",
         cf: {

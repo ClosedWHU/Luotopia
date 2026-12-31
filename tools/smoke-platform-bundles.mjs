@@ -160,6 +160,7 @@ globalThis.fetch = async (input, init) => {
   // (206 + Content-Range, no Content-Length). The private CLI repository is
   // deliberately absent, as it is on the real mirror.
   if (url.startsWith('https://mirror.test/github/releases/ClosedWHU/Luotopia/')) {
+    if (new Headers(init?.headers ?? {}).has('authorization')) throw new Error('public release assets must be asked for anonymously');
     const payload = [9, 8, 7, 6];
     if (method === 'HEAD') {
       return new Response(null, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(payload.length) } });
@@ -181,6 +182,11 @@ globalThis.fetch = async (input, init) => {
   // so the route must move on to the next source.
   if (url.startsWith('https://headless.test/github/releases/')) {
     return method === 'HEAD' ? new Response(null, { status: 200 }) : new Response('x');
+  }
+  // The private CLI repository through the mirror: only reachable with the token.
+  if (url.startsWith('https://mirror.test/github/releases/ClosedWHU/Luotopia-CLI/')) {
+    if (new Headers(init?.headers ?? {}).get('authorization') !== 'Bearer smoke-private-token') throw new Error('CLI mirror requests must carry the token');
+    return method === 'HEAD' ? new Response(null, { status: 200, headers: { 'Content-Length': '2' } }) : new Response(Uint8Array.of([5, 5]));
   }
   // A healthy gh-proxy-shaped mirror: takes the full GitHub URL as its path.
   if (url.startsWith('https://mirror.test/https://github.com/')) {
@@ -530,6 +536,24 @@ esa.resetResolvedEnv();
   check('github mirror: a MirrorDock miss on the private CLI repo falls through to GitHub',
     cli.status === 503,
     `status ${cli.status} (no token in this env, so the CLI route must refuse before any upstream)`);
+}
+
+// Credentials reach the mirror only where they are needed: a public release
+// asset is asked for anonymously so the mirror's answer stays cacheable, while
+// the private CLI repository is asked for with the token.
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_TOKEN: 'smoke-private-token', GITHUB_MIRROR: 'https://mirror.test' };
+esa.resetResolvedEnv();
+{
+  const { response } = await driveDownload();
+  check('github mirror: public assets are asked for anonymously even when a token is configured',
+    response.status === 200 && response.headers.get('x-proxied-from') === 'mirror.test',
+    `status ${response.status} proxied ${response.headers.get('x-proxied-from')}`);
+  const cli = await esa.default.fetch(
+    new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
+  );
+  check('github mirror: the CLI route reaches the private repository through the mirror with the token',
+    cli.status === 200 && cli.headers.get('x-proxied-from') === 'mirror.test' && cli.headers.get('content-length') === '2',
+    `status ${cli.status} proxied ${cli.headers.get('x-proxied-from')}`);
 }
 
 // A HEAD that reveals no size gives the client nothing to show progress against:
