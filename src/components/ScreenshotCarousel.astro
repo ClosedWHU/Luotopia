@@ -2,6 +2,7 @@
 import "@closedwhu/luotopia-tokens/marketing-carousel.css";
 import { resolveLocale, useTranslations } from "../i18n/ui";
 import ImageLightbox from "./ImageLightbox.astro";
+import Icon from "./Icon.astro";
 
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -62,6 +63,7 @@ const i18n = {
   aria-roledescription={t("carousel.roleDescription")}
   aria-label={t("carousel.label")}
   data-carousel-root
+  data-form="phone"
   data-i18n-pause={i18n.pause}
   data-i18n-play={i18n.play}
   data-i18n-announce-range={i18n.announceRange}
@@ -79,6 +81,14 @@ const i18n = {
    data-shot-origin={screenshotOrigin}
    data-shot-version={screenshotVersion}
    >
+  <noscript>
+    <style is:inline>
+      [data-carousel-root] .lt-carousel-viewport { overflow-x: auto; }
+      [data-carousel-root] .lt-form-toolbar,
+      [data-carousel-root] .lt-carousel-controls,
+      [data-carousel-root] .lt-carousel-viewport .lt-arrow { display: none; }
+    </style>
+  </noscript>
   <div class="lt-form-toolbar flex items-center justify-center gap-2 px-4 pt-4 pb-3" data-carousel-form-controls>
     <div class="lt-form-switcher flex items-center gap-1 rounded-full lt-inset-raised p-1">
       <button class="lt-form-toggle state-layer rounded-full px-3 py-1.5 text-label-small" type="button" data-form="phone">
@@ -128,6 +138,10 @@ const i18n = {
             />
             <span class="lt-shot-loading" aria-hidden="true">
               <span class="lt-shot-spinner"></span>
+            </span>
+            <span hidden data-shot-error class="absolute top-1/2 left-0 w-full -translate-y-1/2 px-3 text-center text-label-large text-primary">
+              <Icon name="broken_image" />
+              <span class="underline">{t("carousel.enlarge", { name: slide.label })}</span>
             </span>
             </a>
           <figcaption class="lt-shot-caption px-3 py-2 text-center text-label-large text-on-surface">
@@ -188,6 +202,7 @@ const i18n = {
 
 <script>
   import { onPageSetup } from "../scripts/page-lifecycle";
+  import { onMediaChange } from "../scripts/media-query";
 
   onPageSetup((signal) => {
     const track = document.getElementById("carousel-track");
@@ -249,21 +264,22 @@ const i18n = {
       },
     };
 
-    function markImageLoaded(image: HTMLImageElement, loaded: boolean) {
+    function syncImage(image: HTMLImageElement, state: "loading" | "loaded" | "error") {
       const shot = image.closest<HTMLElement>(".lt-shot");
-      image.dataset.loaded = String(loaded);
-      shot?.setAttribute("data-loading", String(!loaded));
-      if (loaded) shot?.removeAttribute("data-load-error");
+      if (!shot) return;
+      const failed = state === "error";
+      image.dataset.loaded = String(state === "loaded");
+      shot.dataset.loading = String(state === "loading");
+      if (failed) shot.dataset.loadError = "true";
+      else delete shot.dataset.loadError;
+      const feedback = shot.querySelector<HTMLElement>("[data-shot-error]");
+      if (feedback) feedback.hidden = !failed;
     }
 
     track.querySelectorAll<HTMLImageElement>("img[data-shot-name]").forEach((image) => {
-      image.addEventListener("load", () => markImageLoaded(image, true), { signal });
-      image.addEventListener("error", () => {
-        markImageLoaded(image, false);
-        image.closest<HTMLElement>(".lt-shot")?.setAttribute("data-load-error", "true");
-      }, { signal });
-      if (image.complete && image.naturalWidth > 0) markImageLoaded(image, true);
-      else markImageLoaded(image, false);
+      image.addEventListener("load", () => syncImage(image, "loaded"), { signal });
+      image.addEventListener("error", () => syncImage(image, "error"), { signal });
+      syncImage(image, !image.complete ? "loading" : image.naturalWidth ? "loaded" : "error");
     });
 
     let selectedTheme = "auto";
@@ -305,7 +321,7 @@ const i18n = {
          if (!name) return;
           const source = `${origin}/screenshots/${locale}/${theme}/${selectedForm}/${name}.webp?v=${encodeURIComponent(version)}`;
           if (image.getAttribute("src") !== source) {
-            markImageLoaded(image, false);
+            syncImage(image, "loading");
             image.src = source;
           }
           const link = image.closest<HTMLAnchorElement>("[data-shot-open]");
@@ -410,7 +426,6 @@ const i18n = {
     function update() {
       const cols = getCols();
       if (container && root) {
-        root.style.setProperty("--carousel-width", `${container.clientWidth}px`);
         root.style.setProperty("--phone-cols", String(cols));
         const chromeHeight = root.clientHeight - container.clientHeight;
         const captionHeight = Math.max(...Array.from(track.querySelectorAll("figcaption"))
@@ -605,7 +620,11 @@ const i18n = {
     pauseBtn?.addEventListener("click", () => setPaused(!userPaused), { signal });
 
     track.querySelectorAll<HTMLAnchorElement>("[data-shot-open]").forEach((link) => {
-      link.addEventListener("click", () => setPaused(true), { signal });
+      link.addEventListener("click", (event) => {
+        setPaused(true);
+        // Let the browser open the original URL instead of a broken lightbox.
+        if (link.closest('[data-load-error="true"]')) event.stopImmediatePropagation();
+      }, { signal, capture: true });
     });
 
     window.addEventListener("resize", () => {
@@ -643,14 +662,7 @@ const i18n = {
       else startAutoplay();
     }, { signal });
 
-    // Guarded for engines whose MediaQueryList is not an EventTarget; there
-    // the live read inside startAutoplay still applies on every (re)start.
-    if (typeof motionQuery.addEventListener === "function") {
-      motionQuery.addEventListener("change", () => {
-        if (motionQuery.matches) stopAutoplay();
-        else startAutoplay();
-      }, { signal });
-    }
+    onMediaChange(motionQuery, startAutoplay, signal);
 
     // Scrolled past the carousel, there is nothing to animate. Also what makes
     // the `lazy` images safe: a slide only auto-advances while on screen.

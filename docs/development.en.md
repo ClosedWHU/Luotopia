@@ -175,6 +175,8 @@ CSS needs no JS) plus the reveal failsafe and `<noscript>` in `<head>`.
 
 ## Design system
 
+`@closedwhu/luotopia-webkit/marketing` handles tab keys, grouped drawers, height transitions, image zoom and focus restoration. Pass the current `onPageSetup` signal to each controller. The site supplies image links, translated labels and the Lenis instance. A URL fragment takes priority over device detection when selecting a tab. Changes to reduced motion switch the scrolling mode once the menu or dialog releases its scroll lock.
+
 `src/styles/global.css` imports `@closedwhu/luotopia-tokens/marketing-tailwind.css` for both the website and its documentation. Maintain the two style layers in `packages/tokens/src/marketing*.css` and the Astro components in `packages/webkit/marketing` in Luotopia-WebKit. Routes, translations, brand assets, WebGL mounting and `onPageSetup` live here. Auth and Web have a separate product theme.
 
 1. Raw `--lt-*` values in `:root` / `:root.dark` — always emitted, never

@@ -604,15 +604,10 @@ const i18n = {
   .lt-dl-more[aria-expanded="true"] .lt-dl-caret {
     transform: rotate(180deg);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lt-dl-caret {
-      transition: none;
-    }
-  }
 </style>
 
 <script>
+  import { createHeightAnimator, setupDrawerGroup } from "@closedwhu/luotopia-webkit/marketing";
   import { onPageSetup } from "../../scripts/page-lifecycle";
   import { observeGoogleAccess } from "../../scripts/google-access";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
@@ -1271,79 +1266,7 @@ const i18n = {
       return out;
     }
 
-    /*
-     * Height animation, shared by both disclosures on this page.
-     *
-     * One end state is always "the element's natural height", which is not an
-     * interpolatable `max-height` value: `interpolate-size: allow-keywords` is
-     * Chrome 129+ and animating `grid-template-rows: 0fr → 1fr` is 107+, against
-     * this bundle's 66 floor. So both ends are measured in pixels and an inline
-     * `max-height` transitions between them, after which the inline styles are
-     * dropped and the element returns to its own height — which is also what
-     * keeps a settled drawer correct when its content reflows later (a font
-     * swap, a rotation, a narrower window).
-     *
-     * `fromPx` is passed in rather than measured here because the caller has
-     * usually just flipped the state that decides the height: by the time this
-     * runs the box is already at its new natural size, so measuring would report
-     * the end state as the start state and the animation away.
-     *
-     * The completion signal is a timer, not `transitionend`. That event does not
-     * fire when a transition is superseded, when reduced motion drops it, or
-     * when the element leaves the document — every changelog page turn replaces
-     * the list's innerHTML — and the drawer handoff below needs the callback to
-     * actually run.
-     *
-     * A second call on the same element supersedes the first: a mid-flight click
-     * starts from wherever the height currently is, and the superseded callback
-     * is dropped rather than run, because it described a state nobody wants any
-     * more (an interrupted close must not still set `open = false`).
-     */
-    const HEIGHT_MS = 280;
-    const HEIGHT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-    const heightAnims = new Map();
-    const reducedMotion = window.matchMedia
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
-
-    /**
-     * @param el the element to animate — it must carry no padding of its own,
-     *   since a border-box `max-height: 0` cannot squeeze padding away
-     * @param fromPx the height it is on screen at right now
-     * @param toPx the target height, or null for its natural height
-     * @param onDone runs once el has settled, whether it animated or not
-     */
-    function animateHeight(el, fromPx, toPx, onDone) {
-      const pending = heightAnims.get(el);
-      if (pending) window.clearTimeout(pending);
-      heightAnims.delete(el);
-
-      const settle = () => {
-        const timer = heightAnims.get(el);
-        if (timer) window.clearTimeout(timer);
-        heightAnims.delete(el);
-        el.style.transition = "";
-        el.style.maxHeight = "";
-        el.style.overflow = "";
-        if (onDone) onDone();
-      };
-
-      const to = toPx === null ? el.scrollHeight : toPx;
-      if ((reducedMotion && reducedMotion.matches) || Math.abs(to - fromPx) < 1) {
-        settle();
-        return;
-      }
-
-      el.style.overflow = "hidden";
-      el.style.transition = "none";
-      el.style.maxHeight = fromPx + "px";
-      // Commit the start value before arming the transition, or both writes land
-      // in the same style recalculation and there is nothing to animate.
-      void el.offsetHeight;
-      el.style.transition = "max-height " + HEIGHT_MS + "ms " + HEIGHT_EASE;
-      el.style.maxHeight = to + "px";
-      heightAnims.set(el, window.setTimeout(settle, HEIGHT_MS + 60));
-    }
+    const animateHeight = createHeightAnimator(signal);
 
     /*
      * Clamping the release notes.
@@ -1535,81 +1458,8 @@ const i18n = {
       }, { signal });
     }
 
-    /*
-     * The drawers, animated.
-     *
-     * `<details>` still does the disclosure on its own with JS off. With JS on
-     * the summary's click is taken over, because the body has to be rendered
-     * before it can be measured and native `open` offers no such window — a
-     * closed drawer renders no body at all. `preventDefault()` is what stops the
-     * browser flipping `open` underneath the animation, and it stops the `toggle`
-     * event with it, so the group's exclusivity is driven from here instead of
-     * from a second listener that would race the animation.
-     *
-     * Exclusivity is the one thing `<details>` cannot do on this site's Chrome 66
-     * floor, since `name`-grouped accordions are 120+. The two cards are two
-     * groups, so an install note and a package manager stay readable side by
-     * side, and within a group the handoff is sequential: the drawer that was
-     * clicked finishes opening before the one it replaces starts closing, so the
-     * page never moves twice at once under the cursor.
-     */
-    function closeDrawer(drawer) {
-      const body = drawer.querySelector(".lt-dl-drawer-body");
-      if (!body) {
-        drawer.open = false;
-        return;
-      }
-      // `open` stays set until the body has finished collapsing: unsetting it
-      // first would remove the very element being measured.
-      animateHeight(body, body.getBoundingClientRect().height, 0, () => {
-        drawer.open = false;
-      });
-    }
-
     document.querySelectorAll("[data-drawer-group]").forEach((group) => {
-      /*
-       * The drawer this group is showing: the one the visitor last clicked, which
-       * is not necessarily the one whose animation just finished. The handoff
-       * closes everything except *this*, and the difference only shows up when a
-       * second click lands while the first drawer is still opening — keying the
-       * handoff to the drawer that opened lets the first one's callback close the
-       * second one, which is the one the visitor actually asked for.
-       */
-      let current = group.querySelector("details.lt-dl-drawer[open]");
-
-      const closeOthers = () => {
-        group.querySelectorAll("details.lt-dl-drawer[open]").forEach((other) => {
-          if (other !== current) closeDrawer(other);
-        });
-      };
-
-      const open = (drawer) => {
-        current = drawer;
-        drawer.open = true;
-        const body = drawer.querySelector(".lt-dl-drawer-body");
-        if (!body) {
-          closeOthers();
-          return;
-        }
-        animateHeight(body, 0, null, closeOthers);
-      };
-
-      group.addEventListener("click", (ev) => {
-        const head =
-          ev.target && ev.target.closest
-            ? ev.target.closest("summary.lt-dl-drawer-head")
-            : null;
-        if (!head || !group.contains(head)) return;
-        const drawer = head.closest("details.lt-dl-drawer");
-        if (!drawer) return;
-        ev.preventDefault();
-        if (drawer.open) {
-          if (current === drawer) current = null;
-          closeDrawer(drawer);
-        } else {
-          open(drawer);
-        }
-      }, { signal });
+      setupDrawerGroup(group, animateHeight, signal);
     });
 
     prevBtn?.addEventListener("click", () => {
@@ -1627,10 +1477,5 @@ const i18n = {
       if (assets) paintAssets(assets, cardAssetsHtml("android", androidInstallers || [], storeCtaHtml(card)));
     });
     loadChangelog(1);
-
-    return () => {
-      heightAnims.forEach((timer) => window.clearTimeout(timer));
-      heightAnims.clear();
-    };
   });
 </script>
