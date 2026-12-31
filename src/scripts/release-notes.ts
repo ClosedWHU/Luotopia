@@ -34,7 +34,26 @@ export function formatReleaseNotes(body: string, noNotes: string): string {
     html.push(`<blockquote class="my-2 border-l-2 border-outline-variant pl-3">${inner}</blockquote>`);
     quoteLines = [];
   };
-  for (const raw of escapeHtml(body).split(/\r?\n/)) {
+  const lines = escapeHtml(body).split(/\r\n?|\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    // Consume a fenced block before trimming or interpreting any Markdown.
+    const fence = raw.match(/^( {0,3})(`{3,}|~{3,})(.*)$/);
+    if (fence && !(fence[2][0] === "`" && fence[3].includes("`"))) {
+      closeList();
+      closeQuote();
+      const indent = new RegExp(`^ {0,${fence[1].length}}`);
+      const marker = fence[2];
+      const code: string[] = [];
+      while (++i < lines.length) {
+        const end = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);
+        if (end && end[1].startsWith(marker)) break;
+        code.push(lines[i].replace(indent, ""));
+      }
+      const text = code.join("\n") + (code.length && i < lines.length ? "\n" : "");
+      html.push(`<pre class="lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface" data-lenis-prevent-horizontal><code>${text}</code></pre>`);
+      continue;
+    }
     const line = raw.replace(/\s+$/, "");
     const quote = line.match(/^\s*&gt;\s?(.*)$/);
     if (quote) {

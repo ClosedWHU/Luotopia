@@ -1,0 +1,20 @@
+---
+import { Code } from "astro:components";
+
+interface Props {
+  code: string;
+  lang: "bash" | "powershell" | "python";
+  class?: string;
+}
+
+const { code, lang, class: extra } = Astro.props;
+---
+
+<Code
+  {code}
+  {lang}
+  themes={{ light: "github-light", dark: "github-dark" }}
+  defaultColor={false}
+  class:list={["lt-download-code overflow-x-auto text-body-small", extra]}
+  data-lenis-prevent-horizontal
+/>

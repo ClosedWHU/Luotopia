@@ -30,6 +30,11 @@ a[download][aria-busy="true"] > svg { display: none; }
 
 @keyframes lt-download-spin { to { transform: rotate(360deg); } }
 
+.lt-release-notes {
+  overflow-wrap: anywhere;
+}
+
+/* Shiki supplies both palettes. The page's theme chooses the token colours. */
 .lt-download-code span {
   color: var(--shiki-light);
 }
