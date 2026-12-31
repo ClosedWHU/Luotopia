@@ -1,5 +1,6 @@
 ---
 import { Code } from "astro:components";
+import { commandThemes } from "../scripts/command-themes";
 
 interface Props {
   code: string;
@@ -13,7 +14,7 @@ const { code, lang, class: extra } = Astro.props;
 <Code
   {code}
   {lang}
-  themes={{ light: "github-light", dark: "github-dark" }}
+  themes={commandThemes}
   defaultColor={false}
   class:list={["lt-download-code overflow-x-auto text-body-small", extra]}
   data-lenis-prevent-horizontal

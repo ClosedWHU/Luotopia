@@ -1,6 +1,26 @@
 /** Small, HTML-escaped Markdown renderer shared by the App and CLI releases. */
 import { escapeHtml } from "./download-ui";
 
+function fenceLanguage(info: string) {
+  switch (info.trim().split(/\s+/, 1)[0].toLowerCase()) {
+    case "sh": case "bash": case "shell": case "zsh": case "shellscript": return "shellscript";
+    case "powershell": case "pwsh": return "powershell";
+    case "py": case "python": return "python";
+    case "json": return "json";
+  }
+}
+
+export async function highlightReleaseNotes(root: HTMLElement, signal: AbortSignal) {
+  const blocks = root.querySelectorAll<HTMLElement>(".lt-release-notes pre[data-language] > code");
+  if (!blocks.length) return;
+  try {
+    const { highlight } = await import("./release-highlight");
+    await Promise.all(Array.from(blocks, block => highlight(block, signal)));
+  } catch {
+    // Optional enhancement. Keep the escaped source if a chunk or WASM cannot load.
+  }
+}
+
 function formatInline(value: string): string {
   return value
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, text, url) =>
@@ -51,7 +71,8 @@ export function formatReleaseNotes(body: string, noNotes: string): string {
         code.push(lines[i].replace(indent, ""));
       }
       const text = code.join("\n") + (code.length && i < lines.length ? "\n" : "");
-      html.push(`<pre class="lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface" data-lenis-prevent-horizontal><code>${text}</code></pre>`);
+      const lang = fenceLanguage(fence[3]);
+      html.push(`<pre class="lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface" data-lenis-prevent-horizontal${lang ? ` data-language="${lang}"` : ""}><code>${text}</code></pre>`);
       continue;
     }
     const line = raw.replace(/\s+$/, "");
