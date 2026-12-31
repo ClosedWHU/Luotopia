@@ -16,6 +16,7 @@ const { id, label, deviceLabel, tabs } = Astro.props;
 <Tabs {id} {label} {deviceLabel} {tabs} {Icon} />
 
 <script>
+  import { setupTabs } from "@closedwhu/luotopia-webkit/marketing";
   import { onPageSetup } from "../scripts/page-lifecycle";
   import { detectDevicePlatform } from "../scripts/device-platform";
 
@@ -25,34 +26,8 @@ const { id, label, deviceLabel, tabs } = Astro.props;
       const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[role=tab]"));
       const detected = tabs.find((tab) => device && tab.dataset.devices?.split(" ").includes(device));
       const fromHash = tabs.find((tab) => tab.dataset.tab === location.hash.slice(1));
-      const select = (selected: HTMLButtonElement, focus: boolean) => {
-        tabs.forEach((tab) => {
-          const active = tab === selected;
-          tab.setAttribute("aria-selected", String(active));
-          tab.tabIndex = active ? 0 : -1;
-          tab.classList.toggle("lt-inset-raised", active);
-          tab.classList.toggle("text-primary", active);
-          tab.classList.toggle("bg-transparent", !active);
-          tab.classList.toggle("text-on-surface-variant", !active);
-          document.getElementById(tab.getAttribute("aria-controls")!)!.hidden = !active;
-        });
-        if (focus) selected.focus({ preventScroll: true });
-      };
       detected?.querySelector("[data-device]")?.classList.remove("hidden");
-      select(fromHash || detected || tabs[0], false);
-      tabs.forEach((tab, index) => {
-        tab.addEventListener("click", () => select(tab, false), { signal });
-        tab.addEventListener("keydown", (event) => {
-          let next: number;
-          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-          else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
-          else if (event.key === "Home") next = 0;
-          else if (event.key === "End") next = tabs.length - 1;
-          else return;
-          event.preventDefault();
-          select(tabs[next], true);
-        }, { signal });
-      });
+      setupTabs(root, fromHash ?? detected, signal);
     });
   });
 </script>

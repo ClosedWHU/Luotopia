@@ -52,9 +52,12 @@ astro dev stop
 
 App 与 CLI 下载页共用 `src/components/PlatformTabs.astro`：传入系统列表、每项对应的
 设备类型与本地化文案；面板的 `id` 为 `<组件 id>-panel-<系统 id>`，
-`aria-labelledby` 为 `<组件 id>-tab-<系统 id>`。组件统一处理系统识别、URL hash
-优先选择、键盘导航与页面切换清理。设备识别在 `src/scripts/device-platform.ts`，
-主下载链接共用 `src/styles/download.css` 的 `.lt-download-action` 样式。
+`aria-labelledby` 为 `<组件 id>-tab-<系统 id>`。初始选择优先使用 URL hash，
+其次使用 `src/scripts/device-platform.ts` 识别的系统。主下载链接共用营销样式 `.lt-download-action`。
+
+`@closedwhu/luotopia-webkit/marketing` 提供标签键盘导航、抽屉分组和高度动画、灯箱缩放及焦点恢复。
+官网通过 `onPageSetup` 传入当前页面的 `AbortSignal`，提供图片链接、文案和 Lenis 实例。
+切换减少动态效果偏好时，等待菜单和灯箱释放滚动锁后再切换滚动方式。
 
 架构选择器由 `src/scripts/architecture-picker.ts` 统一渲染与绑定，替换下载列表后会
 恢复键盘焦点。两页的转义、文件大小、日期、版本徽章和模板替换共用

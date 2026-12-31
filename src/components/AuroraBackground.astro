@@ -5,6 +5,8 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
 <AuroraBackground />
 
 <script>
+  import { onMediaChange } from "../scripts/media-query";
+
   // Bundled (no `is:inline` / `define:vars`) so Vite can resolve the bare
   // specifier; the import is dynamic so the shader library lands in its own
   // chunk and stays off the critical path.
@@ -65,7 +67,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
   const host = document.querySelector("[data-lt-aurora-field]");
 
   if (host) {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     /*
      * A phone gets one static frame, not the ticker. The loop below draws at
      * up to 20 Hz while the tab is visible, and every draw invalidates the
@@ -78,8 +80,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
      * "spend cycles on decoration?". This is the trade the /brand scenes make
      * through `makeLoopGate`, applied to the one loop that had no gate at all.
      */
-    const staticFrame =
-      reduceMotion ||
+    const savePower =
       (window.matchMedia
         ? window.matchMedia("(pointer: coarse)").matches
         : false) ||
@@ -116,6 +117,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
           }
         }
 
+        let frameValue = savePower || motion.matches ? 4200 : 0;
         let mount;
         try {
           mount = new ShaderMount(
@@ -158,7 +160,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
              * becomes a manual single-frame draw.
              */
             0,
-            staticFrame ? 4200 : 0,
+            frameValue,
             // This is a soft color field, not text or line art. The library's
             // minimum ratio is NOT a cap: it still follows devicePixelRatio.
             // Bound actual shader work on retina phones and desktop displays;
@@ -188,8 +190,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
          * is reset whenever the loop restarts, so returning to a foreground tab
          * resumes in place instead of jumping by however long it was hidden.
          */
-        if (!staticFrame) {
-          let frameValue = 0;
+        if (!savePower) {
           let lastDraw = 0;
           let rafId = 0;
           let lastScroll = -Infinity;
@@ -234,12 +235,13 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
           // theme re-tint on the first in-site click. Same exemption as the
           // module-level bindings in BaseLayout and Navbar, which say so in
           // comments; this one now does too.
-          document.addEventListener("visibilitychange", () => {
-            if (document.hidden) stop();
+          const refresh = () => {
+            if (document.hidden || motion.matches) stop();
             else start();
-          });
-
-          start();
+          };
+          document.addEventListener("visibilitychange", refresh);
+          onMediaChange(motion, refresh);
+          refresh();
         }
 
         // Re-tint on theme flip; `.dark` on <html> is the only input.

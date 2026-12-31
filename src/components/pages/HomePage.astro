@@ -115,6 +115,7 @@ const heroSrPrefix = t("home.hero.srPrefix");
 
 <script>
   import { onPageSetup } from "../../scripts/page-lifecycle";
+  import { onMediaChange } from "../../scripts/media-query";
 
   onPageSetup((signal) => {
     const promoLink = document.querySelector<HTMLAnchorElement>('a[href="#promo"]');
@@ -136,10 +137,6 @@ const heroSrPrefix = t("home.hero.srPrefix");
     const words = Array.from(rotator.querySelectorAll<HTMLElement>(".lt-word"));
     if (words.length <= 1) return;
 
-    // Read live, not snapshotted: an OS reduced-motion flip mid-session has to
-    // stop (or restart) the cycle — the same contract the friend-link dialog's
-    // close timing keeps. The typeof guard covers engines whose MediaQueryList
-    // is not an EventTarget; there the old snapshot behaviour remains.
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const HOLD = 2600;
@@ -187,9 +184,7 @@ const heroSrPrefix = t("home.hero.srPrefix");
 
     refresh();
     document.addEventListener("visibilitychange", refresh, { signal });
-    if (typeof motion.addEventListener === "function") {
-      motion.addEventListener("change", refresh, { signal });
-    }
+    onMediaChange(motion, refresh, signal);
 
     signal.addEventListener("abort", () => {
       stop();

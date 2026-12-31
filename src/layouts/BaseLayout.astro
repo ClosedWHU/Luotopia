@@ -247,6 +247,7 @@
   import Lenis from "lenis";
   import { setupGlassLight, setupReveals } from "@closedwhu/luotopia-webkit/marketing";
   import { onPageSetup } from "../scripts/page-lifecycle";
+  import { onMediaChange } from "../scripts/media-query";
 
   type BeforeSwapEvent = Event & { newDocument?: Document };
 
@@ -263,10 +264,25 @@
    * navigation, so Lenis is created once and deliberately survives swaps. The
    * router restores scroll natively; Lenis only has to resynchronize.
    */
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let lenis: Lenis | undefined;
-  if (!reduceMotion) {
+  const scrollWindow = window as unknown as { ltLenis?: Lenis };
+  const unlockObserver = new MutationObserver(syncScroll);
+  function syncScroll() {
+    unlockObserver.disconnect();
+    if (motion.matches === !lenis) return;
+    // The sheet and dialogs must release the same scroll owner they locked.
+    const root = document.documentElement;
+    if (lenis?.isStopped || root.style.overflow === "hidden") {
+      unlockObserver.observe(root, { attributeFilter: ["class", "style"] });
+      return;
+    }
+    if (motion.matches) {
+      lenis?.destroy();
+      scrollWindow.ltLenis = lenis = undefined;
+      return;
+    }
     /*
      * `lerp` mode, not `duration`. Duration+easing runs every wheel tick as a
      * full timed animation that the next tick retargets — at 1.1s with an
@@ -285,14 +301,15 @@
      * still keeps scrolling on the main thread. Not mounting at all hands
      * reduced-motion users the compositor-driven native scroll instead.
      */
-    lenis = new Lenis({
+    scrollWindow.ltLenis = lenis = new Lenis({
       lerp: 0.11,
       autoRaf: true,
       anchors: true,
       stopInertiaOnNavigate: true,
     });
   }
-  (window as unknown as { ltLenis?: Lenis }).ltLenis = lenis;
+  onMediaChange(motion, syncScroll);
+  syncScroll();
 
   function preserveRootState(event: Event) {
     const nextRoot = (event as BeforeSwapEvent).newDocument?.documentElement;
@@ -317,14 +334,33 @@
   document.addEventListener("astro:after-swap", () => {
     lenis?.resize();
     lenis?.start();
+    syncScroll();
   });
 
   onPageSetup(setupGlassLight);
 
-  onPageSetup(() => {
+  onPageSetup((signal) => {
     lenis?.resize();
     (window as unknown as { __ltRevealsOwned?: boolean }).__ltRevealsOwned = true;
     clearTimeout((window as unknown as { __ltRevealsFallback?: number }).__ltRevealsFallback);
-    return setupReveals(reduceMotion);
+    let pending: HTMLElement[] = [];
+    let dispose: (() => void) | undefined;
+    function refreshReveals() {
+      dispose?.();
+      if (motion.matches) {
+        pending = Array.from(document.querySelectorAll<HTMLElement>(".lt-reveal, .lt-reveal-lift"))
+          .filter((el) => el.dataset.revealed !== "true");
+      } else {
+        // Only re-arm upcoming content. Never hide a visible heading on resume.
+        for (const el of pending) {
+          if (el.getBoundingClientRect().top >= window.innerHeight) delete el.dataset.revealed;
+        }
+        pending = [];
+      }
+      dispose = setupReveals(motion.matches);
+    }
+    onMediaChange(motion, refreshReveals, signal);
+    refreshReveals();
+    return () => dispose?.();
   });
 </script>

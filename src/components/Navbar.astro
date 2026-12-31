@@ -295,6 +295,7 @@ const persistName = `lt-navbar-${locale}`;
 
 <script>
   import { onBeforeNavigation, onPageSetup } from "../scripts/page-lifecycle";
+  import { onMediaChange } from "../scripts/media-query";
 
   /** The cookie `functions/_middleware.ts` reads to stand down auto-detection. */
   const LANG_COOKIE = "luotopia_lang";
@@ -408,12 +409,14 @@ const persistName = `lt-navbar-${locale}`;
     if (panel && panel.open) panel.open = false;
   });
 
+  let previousOverflow: string | undefined;
+
   /** Shared with the handler above, so it has to live at module scope. */
   function setSheetOpen(open: boolean) {
     const sheet = document.getElementById("mobile-menu");
     const btn = document.getElementById("mobile-menu-btn");
     const bar = document.getElementById("lt-navbar");
-    if (!sheet || !btn) return;
+    if (!sheet || !btn || sheet.dataset.open === String(open)) return;
     sheet.dataset.open = String(open);
     btn.setAttribute("aria-expanded", String(open));
     // Drives the bar's glass as well as the sheet's — see data-menu-open above.
@@ -421,8 +424,16 @@ const persistName = `lt-navbar-${locale}`;
     // Lenis owns the scroll position, so `body { overflow: hidden }` alone would
     // not stop the page drifting behind an open sheet.
     const lenis = (window as unknown as { ltLenis?: { stop(): void; start(): void } }).ltLenis;
-    if (open) lenis?.stop();
-    else lenis?.start();
+    if (open) {
+      if (lenis) lenis.stop();
+      else {
+        previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+      }
+    } else if (previousOverflow !== undefined) {
+      document.documentElement.style.overflow = previousOverflow;
+      previousOverflow = undefined;
+    } else lenis?.start();
 
     /*
      * Focus follows the sheet. The sheet covers the page at ~96% opacity, so
@@ -569,9 +580,10 @@ const persistName = `lt-navbar-${locale}`;
       );
       // Crossing into the desktop breakpoint hides the trigger, so the sheet would
       // otherwise stay open with nothing on screen to close it.
-      window
-        .matchMedia("(min-width: 1024px)")
-        .addEventListener("change", (e) => { if (e.matches && isOpen()) setSheetOpen(false); }, { signal });
+      const desktop = window.matchMedia("(min-width: 64rem)");
+      onMediaChange(desktop, () => {
+        if (desktop.matches && isOpen()) setSheetOpen(false);
+      }, signal);
     }
 
     // Escape dismisses both, and lives outside the guard above so the language
