@@ -82,6 +82,8 @@ environment variables and domain setup are in
 
 ## License
 
-[MIT](LICENSE)
+The website source code is licensed under [AGPL-3.0-or-later](LICENSE).
+
+Website text and graphics are licensed under [CC BY-NC-SA 4.0](LICENSE-content). All rights are reserved for the Terms of Service, Privacy Policy, and Cross-border Data Transfer Notice. Third-party materials retain their respective licenses.
 
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FClosedWHU%2FLuotopia.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FClosedWHU%2FLuotopia?ref=badge_large)
