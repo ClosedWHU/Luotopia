@@ -122,16 +122,22 @@ test('MirrorDock is used for the release API when configured', async (t) => {
   assert.equal(globalThis.fetch.mock.callCount(), 1);
 });
 
-test('MirrorDock release downloads stream directly without resolving the GitHub API', async (t) => {
+test('MirrorDock release downloads stream without resolving the GitHub API', async (t) => {
   const saved = globalThis.fetch;
   t.after(() => { globalThis.fetch = saved; });
-  globalThis.fetch = mock.fn(async (input) => {
+  const methods = [];
+  globalThis.fetch = mock.fn(async (input, init) => {
     assert.equal(String(input), `https://mirrors.tsinbei.cn/github/releases/ClosedWHU/Luotopia/releases/download/v1.5.0%2B21/${hapName}`);
+    methods.push(init?.method ?? 'GET');
+    // Behind its CDN only a HEAD carries the size; the GET body arrives without one.
+    if (init?.method === 'HEAD') return new Response(null, { status: 200, headers: { 'Content-Length': '3' } });
     return new Response(new Uint8Array([72, 65, 80]), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
   });
   const response = await download({ ...context(`/api/releases/download/v1.5.0%2B21/${hapName}`, { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn' }),
     params: { path: ['v1.5.0+21', hapName] } });
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Length'), '3');
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([72, 65, 80]));
-  assert.equal(globalThis.fetch.mock.callCount(), 1);
+  assert.deepEqual(methods, ['HEAD', 'GET']);
+  assert.equal(globalThis.fetch.mock.callCount(), 2);
 });

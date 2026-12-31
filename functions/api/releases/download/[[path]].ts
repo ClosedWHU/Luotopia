@@ -80,10 +80,9 @@ function forwardableRange(value: string | null): string | null {
  *
  * A CDN in front of a mirror may re-chunk GET bodies and drop Content-Length
  * (ESA does), which leaves a client with no total to show progress against.
- * When the upstream answered a range, Content-Range still carries the size and
- * stands in for the missing length. `partial` exposes that 206 to a client that
- * asked for a range; the route's own open-ended probe is presented as the full
- * 200 it actually is.
+ * `contentLengthFallback` is the size learned from a HEAD of the same asset
+ * and stands in for the missing length. `partial` exposes an upstream 206 to
+ * a client that asked for a range, with its Content-Range and range length.
  */
 function assetResponse(
   upstream: Response,
@@ -139,36 +138,40 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
 
   const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
   if (mirrorDownloadUrl) {
-    // The client's own range goes through so a paused download can resume;
-    // otherwise an open-ended range is asked for, because MirrorDock sits
-    // behind a CDN that re-chunks plain GET bodies and drops Content-Length,
-    // while a 206 keeps the size in Content-Range.
+    // The client's own range goes through so a paused download can resume.
     const clientRange = forwardableRange(context.request.headers.get("Range"));
+    const mirrorHeaders = { "User-Agent": "Luotopia-Homepage-Pages", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
     try {
-      const mirrored = await fetch(mirrorDownloadUrl, {
-        headers: {
-          "User-Agent": "Luotopia-Homepage-Pages",
-          Range: clientRange ?? "bytes=0-",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+      /*
+       * MirrorDock sits behind a CDN that re-chunks GET bodies and drops
+       * Content-Length, and the edge cache in front of the stream serves a range
+       * from the cached object as a plain 200, so neither hop can tell the
+       * client how large the file is. A HEAD reaches MirrorDock uncached and
+       * does carry the length; the bytes then stream from the cache. A client
+       * range bypasses the cache so the CDN answers it with a real 206.
+       */
+      const head = await fetch(mirrorDownloadUrl, {
+        method: "HEAD",
+        headers: mirrorHeaders,
         redirect: "follow",
-        cf: {
-          cacheTtl: GH_ASSET_CACHE_TTL,
-          cacheEverything: true,
-          cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 },
-        },
+        cache: "no-store",
       } as RequestInit);
-      if (mirrored.ok && mirrored.body) {
-        const range = parseContentRange(mirrored.headers.get("Content-Range"));
-        // Only a 206 that spans the whole object may be presented as the full
-        // file; a mirror that caps ranges must fall through instead.
-        const complete = mirrored.status === 200 || (range !== null && range.start === 0 && range.end === range.total - 1);
-        const partial = clientRange !== null && range !== null;
-        if (complete || partial) {
-          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, "", partial);
+      const total = head.ok ? head.headers.get("Content-Length") : null;
+      if (total) {
+        const cache = clientRange
+          ? { cache: "no-store" }
+          : { cf: { cacheTtl: GH_ASSET_CACHE_TTL, cacheEverything: true, cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 } } };
+        const mirrored = await fetch(head.url || mirrorDownloadUrl, {
+          headers: { ...mirrorHeaders, ...(clientRange ? { Range: clientRange } : {}) },
+          redirect: "follow",
+          ...cache,
+        } as RequestInit);
+        if (mirrored.ok && mirrored.body) {
+          const range = parseContentRange(mirrored.headers.get("Content-Range"));
+          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, total, clientRange !== null && range !== null);
         }
+        await mirrored.body?.cancel();
       }
-      await mirrored.body?.cancel();
     } catch {
       // Fall through to the configured public mirrors and GitHub API.
     }

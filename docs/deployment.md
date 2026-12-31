@@ -180,8 +180,9 @@ Preview 环境没有运行时 secret，所以：
 转发。Cloudflare Pages 与 ESA/EdgeOne 例程由 `functions/api/releases/download/[[path]].ts` 处理：
 配置了 `GITHUB_MIRROR` 时先从 MirrorDock 的同一资产路径流式取（恰好一次子请求，不调 GitHub API），
 响应在边缘缓存；镜像未命中再走 `GITHUB_ASSET_MIRROR` 与 GitHub API。MirrorDock 在 ESA 之后，ESA 会把 GET
-响应体改成 chunked 并丢掉 `Content-Length`，所以 Function 用 `Range: bytes=0-` 取完整正文、从
-`Content-Range` 得到总长度后以 200 返回；客户端自己的 Range 会被转发并得到真正的 206，断点续传可用。
+响应体改成 chunked 并丢掉 `Content-Length`（HEAD 保留），而 Cloudflare 对带 Range 的子请求只会从缓存返回完整
+200，所以 Function 先用一次不走缓存的 HEAD 从 MirrorDock 取长度，再走缓存的 GET 流式下发并补上
+`Content-Length`；客户端自己的 Range 会绕过缓存直达镜像，得到真正的 206，断点续传可用。
 提供 `www.whu.sb` 的平台必须配置 `GITHUB_MIRROR`，否则每次下载都经 GitHub API 回退。`/api/cli/releases/download/*`
 始终保留流式代理，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`，公共镜像无法访问。
 
