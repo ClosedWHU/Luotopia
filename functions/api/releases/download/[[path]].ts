@@ -60,7 +60,31 @@ function mirrorReleaseDownloadUrl(mirror: string | undefined, repo: string, tag:
   return githubMirrorUrl(mirror, "releases", `${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`);
 }
 
-/** Shared success tail: stream the upstream body with the download headers. */
+/** `bytes=<start>-<end>/<total>`; anything else is not a range we can use. */
+function parseContentRange(value: string | null): { start: number; end: number; total: number } | null {
+  const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(value ?? "");
+  if (!match) return null;
+  const [start, end, total] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (![start, end, total].every(Number.isSafeInteger) || end < start || end >= total) return null;
+  return { start, end, total };
+}
+
+/** The one range shape this route forwards: `bytes=<start>-<end>` or `bytes=<start>-`. */
+function forwardableRange(value: string | null): string | null {
+  const range = value?.trim() ?? "";
+  return /^bytes=\d*-\d*$/.test(range) ? range : null;
+}
+
+/**
+ * Shared success tail: stream the upstream body with the download headers.
+ *
+ * A CDN in front of a mirror may re-chunk GET bodies and drop Content-Length
+ * (ESA does), which leaves a client with no total to show progress against.
+ * When the upstream answered a range, Content-Range still carries the size and
+ * stands in for the missing length. `partial` exposes that 206 to a client that
+ * asked for a range; the route's own open-ended probe is presented as the full
+ * 200 it actually is.
+ */
 function assetResponse(
   upstream: Response,
   name: string,
@@ -68,23 +92,30 @@ function assetResponse(
   contentTypeFallback: string,
   proxiedFrom: string,
   contentLengthFallback = "",
+  partial = false,
 ): Response {
   const contentType = upstream.headers.get("Content-Type") || contentTypeFallback;
-  const contentLength = upstream.headers.get("Content-Length") || contentLengthFallback;
+  const range = parseContentRange(upstream.headers.get("Content-Range"));
+  const contentLength =
+    upstream.headers.get("Content-Length") ||
+    (range ? String(partial ? range.end - range.start + 1 : range.total) : "") ||
+    contentLengthFallback;
 
   const headers = new Headers({
     "Content-Type": contentType,
     "Content-Disposition": `attachment; filename="${name.replace(/"/g, "")}"`,
     "Access-Control-Allow-Origin": "*",
+    "Accept-Ranges": "bytes",
     ...assetCacheHeaders(),
     "X-Content-Type-Options": "nosniff",
     "X-Proxied-From": proxiedFrom,
     "X-Release-Tag": tag,
   });
+  if (partial && range) headers.set("Content-Range", `bytes ${range.start}-${range.end}/${range.total}`);
   if (contentLength) headers.set("Content-Length", contentLength);
 
   // Stream body; do not buffer whole file in memory
-  return new Response(upstream.body, { status: 200, headers });
+  return new Response(upstream.body, { status: partial && range ? 206 : 200, headers });
 }
 
 type DownloadContext = {
@@ -108,9 +139,18 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
 
   const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
   if (mirrorDownloadUrl) {
+    // The client's own range goes through so a paused download can resume;
+    // otherwise an open-ended range is asked for, because MirrorDock sits
+    // behind a CDN that re-chunks plain GET bodies and drops Content-Length,
+    // while a 206 keeps the size in Content-Range.
+    const clientRange = forwardableRange(context.request.headers.get("Range"));
     try {
       const mirrored = await fetch(mirrorDownloadUrl, {
-        headers: { "User-Agent": "Luotopia-Homepage-Pages", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: {
+          "User-Agent": "Luotopia-Homepage-Pages",
+          Range: clientRange ?? "bytes=0-",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         redirect: "follow",
         cf: {
           cacheTtl: GH_ASSET_CACHE_TTL,
@@ -118,7 +158,16 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
           cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 },
         },
       } as RequestInit);
-      if (mirrored.ok && mirrored.body) return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host);
+      if (mirrored.ok && mirrored.body) {
+        const range = parseContentRange(mirrored.headers.get("Content-Range"));
+        // Only a 206 that spans the whole object may be presented as the full
+        // file; a mirror that caps ranges must fall through instead.
+        const complete = mirrored.status === 200 || (range !== null && range.start === 0 && range.end === range.total - 1);
+        const partial = clientRange !== null && range !== null;
+        if (complete || partial) {
+          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, "", partial);
+        }
+      }
       await mirrored.body?.cancel();
     } catch {
       // Fall through to the configured public mirrors and GitHub API.

@@ -126,9 +126,10 @@ const GH_CLI_RELEASE = {
 const FONT_HEX = 'a'.repeat(64);
 let fetchCalls = [];
 
-globalThis.fetch = async (input) => {
+globalThis.fetch = async (input, init) => {
   const url = String(input instanceof Request ? input.url : input);
   fetchCalls.push(url);
+  const range = new Headers(init?.headers ?? {}).get('range') ?? '';
   if (url.startsWith('https://itunes.apple.com/lookup')) {
     return Response.json(ITUNES_LOOKUP);
   }
@@ -153,11 +154,31 @@ globalThis.fetch = async (input) => {
   if (url.includes('api.github.com') && url.includes('/releases?')) {
     return Response.json([GH_RELEASE]);
   }
-  // MirrorDock shape: /github/releases/<owner>/<repo>/releases/download/... The
-  // private CLI repository is deliberately absent, as it is on the real mirror.
+  // MirrorDock shape: /github/releases/<owner>/<repo>/releases/download/... Honours
+  // a Range like a real object store would (206 + Content-Range, no Content-Length,
+  // as its CDN re-chunks bodies). The private CLI repository is deliberately
+  // absent, as it is on the real mirror.
   if (url.startsWith('https://mirror.test/github/releases/ClosedWHU/Luotopia/')) {
-    return new Response(new Uint8Array([9, 8, 7, 6]), {
+    const payload = [9, 8, 7, 6];
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : payload.length - Number(match[2]);
+      const end = match[1] && match[2] ? Number(match[2]) : payload.length - 1;
+      return new Response(Uint8Array.from(payload.slice(start, end + 1)), {
+        status: 206,
+        headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': `bytes ${start}-${end}/${payload.length}` },
+      });
+    }
+    return new Response(Uint8Array.from(payload), {
       headers: { 'Content-Type': 'application/octet-stream' },
+    });
+  }
+  // A MirrorDock behind a CDN that caps ranges: the open-ended probe is answered
+  // with a 206 for less than the whole object, which must not pass as the file.
+  if (url.startsWith('https://capped.test/github/releases/')) {
+    return new Response(Uint8Array.from([9, 8]), {
+      status: 206,
+      headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': 'bytes 0-1/4' },
     });
   }
   // A healthy gh-proxy-shaped mirror: takes the full GitHub URL as its path.
@@ -484,19 +505,41 @@ esa.resetResolvedEnv();
     response.status === 200 && response.headers.get('x-proxied-from') === 'mirror.test' &&
       calls.length === 1 && calls[0] === MIRRORDOCK_URL,
     `status ${response.status} proxied ${response.headers.get('x-proxied-from')} calls ${JSON.stringify(calls)}`);
+  check('github mirror: the size comes from Content-Range when the CDN drops Content-Length',
+    response.headers.get('content-length') === '4' && response.headers.get('accept-ranges') === 'bytes' &&
+      !response.headers.get('content-range') && new Uint8Array(await response.arrayBuffer()).join() === '9,8,7,6',
+    `content-length ${response.headers.get('content-length')} content-range ${response.headers.get('content-range')}`);
   check('github mirror: download headers survive the MirrorDock stream',
     response.headers.get('content-disposition') === 'attachment; filename="app.apk"' &&
       response.headers.get('x-release-tag') === 'v1.1.0+16');
   const head = await esa.default.fetch(new Request(`${ORIGIN}${DOWNLOAD_PATH}`, { method: 'HEAD' }));
-  check('github mirror: HEAD answers 200 like GET',
-    head.status === 200 && head.headers.get('x-proxied-from') === 'mirror.test',
-    `status ${head.status}`);
+  check('github mirror: HEAD answers 200 with the size like GET',
+    head.status === 200 && head.headers.get('x-proxied-from') === 'mirror.test' && head.headers.get('content-length') === '4',
+    `status ${head.status} content-length ${head.headers.get('content-length')}`);
+  fetchCalls.length = 0;
+  const resumed = await esa.default.fetch(new Request(`${ORIGIN}${DOWNLOAD_PATH}`, { headers: { Range: 'bytes=1-2' } }));
+  const resumedBytes = new Uint8Array(await resumed.arrayBuffer()).join();
+  check('github mirror: a client range is forwarded and answered as a real 206',
+    resumed.status === 206 && resumed.headers.get('content-range') === 'bytes 1-2/4' &&
+      resumed.headers.get('content-length') === '2' && resumedBytes === '8,7' && fetchCalls.length === 1,
+    `status ${resumed.status} content-range ${resumed.headers.get('content-range')} bytes ${resumedBytes}`);
   const cli = await esa.default.fetch(
     new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
   );
   check('github mirror: a MirrorDock miss on the private CLI repo falls through to GitHub',
     cli.status === 503,
     `status ${cli.status} (no token in this env, so the CLI route must refuse before any upstream)`);
+}
+
+// A 206 that is not the whole object must not pass as the file: fall through.
+globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_MIRROR: 'https://capped.test' };
+esa.resetResolvedEnv();
+{
+  const { response } = await driveDownload();
+  check('github mirror: a capped 206 falls through to the GitHub API path with its known size',
+    response.status === 200 && response.headers.get('x-proxied-from') === 'github-releases' &&
+      response.headers.get('content-length') === '4',
+    `status ${response.status} proxied ${response.headers.get('x-proxied-from')}`);
 }
 
 // A MirrorDock that cannot serve the asset falls through to the GitHub API path.
