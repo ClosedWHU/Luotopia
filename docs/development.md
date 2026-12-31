@@ -358,7 +358,7 @@ const icon = normalizeIconSvg(raw, "text-base");
 ```
 
 **Tailwind 的类名扫描**：v4 扫的是源码文本，所以 JS 模板字符串里的工具类也能被
-识别（`download.astro`、`status.astro` 都这么写）。反过来说，`scripts/`、`tools/`、
+识别（`download.astro`、`status.astro` 都这么写）。反过来说，`tools/`、
 `functions/`、`docs/` 里的类形状字符串会被 `@source not` 排除，否则注释里的示例会
 被编译成没人用的工具类。
 

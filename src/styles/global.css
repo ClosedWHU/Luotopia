@@ -2,10 +2,7 @@
 @import "@closedwhu/luotopia-tokens/marketing-tailwind.css";
 @source "../../node_modules/@closedwhu/luotopia-webkit/marketing";
 
-/* One-off codemods and build tooling live outside the template surface. Their
- * regex sources and comments contain class-shaped literals that Tailwind would
- * otherwise happily compile into garbage utilities. */
-@source not "../../scripts";
+/* Exclude class-like strings in build tools and server functions. */
 @source not "../../tools";
 @source not "../../functions";
 /* Same reason, different shape: the developer docs quote real markup, so every
