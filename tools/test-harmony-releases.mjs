@@ -9,7 +9,7 @@ async function loadHandler(entry) {
 
 const latest = await loadHandler('functions/api/releases/latest.ts');
 const index = await loadHandler('functions/api/releases/index.ts');
-const download = await loadHandler('functions/api/releases/download/[[path]].ts');
+const download = await loadHandler('functions/lib/release-download.ts');
 const hapName = 'luotopia-1.5.0-harmonyos-arm64-unsigned.hap';
 function asset(name, id = 42) {
   return { id, name, size: 1024, download_count: 2, content_type: 'application/octet-stream',

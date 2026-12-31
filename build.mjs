@@ -37,9 +37,6 @@ const COMMON = {
   platform: 'neutral',
   mainFields: ['module', 'main'],
   conditions: ['worker', 'browser'],
-  // A Cloudflare runtime module the download handler tries at runtime and
-  // falls back from; the mirrors do not have it, so it must stay unbundled.
-  external: ['cloudflare:streams', 'cloudflare:stream'],
   logLevel: 'warning',
   absWorkingDir: ROOT,
 };

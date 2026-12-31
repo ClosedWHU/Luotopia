@@ -1,5 +1,5 @@
 /** Authenticated download proxy for published CLI assets in the private repo. */
-import { onRequestGet as download } from "../../../releases/download/[[path]]";
+import { onRequestGet as download } from "../../../../lib/release-download";
 import { json } from "../../../../lib/github-releases";
 
 export async function onRequestGet(context: {

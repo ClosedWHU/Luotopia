@@ -28,7 +28,7 @@ import { onRequestGet as appstoreLatestGet } from "../api/appstore/latest";
 import { onRequestGet as cliReleasesGet } from "../api/cli/releases";
 import { onRequestGet as cliDownloadGet } from "../api/cli/releases/download/[[path]]";
 import { onRequestGet as msstoreLatestGet } from "../api/msstore/latest";
-import { onRequestGet as releaseDownloadGet } from "../api/releases/download/[[path]]";
+import { onRequestGet as releaseDownloadGet } from "./release-download";
 import { onRequestGet as releasesIndexGet } from "../api/releases/index";
 import { onRequestGet as releasesLatestGet } from "../api/releases/latest";
 import { onRequestGet as statusGet } from "../api/status";
