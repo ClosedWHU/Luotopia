@@ -8,7 +8,7 @@
  * positional keys in `src/config/legal.ts`.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeader from "../../components/PageHeader.astro";
+import PageHeader from "@closedwhu/luotopia-webkit/marketing/PageHeader.astro";
 import Icon from "../../components/Icon.astro";
 import { getLegalBySlug } from "../../config/legal";
 import { resolveLocale, routeUrl, useTranslations } from "../../i18n/ui";
@@ -136,7 +136,7 @@ function renderInlineMd(text: string) {
    * overridden rather than followed. Dense body text over a drifting aurora
    * loses contrast, so this panel sits far higher on the opacity scale than
    * `glass` and keeps a light blur purely for edge softness. Legibility beats
-   * effect — the value is the shared --lt-reading-panel-bg token (tokens.css),
+   * effect — the value is the shared --lt-reading-panel-bg token (marketing.css),
    * which the docs article panel uses too.
    */
   .lt-legal-panel {

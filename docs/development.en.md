@@ -80,7 +80,7 @@ src/
   layouts/        # BaseLayout.astro — the site-wide shell
   pages/          # Routes. legal/ holds [slug].astro; [lang]/ holds one copy per locale
   scripts/        # Client runtime: page-lifecycle, icon-svg, icon-source.server
-  styles/         # global.css — the single source of design tokens
+  styles/         # global.css imports Tailwind, WebKit marketing styles and site rules
 functions/        # Cloudflare Pages Functions
   api/            # /api/releases, /api/appstore, /api/status
   lib/            # Runtime-agnostic cores (importable from plain Node)
@@ -175,7 +175,7 @@ CSS needs no JS) plus the reveal failsafe and `<noscript>` in `<head>`.
 
 ## Design system
 
-`src/styles/global.css` is the single source of tokens, in two layers:
+`src/styles/global.css` imports `@closedwhu/luotopia-tokens/marketing-tailwind.css` for both the website and its documentation. Maintain the two style layers in `packages/tokens/src/marketing*.css` and the Astro components in `packages/webkit/marketing` in Luotopia-WebKit. Routes, translations, brand assets, WebGL mounting and `onPageSetup` live here. Auth and Web have a separate product theme.
 
 1. Raw `--lt-*` values in `:root` / `:root.dark` — always emitted, never
    tree-shaken, and the only place dark mode switches
@@ -191,7 +191,7 @@ nested 18 / card 28 / group 32), blur from `kAppGlassBlurSigma` (10) and
 
 ### Three glass rules that bite
 
-Read the comments in `global.css` before restyling anything; these are the parts
+Read the comments in `marketing.css` and `marketing-tailwind.css` before restyling anything. These are the parts
 that cause damage:
 
 **backdrop-filter needs something behind it.** With no live content to sample, the
