@@ -187,11 +187,6 @@ globalThis.fetch = async (input, init) => {
   if (url.startsWith('https://headless.test/github/releases/')) {
     return method === 'HEAD' ? new Response(null, { status: 200 }) : new Response('x');
   }
-  // The private CLI repository through the mirror: only reachable with the token.
-  if (url.startsWith('https://mirror.test/github/releases/ClosedWHU/Luotopia-CLI/')) {
-    if (new Headers(init?.headers ?? {}).get('authorization') !== 'Bearer smoke-private-token') throw new Error('CLI mirror requests must carry the token');
-    return method === 'HEAD' ? new Response(null, { status: 200, headers: { 'Content-Length': '2' } }) : new Response(Uint8Array.of([5, 5]));
-  }
   // A healthy gh-proxy-shaped mirror: takes the full GitHub URL as its path.
   if (url.startsWith('https://mirror.test/https://github.com/')) {
     return new Response(new Uint8Array([9, 8, 7, 6]), {
@@ -520,7 +515,7 @@ esa.resetResolvedEnv();
 {
   fetchCalls.length = 0;
   const { response, calls } = await driveDownload();
-  check('github mirror: download streams from MirrorDock after one HEAD, without the GitHub API',
+  check('github mirror: download probes size only for a lengthless GET, without the GitHub API',
     response.status === 200 && response.headers.get('x-proxied-from') === 'mirror.test' &&
       calls.length === 2 && calls.every(call => call === MIRRORDOCK_URL),
     `status ${response.status} proxied ${response.headers.get('x-proxied-from')} calls ${JSON.stringify(calls)}`);
@@ -540,19 +535,17 @@ esa.resetResolvedEnv();
   const resumedBytes = new Uint8Array(await resumed.arrayBuffer()).join();
   check('github mirror: a client range is forwarded and answered as a real 206',
     resumed.status === 206 && resumed.headers.get('content-range') === 'bytes 1-2/4' &&
-      resumed.headers.get('content-length') === '2' && resumedBytes === '8,7' && fetchCalls.length === 2,
+      resumed.headers.get('content-length') === '2' && resumedBytes === '8,7' && fetchCalls.length === 1,
     `status ${resumed.status} content-range ${resumed.headers.get('content-range')} bytes ${resumedBytes}`);
   const cli = await esa.default.fetch(
     new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
   );
-  check('github mirror: a MirrorDock miss on the private CLI repo falls through to GitHub',
+  check('github mirror: private CLI downloads require a configured token',
     cli.status === 503,
     `status ${cli.status} (no token in this env, so the CLI route must refuse before any upstream)`);
 }
 
-// Credentials reach the mirror only where they are needed: a public release
-// asset is asked for anonymously so the mirror's answer stays cacheable, while
-// the private CLI repository is asked for with the token.
+// Public mirror requests stay anonymous. CLI downloads use the authenticated API.
 globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = { GITHUB_TOKEN: 'smoke-private-token', GITHUB_MIRROR: 'https://mirror.test' };
 esa.resetResolvedEnv();
 {
@@ -563,8 +556,9 @@ esa.resetResolvedEnv();
   const cli = await esa.default.fetch(
     new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`),
   );
-  check('github mirror: the CLI route reaches the private repository through the mirror with the token',
-    cli.status === 200 && cli.headers.get('x-proxied-from') === 'mirror.test' && cli.headers.get('content-length') === '2',
+  check('github mirror: the CLI uses the authenticated API without a mirror probe',
+    cli.status === 200 && cli.headers.get('x-proxied-from') === 'github-releases' && cli.headers.get('content-length') === '4' &&
+      !fetchCalls.some(url => url.includes('/github/releases/ClosedWHU/Luotopia-CLI/')),
     `status ${cli.status} proxied ${cli.headers.get('x-proxied-from')}`);
 }
 

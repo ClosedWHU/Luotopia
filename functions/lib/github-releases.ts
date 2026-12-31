@@ -500,7 +500,7 @@ export async function ghFetch(path: string, token: string, opts: GhFetchOptions 
   const init = {
     headers,
     redirect: opts.redirect ?? "follow",
-    ...(opts.range ? { cache: "no-store" } : {
+    ...(opts.range || cacheTtl === 0 ? { cache: "no-store" } : {
       cf: {
         cacheTtl,
         cacheEverything: true,

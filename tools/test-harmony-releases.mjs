@@ -10,6 +10,7 @@ async function loadHandler(entry) {
 const latest = await loadHandler('functions/api/releases/latest.ts');
 const index = await loadHandler('functions/api/releases/index.ts');
 const download = await loadHandler('functions/lib/release-download.ts');
+const cliDownload = await loadHandler('functions/api/cli/releases/download/[[path]].ts');
 const hapName = 'luotopia-1.5.0-harmonyos-arm64-unsigned.hap';
 function asset(name, id = 42) {
   return { id, name, size: 1024, download_count: 2, content_type: 'application/octet-stream',
@@ -138,6 +139,65 @@ test('MirrorDock release downloads stream without resolving the GitHub API', asy
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Content-Length'), '3');
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array([72, 65, 80]));
-  assert.deepEqual(methods, ['HEAD', 'GET']);
+  assert.deepEqual(methods, ['GET', 'HEAD']);
   assert.equal(globalThis.fetch.mock.callCount(), 2);
+});
+
+test('a published release primes the edge size for a single chunked GET', async (t) => {
+  const entries = new Map();
+  const saved = globalThis.caches;
+  t.after(() => { globalThis.caches = saved; });
+  globalThis.caches = { default: {
+    async put(key, response) { entries.set(key, response); },
+    async match(key) { return entries.get(key)?.clone(); },
+  } };
+  const pending = [];
+  const ctx = { ...context('/api/releases/latest', { GITHUB_MIRROR: 'https://mirror.test' }), waitUntil: p => pending.push(p) };
+  upstream(t, release([{ ...asset(hapName), size: 3 }]));
+  await latest(ctx);
+  await Promise.all(pending);
+  globalThis.fetch.mock.mockImplementation(async () => new Response('HAP'));
+  const response = await download({ ...ctx, request: new Request('https://site.test/api/releases/download/v1.5.0%2B21/' + hapName),
+    params: { path: ['v1.5.0+21', hapName] } });
+  assert.equal(await response.text(), 'HAP');
+  assert.equal(response.headers.get('Content-Length'), '3');
+  assert.match(response.headers.get('Server-Timing'), /metadata;dur=\d+;desc="hit"/);
+  assert.equal(globalThis.fetch.mock.callCount(), 2);
+});
+
+test('a stalled mirror is cancelled when GitHub serves the requested bytes', { timeout: 3000 }, async (t) => {
+  const ctx = context('/api/releases/download/v1.5.0%2B21/' + hapName, { GITHUB_MIRROR: 'https://slow.test' });
+  ctx.request.headers.set('Range', 'bytes=1-2');
+  const stalled = Promise.withResolvers();
+  let signal;
+  upstream(t, null);
+  globalThis.fetch.mock.mockImplementationOnce((_url, init) => {
+    signal = init.signal;
+    signal.addEventListener('abort', () => stalled.reject(signal.reason));
+    return stalled.promise;
+  }, 0);
+  globalThis.fetch.mock.mockImplementationOnce(async (url, init) => {
+    assert.equal(new URL(url).hostname, 'github.com');
+    assert.equal(init.headers.Range, 'bytes=1-2');
+    return new Response('AP', { status: 206, headers: { 'Content-Range': 'bytes 1-2/3' } });
+  }, 1);
+  const response = await download({ ...ctx, waitUntil() {}, params: { path: ['v1.5.0+21', hapName] } });
+  assert.equal(response.status, 206);
+  assert.equal(await response.text(), 'AP');
+  assert.equal(signal.aborted, true);
+});
+
+test('private CLI asset redirects keep credentials on the API request', async (t) => {
+  const name = 'luotopia-cli-linux-amd64';
+  upstream(t, release([{ ...asset(name), size: 3 }]));
+  globalThis.fetch.mock.mockImplementationOnce(async () => Response.redirect('https://release-assets.githubusercontent.com/file'), 1);
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response('CLI'), 2);
+  const response = await cliDownload({ ...context('/api/cli/releases/download/v1.5.0%2B21/' + name,
+    { GITHUB_TOKEN: 'private', GITHUB_MIRROR: 'https://mirror.test' }), params: { path: ['v1.5.0+21', name] } });
+  assert.equal(await response.text(), 'CLI');
+  const [, api, cdn] = globalThis.fetch.mock.calls;
+  assert.equal(new URL(api.arguments[0]).host, 'api.github.com');
+  assert.equal(api.arguments[1].redirect, 'manual');
+  assert.equal(new Headers(api.arguments[1].headers).get('authorization'), 'Bearer private');
+  assert.equal(new Headers(cdn.arguments[1].headers).has('authorization'), false);
 });

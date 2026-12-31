@@ -17,7 +17,7 @@ export async function onRequestGet(context: {
   return handler({
     ...context,
     // The public CLI download page reads published assets from a private repo.
-    mirrorWithCredential: true,
+    privateRepo: true,
     env: { GITHUB_TOKEN: context.env.GITHUB_TOKEN, GITHUB_MIRROR: context.env.GITHUB_MIRROR, REPO: "ClosedWHU/Luotopia-CLI", GITHUB_ASSET_MIRROR: "" },
   });
 }

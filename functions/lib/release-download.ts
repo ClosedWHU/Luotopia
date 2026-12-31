@@ -6,10 +6,8 @@
  *
  * Only serves assets that belong to REPO (default ClosedWHU/Luotopia).
  *
- * `GITHUB_MIRROR` (MirrorDock) is tried first as a stream: one subrequest to
- * the deterministic release-asset path, no GitHub API call. The response is
- * edge-cached, so the slow hop happens once per asset per POP. The Vercel
- * `middleware.ts` cannot stream, which is why it 302s to the same URL instead.
+ * Pages gives MirrorDock a head start for public assets. Private CLI assets
+ * use GitHub's authenticated asset API directly. Vercel redirects public GETs.
  *
  * `GITHUB_ASSET_MIRROR` (e.g. `https://gh-proxy.com,https://ghfast.top`)
  * reroutes the byte fetch through public GitHub download proxies — the
@@ -20,6 +18,7 @@
  * later download is local.
  */
 
+import { cachedAsset, rememberRelease } from "./release-asset-cache";
 import {
   assetCacheHeaders,
   GH_API_CACHE_TTL,
@@ -134,11 +133,54 @@ export type DownloadContext = {
   request: Request;
   env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_ASSET_MIRROR?: string; GITHUB_MIRROR?: string };
   params: { path?: string | string[] };
-  /** Only the private CLI repository requires authenticated asset requests. */
-  mirrorWithCredential?: boolean;
+  privateRepo?: boolean;
+  waitUntil?: (task: Promise<void>) => void;
 };
 
+// Start GitHub early on slow Pages requests. Only a usable stream wins, and
+// the losing fetch is aborted before either body is handed to the client.
+async function firstStream(load: (url: string, signal: AbortSignal) => Promise<Response | null>, mirror: string, github: string) {
+  const primary = new AbortController();
+  const backup = new AbortController();
+  const first = load(mirror, primary.signal);
+  let timer: ReturnType<typeof setTimeout>;
+  const delay = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 350); });
+  const early = await Promise.race([first, delay]);
+  clearTimeout(timer!);
+  if (early) return early;
+  const second = load(github, backup.signal);
+  const winner = await Promise.race([
+    first.then(response => ({ response, other: second, cancel: backup })),
+    second.then(response => ({ response, other: first, cancel: primary })),
+  ]);
+  if (!winner.response) return winner.other;
+  winner.cancel.abort();
+  void winner.other.then(response => response?.body?.cancel()).catch(() => {});
+  return winner.response;
+}
+
 export async function onRequestGet(context: DownloadContext): Promise<Response> {
+  const start = Date.now();
+  const timings: string[] = [];
+  async function timed<T>(stage: string, task: Promise<T>): Promise<T> {
+    const before = Date.now();
+    try {
+      const result = await task;
+      const status = result instanceof Response ? `;desc="${result.status}"` : `;desc="${result ? 'hit' : 'miss'}"`;
+      timings.push(`${stage};dur=${Date.now() - before}${status}`);
+      return result;
+    } catch (error) {
+      timings.push(`${stage};dur=${Date.now() - before};desc="error"`);
+      throw error;
+    }
+  }
+  const response = await download(context, timed);
+  timings.push(`total;dur=${Date.now() - start}`);
+  response.headers.set('Server-Timing', timings.join(', '));
+  return response;
+}
+
+async function download(context: DownloadContext, timed: <T>(stage: string, task: Promise<T>) => Promise<T>): Promise<Response> {
   const { env, params } = context;
   const repo = env.REPO || "ClosedWHU/Luotopia";
   const token = env.GITHUB_TOKEN || "";
@@ -153,45 +195,44 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
 
   const clientRange = forwardableRange(context.request.headers.get("Range"));
   const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
-  if (mirrorDownloadUrl) {
-    // The client's own range goes through so a paused download can resume.
-    const mirrorHeaders = {
-      "User-Agent": "Luotopia-Homepage-Pages",
-      ...(token && context.mirrorWithCredential ? { Authorization: `Bearer ${token}` } : {}),
-    };
+  const known = await timed('metadata', cachedAsset(context, repo, tag, name));
+  const userAgent = { "User-Agent": "Luotopia-Homepage-Pages" };
+  const headers = { ...userAgent, ...(clientRange ? { Range: clientRange } : {}) };
+  const head = context.request.method === 'HEAD';
+  if (head && known && !clientRange) return assetResponse(new Response(null), name, tag, known.content_type, 'release-cache', String(known.size));
+
+  async function publicStream(url: string, signal?: AbortSignal): Promise<Response | null> {
+    const source = new URL(url).host;
+    const stage = source === 'github.com' ? 'github' : 'mirror';
+    let upstream: Response | undefined;
     try {
-      /*
-       * MirrorDock sits behind a CDN that re-chunks GET bodies and drops
-       * Content-Length, and the edge cache in front of the stream serves a range
-       * from the cached object as a plain 200, so neither hop can tell the
-       * client how large the file is. A HEAD reaches MirrorDock uncached and
-       * does carry the length; the bytes then stream from the cache. A client
-       * range bypasses the cache so the CDN answers it with a real 206.
-       */
-      const head = await fetch(mirrorDownloadUrl, {
-        method: "HEAD",
-        headers: mirrorHeaders,
-        redirect: "follow",
-        cache: "no-store",
-      } as RequestInit);
-      const total = head.ok ? head.headers.get("Content-Length") : null;
-      if (total) {
-        const cache = clientRange || context.mirrorWithCredential
-          ? { cache: "no-store" }
-          : { cf: { cacheTtl: GH_ASSET_CACHE_TTL, cacheEverything: true, cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 } } };
-        const mirrored = await fetch(head.url || mirrorDownloadUrl, {
-          headers: { ...mirrorHeaders, ...(clientRange ? { Range: clientRange } : {}) },
-          redirect: "follow",
-          ...cache,
-        } as RequestInit);
-        if (mirrored.ok && mirrored.body) {
-          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, total, clientRange !== null && mirrored.status === 206);
-        }
-        await mirrored.body?.cancel();
+      upstream = await timed(stage, fetch(url, {
+        method: head ? 'HEAD' : 'GET', headers, signal, redirect: 'follow',
+        ...(clientRange || head ? { cache: 'no-store' } : { cf: { cacheEverything: true, cacheTtlByStatus: { '200': GH_ASSET_CACHE_TTL, '300-599': 0 } } }),
+      } as RequestInit));
+      const partial = upstream.status === 206 && !!clientRange && !!parseContentRange(upstream.headers.get('Content-Range'));
+      if ((!partial && (upstream.status !== 200 || clientRange)) || (!head && !upstream.body)) return null;
+      let size = upstream.headers.get('Content-Length') || (known && String(known.size));
+      if (!partial && !size && !head) {
+        const probe = await timed('size', fetch(upstream.url || url, { method: 'HEAD', headers: userAgent, signal, cache: 'no-store' }));
+        if (probe.status === 200) size = probe.headers.get('Content-Length') || undefined;
       }
+      if ((!partial && !size) || signal?.aborted) return null;
+      const result = assetResponse(upstream, name, tag, known?.content_type || 'application/octet-stream', source, size, partial);
+      upstream = undefined;
+      return result;
     } catch {
-      // Fall through to the configured public mirrors and GitHub API.
+      return null;
+    } finally {
+      void upstream?.body?.cancel().catch(() => {});
     }
+  }
+
+  if (mirrorDownloadUrl && !context.privateRepo) {
+    const result = context.waitUntil
+      ? await firstStream(publicStream, mirrorDownloadUrl, releaseDownloadUrl(repo, tag, name))
+      : await publicStream(mirrorDownloadUrl);
+    if (result) return result;
   }
 
   /*
@@ -235,12 +276,22 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
     }
   }
 
-  try {
-    // Resolve release by tag (cached at edge)
-    const relRes = await ghFetch(`/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`, token, {
-      cacheTtl: GH_API_CACHE_TTL,
-      githubMirror: env.GITHUB_MIRROR,
-    });
+  // Reach the API directly first, including for private assets. MirrorDock's
+  // API route is a fallback for networks that cannot reach api.github.com.
+  async function api(path: string, binary = false) {
+    const options = binary
+      ? { accept: 'application/octet-stream', range: clientRange, redirect: 'manual' as const, cacheTtl: 0 }
+      : { cacheTtl: GH_API_CACHE_TTL, redirect: 'manual' as const };
+    const stage = binary ? 'asset' : 'tag';
+    const direct = await timed(stage, ghFetch(path, token, options)).catch(() => null);
+    if (direct && (!env.GITHUB_MIRROR || (direct.status < 500 && direct.status !== 429 && direct.status !== 403))) return direct;
+    if (!env.GITHUB_MIRROR) throw new Error('GitHub unavailable');
+    void direct?.body?.cancel().catch(() => {});
+    return timed(`${stage}_fallback`, ghFetch(path, token, { ...options, githubMirror: env.GITHUB_MIRROR }));
+  }
+
+  async function lookupAsset() {
+    const relRes = await api(`/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`);
     if (relRes.status === 404) {
       return json({ error: "not_found", message: `Release tag not found: ${tag}` }, 404, {
         "Cache-Control": "public, s-maxage=60",
@@ -262,6 +313,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       });
     }
 
+    rememberRelease(context, repo, release);
     const asset = (release.assets || []).find((a) => a.name === name);
     if (!asset) {
       return json(
@@ -271,30 +323,33 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       );
     }
 
-    // Prefer API asset endpoint (works with token; returns redirect or body)
-    const assetApi = await ghFetch(`/repos/${repo}/releases/assets/${asset.id}`, token, {
-      accept: "application/octet-stream",
-      range: clientRange,
-      cacheTtl: GH_ASSET_CACHE_TTL,
-      redirect: "follow",
-      githubMirror: env.GITHUB_MIRROR,
-    });
+    return asset;
+  }
 
-    let upstream = assetApi;
-    // Fallback to browser_download_url if API asset path fails
-    if (!clientRange && !upstream.ok && asset.browser_download_url) {
-      upstream = await fetch(mirrorDownloadUrl || asset.browser_download_url, {
-        headers: {
-          "User-Agent": "Luotopia-Homepage-Pages",
-          ...(token && context.mirrorWithCredential ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        redirect: "follow",
-        cf: {
-          cacheTtl: GH_ASSET_CACHE_TTL,
-          cacheEverything: true,
-          cacheTtlByStatus: { "200-299": GH_ASSET_CACHE_TTL, "404": 120, "500-599": 0 },
-        },
-      } as RequestInit);
+  try {
+    const asset = known || await lookupAsset();
+    if (asset instanceof Response) return asset;
+    if (head && !clientRange) {
+      return assetResponse(new Response(null), name, tag, asset.content_type, 'github-releases', String(asset.size));
+    }
+    let upstream = await api(`/repos/${repo}/releases/assets/${asset.id}`, true);
+    const location = upstream.headers.get('Location');
+    if (location && upstream.status >= 300 && upstream.status < 400) {
+      void upstream.body?.cancel().catch(() => {});
+      const target = new URL(location, upstream.url || 'https://api.github.com');
+      const mirrored = mirrorDownloadUrl && target.origin === new URL(mirrorDownloadUrl).origin;
+      if (target.protocol !== 'https:' || (!mirrored && !target.hostname.endsWith('.githubusercontent.com'))) {
+        throw new Error('Unexpected asset host');
+      }
+      // Signed URLs authorize the file request. Do not forward the API token.
+      upstream = await timed('cdn', fetch(target.href, { headers, cache: 'no-store', redirect: 'follow' }));
+    }
+    if (!clientRange && !upstream.ok && !context.privateRepo && !mirrorDownloadUrl) {
+      const browser = await publicStream(releaseDownloadUrl(repo, tag, name));
+      if (browser) {
+        void upstream.body?.cancel().catch(() => {});
+        return browser;
+      }
     }
 
     if (upstream.status === 416 && clientRange) {
@@ -323,9 +378,9 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       String(asset.size || ""),
       clientRange !== null && upstream.status === 206,
     );
-  } catch (e) {
+  } catch {
     return json(
-      { error: "fetch_failed", message: e instanceof Error ? e.message : String(e) },
+      { error: "fetch_failed" },
       502,
       { "Cache-Control": "no-store" },
     );

@@ -1,9 +1,13 @@
 /** Published CLI builds and their own changelog; independent of App releases. */
 import { apiCacheHeaders, ghFetch, json, mapReleaseAsset, type GhRelease } from "../../lib/github-releases";
 
+import { rememberRelease } from "../../lib/release-asset-cache";
+
 const repo = "ClosedWHU/Luotopia-CLI";
 
 export async function onRequestGet(context: {
+  request?: Request;
+  waitUntil?: (task: Promise<void>) => void;
   env: { GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
 }): Promise<Response> {
   const token = context.env.GITHUB_TOKEN;
@@ -14,6 +18,7 @@ export async function onRequestGet(context: {
       return json({ error: "github_error", status: response.status }, 502, { "Cache-Control": "no-store" });
     }
     const releases = (await response.json()) as GhRelease[];
+    for (const item of releases.filter(r => !r.draft).slice(0, 3)) rememberRelease(context, repo, item);
     const items = releases.filter((release) => !release.draft).map((release) => ({
       tag: release.tag_name,
       version: release.tag_name.replace(/^v/, ""),

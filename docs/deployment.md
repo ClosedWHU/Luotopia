@@ -178,16 +178,18 @@ Preview 环境没有运行时 secret，所以：
 `/api/releases/download/<tag>/<file>` 的处理方式取决于哪个平台在服务。Vercel 由根目录 `middleware.ts`
 直接返回 `302`，目标是 `mirrors.tsinbei.cn` 的 GitHub Release 资产路径，因为 Vercel 中间件无法流式
 转发。Cloudflare Pages 与 ESA/EdgeOne 例程由 `functions/api/releases/download/[[path]].ts` 处理：
-配置了 `GITHUB_MIRROR` 时先从 MirrorDock 的同一资产路径流式取（恰好一次子请求，不调 GitHub API），
-响应在边缘缓存；镜像未命中再走 `GITHUB_ASSET_MIRROR` 与 GitHub API。MirrorDock 在 ESA 之后，ESA 会把 GET
-响应体改成 chunked 并丢掉 `Content-Length`（HEAD 保留），而 Cloudflare 对带 Range 的子请求只会从缓存返回完整
-200，所以 Function 先用一次不走缓存的 HEAD 从 MirrorDock 取长度，再走缓存的 GET 流式下发并补上
-`Content-Length`；客户端自己的 Range 会绕过缓存直达镜像，得到真正的 206，断点续传可用。
+配置 `GITHUB_MIRROR` 后，公开文件先向 MirrorDock 发 GET。Pages 如果在 350 毫秒内没有拿到可用响应，
+会同时尝试 GitHub 公开下载地址，选用先返回有效响应的来源并取消另一条请求。镜像直接失败时立即尝试备用源。
+两者均不可用时再尝试 `GITHUB_ASSET_MIRROR` 和 GitHub API。客户端的 Range 请求绕过整文件缓存。
+Pages 在当前节点按仓库和标签缓存已发布文件的 ID、文件名、大小和类型 5 分钟。版本列表预热最近的版本，
+按标签查询也会填充缓存。只有完整 GET 和缓存都缺少长度时才向文件地址补发 HEAD。
 App 和 CLI 共用 `functions/lib/release-download.ts`。Pages 通过全局 `FixedLengthStream`
 声明流长度，完整下载使用上游长度、镜像 HEAD 或 GitHub Release 资产的 `size`，
 206 响应按 `Content-Range` 计算本次传输的字节数。两条路由都支持 HEAD。
 提供 `www.whu.sb` 的平台必须配置 `GITHUB_MIRROR`，否则每次下载都经 GitHub API 回退。`/api/cli/releases/download/*`
-始终保留流式代理，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`，公共镜像无法访问。
+直接用 `GITHUB_TOKEN` 请求私有仓库的 Asset API，跟随签名文件地址时去掉凭据。
+查看 `Server-Timing` 可区分元数据缓存 `metadata`、镜像 `mirror`、公开备用源 `github`、补查长度 `size`、
+标签查询 `tag`、资产 API `asset`、签名文件 `cdn` 和 Worker 返回响应前的总耗时 `total`。并行阶段的时间会重叠。
 
 GitHub Release 列表、最新版本和贡献者 API 仍由 Cloudflare Functions 处理。它们读取
 `GITHUB_MIRROR`，把 API 请求映射到 `https://mirrors.tsinbei.cn/github/api/...`，

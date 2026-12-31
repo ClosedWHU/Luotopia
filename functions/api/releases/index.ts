@@ -4,6 +4,7 @@
  * Env: REPO (default ClosedWHU/Luotopia), GITHUB_TOKEN (optional)
  */
 
+import { rememberRelease } from "../../lib/release-asset-cache";
 import {
   apiCacheHeaders,
   compareReleasesNewestFirst,
@@ -16,7 +17,8 @@ import {
 
 export async function onRequestGet(context: {
   request: Request;
-  env: { REPO?: string; GITHUB_TOKEN?: string };
+  env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
+  waitUntil?: (task: Promise<void>) => void;
 }): Promise<Response> {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -46,6 +48,7 @@ export async function onRequestGet(context: {
     let items = data.filter((r) => !r.draft);
     if (!includePrerelease) items = items.filter((r) => !isPrerelease(r));
     items.sort(compareReleasesNewestFirst);
+    for (const item of items.slice(0, 3)) rememberRelease(context, repo, item);
 
     const link = res.headers.get("Link") || "";
     const hasNext = link.includes('rel="next"');

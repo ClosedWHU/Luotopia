@@ -4,6 +4,7 @@
  * prerelease=1 allows the newest release including pre-releases.
  */
 
+import { rememberRelease } from "../../lib/release-asset-cache";
 import {
   apiCacheHeaders,
   compareReleasesNewestFirst,
@@ -16,7 +17,8 @@ import {
 
 export async function onRequestGet(context: {
   request: Request;
-  env: { REPO?: string; GITHUB_TOKEN?: string };
+  env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
+  waitUntil?: (task: Promise<void>) => void;
 }): Promise<Response> {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -30,6 +32,7 @@ export async function onRequestGet(context: {
       if (res.ok) {
         const data = (await res.json()) as GhRelease;
         if (!data.draft && !isPrerelease(data)) {
+          rememberRelease(context, repo, data);
           return json(mapRelease(data), 200, apiCacheHeaders());
         }
       }
@@ -53,6 +56,7 @@ export async function onRequestGet(context: {
         "Cache-Control": "public, s-maxage=60",
       });
     }
+    rememberRelease(context, repo, found);
     return json(mapRelease(found), 200, apiCacheHeaders());
   } catch (e) {
     return json(
