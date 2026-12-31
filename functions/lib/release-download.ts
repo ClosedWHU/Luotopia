@@ -1,8 +1,7 @@
 /**
  * Reverse-proxy GitHub Release assets with long edge cache.
  *
- * GET|HEAD /api/releases/download/:tag/:filename (the core; the Pages
- * route wraps it, and dispatch.ts serves it on ESA and EdgeOne)
+ * Shared by App and authenticated CLI download routes on all platforms.
  * Example: /api/releases/download/v1.0.0%2B3/app-arm64-v8a-release.apk
  *
  * Only serves assets that belong to REPO (default ClosedWHU/Luotopia).
@@ -73,8 +72,10 @@ function parseContentRange(value: string | null): { start: number; end: number; 
 /** The one range shape this route forwards: `bytes=<start>-<end>` or `bytes=<start>-`. */
 function forwardableRange(value: string | null): string | null {
   const range = value?.trim() ?? "";
-  return /^bytes=\d*-\d*$/.test(range) ? range : null;
+  return /^bytes=(?:\d+-\d*|-\d+)$/.test(range) ? range : null;
 }
+
+declare const FixedLengthStream: new (length: number) => { readable: ReadableStream; writable: WritableStream };
 
 /**
  * Shared success tail: stream the upstream body with the download headers.
@@ -96,10 +97,13 @@ function assetResponse(
 ): Response {
   const contentType = upstream.headers.get("Content-Type") || contentTypeFallback;
   const range = parseContentRange(upstream.headers.get("Content-Range"));
-  const contentLength =
-    upstream.headers.get("Content-Length") ||
-    (range ? String(partial ? range.end - range.start + 1 : range.total) : "") ||
-    contentLengthFallback;
+  if (upstream.status === 206 && (!partial || !range)) {
+    void upstream.body?.cancel().catch(() => {});
+    return json({ error: "invalid_upstream_range" }, 502, { "Cache-Control": "no-store" });
+  }
+  const contentLength = partial && range
+    ? String(range.end - range.start + 1)
+    : upstream.headers.get("Content-Length") || contentLengthFallback;
 
   const headers = new Headers({
     "Content-Type": contentType,
@@ -114,8 +118,16 @@ function assetResponse(
   if (partial && range) headers.set("Content-Range", `bytes ${range.start}-${range.end}/${range.total}`);
   if (contentLength) headers.set("Content-Length", contentLength);
 
-  // Stream body; do not buffer whole file in memory
-  return new Response(upstream.body, { status: partial && range ? 206 : 200, headers });
+  // Workers strips Content-Length from streams unless the runtime knows their size.
+  const length = Number(contentLength || NaN);
+  let body = upstream.body;
+  if (body && typeof FixedLengthStream !== "undefined" && Number.isSafeInteger(length) && length >= 0) {
+    const { readable, writable } = new FixedLengthStream(length);
+    // The response drives the pipe. Awaiting it here would block on backpressure.
+    void body.pipeTo(writable).catch(() => {});
+    body = readable;
+  }
+  return new Response(body, { status: partial && range ? 206 : 200, headers });
 }
 
 export type DownloadContext = {
@@ -139,10 +151,10 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
   }
   const { tag, name } = parsed;
 
+  const clientRange = forwardableRange(context.request.headers.get("Range"));
   const mirrorDownloadUrl = mirrorReleaseDownloadUrl(env.GITHUB_MIRROR, repo, tag, name);
   if (mirrorDownloadUrl) {
     // The client's own range goes through so a paused download can resume.
-    const clientRange = forwardableRange(context.request.headers.get("Range"));
     const mirrorHeaders = {
       "User-Agent": "Luotopia-Homepage-Pages",
       ...(token && context.mirrorWithCredential ? { Authorization: `Bearer ${token}` } : {}),
@@ -173,8 +185,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
           ...cache,
         } as RequestInit);
         if (mirrored.ok && mirrored.body) {
-          const range = parseContentRange(mirrored.headers.get("Content-Range"));
-          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, total, clientRange !== null && range !== null);
+          return assetResponse(mirrored, name, tag, "application/octet-stream", new URL(mirrorDownloadUrl).host, total, clientRange !== null && mirrored.status === 206);
         }
         await mirrored.body?.cancel();
       }
@@ -200,7 +211,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
    * URL) exactly at the cap; with two mirrors only the deepest fallback can
    * exceed it, and it degrades to `fetch_failed` rather than looping.
    */
-  const mirrors = (env.GITHUB_ASSET_MIRROR || "")
+  const mirrors = (clientRange ? "" : env.GITHUB_ASSET_MIRROR || "")
     .split(/[\s,]+/)
     .map((candidate) => candidate.trim().replace(/\/+$/, ""))
     .filter((candidate) => candidate.startsWith("https://"));
@@ -263,6 +274,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
     // Prefer API asset endpoint (works with token; returns redirect or body)
     const assetApi = await ghFetch(`/repos/${repo}/releases/assets/${asset.id}`, token, {
       accept: "application/octet-stream",
+      range: clientRange,
       cacheTtl: GH_ASSET_CACHE_TTL,
       redirect: "follow",
       githubMirror: env.GITHUB_MIRROR,
@@ -270,7 +282,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
 
     let upstream = assetApi;
     // Fallback to browser_download_url if API asset path fails
-    if (!upstream.ok && asset.browser_download_url) {
+    if (!clientRange && !upstream.ok && asset.browser_download_url) {
       upstream = await fetch(mirrorDownloadUrl || asset.browser_download_url, {
         headers: {
           "User-Agent": "Luotopia-Homepage-Pages",
@@ -285,6 +297,10 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       } as RequestInit);
     }
 
+    if (upstream.status === 416 && clientRange) {
+      await upstream.body?.cancel();
+      return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${asset.size}`, "Cache-Control": "no-store" } });
+    }
     if (!upstream.ok) {
       const text = await upstream.text().catch(() => "");
       return json(
@@ -305,6 +321,7 @@ export async function onRequestGet(context: DownloadContext): Promise<Response> 
       asset.content_type || "application/octet-stream",
       "github-releases",
       String(asset.size || ""),
+      clientRange !== null && upstream.status === 206,
     );
   } catch (e) {
     return json(

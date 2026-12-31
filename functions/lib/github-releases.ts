@@ -458,6 +458,7 @@ export function assetCacheHeaders(): Record<string, string> {
 }
 
 type GhFetchOptions = {
+  range?: string | null;
   /** Override Accept (asset download uses application/octet-stream). */
   accept?: string;
   /** Cloudflare edge cache TTL for this upstream fetch. */
@@ -493,20 +494,24 @@ export async function ghFetch(path: string, token: string, opts: GhFetchOptions 
     "X-GitHub-Api-Version": "2022-11-28",
   };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (opts.range) headers.Range = opts.range;
 
   const cacheTtl = opts.cacheTtl ?? GH_API_CACHE_TTL;
+  const init = {
+    headers,
+    redirect: opts.redirect ?? "follow",
+    ...(opts.range ? { cache: "no-store" } : {
+      cf: {
+        cacheTtl,
+        cacheEverything: true,
+        cacheTtlByStatus: { "200-299": cacheTtl, "404": 60, "500-599": 0 },
+      },
+    }),
+  } as RequestInit;
   const mirrorUrl = githubMirrorUrl(opts.githubMirror, "api", path);
   if (mirrorUrl) {
     try {
-      const mirrored = await fetch(mirrorUrl, {
-        headers,
-        redirect: opts.redirect ?? "follow",
-        cf: {
-          cacheTtl,
-          cacheEverything: true,
-          cacheTtlByStatus: { "200-299": cacheTtl, "404": 60, "500-599": 0 },
-        },
-      } as RequestInit);
+      const mirrored = await fetch(mirrorUrl, init);
       if (mirrored.status < 500 && mirrored.status !== 429 && !(mirrored.status === 401 && !token)) return mirrored;
       await mirrored.body?.cancel();
     } catch {
@@ -514,15 +519,7 @@ export async function ghFetch(path: string, token: string, opts: GhFetchOptions 
     }
   }
   // Pages Functions run on CF; `cf` is honored on the edge
-  return fetch(`https://api.github.com${path}`, {
-    headers,
-    redirect: opts.redirect ?? "follow",
-    cf: {
-      cacheTtl,
-      cacheEverything: true,
-      cacheTtlByStatus: { "200-299": cacheTtl, "404": 60, "500-599": 0 },
-    },
-  } as RequestInit);
+  return fetch(`https://api.github.com${path}`, init);
 }
 
 /** Build same-origin proxy URL so downloads go through our CDN cache. */

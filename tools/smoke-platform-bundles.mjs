@@ -136,6 +136,10 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.includes('/Luotopia-CLI/releases/tags/')) return Response.json(GH_CLI_RELEASE);
   if (url.includes('/Luotopia-CLI/releases/assets/77')) {
+    if (new Headers(init.headers).get('authorization') !== 'Bearer smoke-private-token') return new Response(null, { status: 401 });
+    if (range === 'bytes=1-2') return new Response(Uint8Array.of(3, 2), {
+      status: 206, headers: { 'Content-Range': 'bytes 1-2/4' },
+    });
     return new Response(new Uint8Array([4, 3, 2, 1]), {
       headers: { 'Content-Type': 'application/octet-stream' },
     });
@@ -311,7 +315,15 @@ esa.resetResolvedEnv();
   check('esa: private CLI proxy refuses non-binary assets', denied.status === 404);
   const binary = await esa.default.fetch(new Request(`${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`));
   check('esa: CLI binary streams through authenticated proxy', binary.status === 200 &&
-    (await binary.arrayBuffer()).byteLength === 4);
+    binary.headers.get('content-length') === '4' && (await binary.arrayBuffer()).byteLength === 4);
+  const cliUrl = `${ORIGIN}/api/cli/releases/download/v0.1.0-alpha.2/luotopia-cli-windows-amd64.exe`;
+  const head = await esa.default.fetch(new Request(cliUrl, { method: 'HEAD' }));
+  check('esa: CLI HEAD returns the release size without a body', head.status === 200 &&
+    head.headers.get('content-length') === '4' && head.body === null);
+  const part = await esa.default.fetch(new Request(cliUrl, { headers: { Range: 'bytes=1-2' } }));
+  check('esa: CLI API fallback preserves the requested bytes and range size', part.status === 206 &&
+    part.headers.get('content-length') === '2' && part.headers.get('content-range') === 'bytes 1-2/4' &&
+    String(new Uint8Array(await part.arrayBuffer())) === '3,2');
 }
 globalThis.__LUOTOPIA_HOMEPAGE_ENV__ = {};
 esa.resetResolvedEnv();
