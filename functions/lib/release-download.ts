@@ -6,7 +6,7 @@
  *
  * Only serves assets that belong to REPO (default ClosedWHU/Luotopia).
  *
- * Pages gives MirrorDock a head start for public assets. Private CLI assets
+ * Pages gives GitHub a head start for public assets. Private CLI assets
  * use GitHub's authenticated asset API directly. Vercel redirects public GETs.
  *
  * `GITHUB_ASSET_MIRROR` (e.g. `https://gh-proxy.com,https://ghfast.top`)
@@ -137,18 +137,18 @@ export type DownloadContext = {
   waitUntil?: (task: Promise<void>) => void;
 };
 
-// Start GitHub early on slow Pages requests. Only a usable stream wins, and
+// Start the backup early on slow Pages requests. Only a usable stream wins, and
 // the losing fetch is aborted before either body is handed to the client.
-async function firstStream(load: (url: string, signal: AbortSignal) => Promise<Response | null>, mirror: string, github: string) {
+async function firstStream(load: (url: string, signal: AbortSignal) => Promise<Response | null>, primaryUrl: string, backupUrl: string) {
   const primary = new AbortController();
   const backup = new AbortController();
-  const first = load(mirror, primary.signal);
+  const first = load(primaryUrl, primary.signal);
   let timer: ReturnType<typeof setTimeout>;
   const delay = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 350); });
   const early = await Promise.race([first, delay]);
   clearTimeout(timer!);
   if (early) return early;
-  const second = load(github, backup.signal);
+  const second = load(backupUrl, backup.signal);
   const winner = await Promise.race([
     first.then(response => ({ response, other: second, cancel: backup })),
     second.then(response => ({ response, other: first, cancel: primary })),
@@ -230,7 +230,7 @@ async function download(context: DownloadContext, timed: <T>(stage: string, task
 
   if (mirrorDownloadUrl && !context.privateRepo) {
     const result = context.waitUntil
-      ? await firstStream(publicStream, mirrorDownloadUrl, releaseDownloadUrl(repo, tag, name))
+      ? await firstStream(publicStream, releaseDownloadUrl(repo, tag, name), mirrorDownloadUrl)
       : await publicStream(mirrorDownloadUrl);
     if (result) return result;
   }

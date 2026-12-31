@@ -143,7 +143,7 @@ test('MirrorDock release downloads stream without resolving the GitHub API', asy
   assert.equal(globalThis.fetch.mock.callCount(), 2);
 });
 
-test('a published release primes the edge size for a single chunked GET', async (t) => {
+test('a published release primes the edge size for a single chunked GitHub GET', async (t) => {
   const entries = new Map();
   const saved = globalThis.caches;
   t.after(() => { globalThis.caches = saved; });
@@ -162,11 +162,12 @@ test('a published release primes the edge size for a single chunked GET', async 
   assert.equal(await response.text(), 'HAP');
   assert.equal(response.headers.get('Content-Length'), '3');
   assert.match(response.headers.get('Server-Timing'), /metadata;dur=\d+;desc="hit"/);
+  assert.equal(response.headers.get('X-Proxied-From'), 'github.com');
   assert.equal(globalThis.fetch.mock.callCount(), 2);
 });
 
-test('a stalled mirror is cancelled when GitHub serves the requested bytes', { timeout: 3000 }, async (t) => {
-  const ctx = context('/api/releases/download/v1.5.0%2B21/' + hapName, { GITHUB_MIRROR: 'https://slow.test' });
+test('a stalled GitHub request is cancelled when MirrorDock serves the requested bytes', { timeout: 3000 }, async (t) => {
+  const ctx = context('/api/releases/download/v1.5.0%2B21/' + hapName, { GITHUB_MIRROR: 'https://mirror.test' });
   ctx.request.headers.set('Range', 'bytes=1-2');
   const stalled = Promise.withResolvers();
   let signal;
@@ -177,7 +178,7 @@ test('a stalled mirror is cancelled when GitHub serves the requested bytes', { t
     return stalled.promise;
   }, 0);
   globalThis.fetch.mock.mockImplementationOnce(async (url, init) => {
-    assert.equal(new URL(url).hostname, 'github.com');
+    assert.equal(new URL(url).hostname, 'mirror.test');
     assert.equal(init.headers.Range, 'bytes=1-2');
     return new Response('AP', { status: 206, headers: { 'Content-Range': 'bytes 1-2/3' } });
   }, 1);
