@@ -10,6 +10,7 @@ import "../../styles/download.css";
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 const copy = {
+  fetching: t("download.fetching"),
   loading: t("download.latest.loading"),
   latest: t("download.latest.current"),
   prerelease: t("download.badge.prerelease"),
@@ -113,7 +114,7 @@ const platforms = [
   import { onPageSetup } from "../../scripts/page-lifecycle";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
   import { formatReleaseNotes } from "../../scripts/release-notes";
-  import { escapeHtml as safe, formatSize, formatDate, releaseBadgeHtml, fillTemplate } from "../../scripts/download-ui";
+  import { escapeHtml as safe, formatSize, formatDate, releaseBadgeHtml, fillTemplate, setupDownloadFeedback } from "../../scripts/download-ui";
   import { normalizeIconSvg } from "../../scripts/icon-svg";
   import downloadSvg from "@material-symbols/svg-400/outlined/download.svg?raw";
   import chevronSvg from "@material-symbols/svg-400/outlined/keyboard_arrow_down.svg?raw";
@@ -124,7 +125,9 @@ const platforms = [
   onPageSetup((signal) => {
     const root = document.getElementById("cli-releases");
     if (!root) return;
-    const copy = JSON.parse(document.getElementById("cli-page")!.dataset.copy!) as Record<string, string>;
+    const page = document.getElementById("cli-page")!;
+    const copy = JSON.parse(page.dataset.copy!) as Record<string, string>;
+    setupDownloadFeedback(page, copy.fetching, signal);
     const meta = document.getElementById("cli-meta")!;
     const panels = document.getElementById("cli-downloads")!;
     const history = root.closest("section")!;

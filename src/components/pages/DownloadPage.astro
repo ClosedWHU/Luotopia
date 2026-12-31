@@ -202,6 +202,7 @@ const i18n = {
   <section
     class="relative pb-16 px-4"
     data-download-i18n
+    data-i18n-fetching={t("download.fetching")}
     data-i18n-locale={i18n.locale}
     data-i18n-notes-source-locale={i18n.notesSourceLocale}
     data-i18n-latest-current={i18n.latestCurrent}
@@ -663,7 +664,7 @@ const i18n = {
   import { onPageSetup } from "../../scripts/page-lifecycle";
   import { observeGoogleAccess } from "../../scripts/google-access";
   import { architecturePickerHtml, bindArchitecturePicker } from "../../scripts/architecture-picker";
-  import { escapeHtml, formatSize, formatDate as formatReleaseDate, releaseBadgeHtml, fillTemplate as fill } from "../../scripts/download-ui";
+  import { escapeHtml, formatSize, formatDate as formatReleaseDate, releaseBadgeHtml, fillTemplate as fill, setupDownloadFeedback } from "../../scripts/download-ui";
   import { formatReleaseNotes } from "../../scripts/release-notes";
   import { normalizeIconSvg } from "../../scripts/icon-svg";
   import downloadIconRaw from "@material-symbols/svg-400/outlined/download.svg?raw";
@@ -728,6 +729,7 @@ const i18n = {
      * `locale` is the page's own, for `formatDate()`.
      */
     const root = document.querySelector<HTMLElement>("[data-download-i18n]");
+    if (root) setupDownloadFeedback(root, root.dataset.i18nFetching!, signal);
     const dataset = root?.dataset ?? {};
     const copy = {
       locale: dataset.i18nLocale ?? "",

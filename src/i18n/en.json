@@ -666,6 +666,7 @@
   "download.subtitle": "Pick your platform and get the latest release.",
   "download.tabs.label": "Choose a platform",
 
+  "download.fetching": "Fetching…",
   "download.latest.loading": "Loading from GitHub Releases…",
   "download.latest.current": "Latest release: {version}",
   "download.latest.unavailable": "The latest release could not be loaded right now. Please check GitHub Releases instead.",

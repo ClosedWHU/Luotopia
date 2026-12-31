@@ -646,6 +646,7 @@
   "download.header": "Télécharger Luotopia",
   "download.subtitle": "Choisissez votre plateforme et obtenez la dernière version.",
   "download.tabs.label": "Choisir une plateforme",
+  "download.fetching": "Préparation…",
   "download.latest.loading": "Chargement depuis GitHub Releases…",
   "download.latest.current": "Dernière version : {version}",
   "download.latest.unavailable": "La dernière version n'a pas pu être chargée pour le moment. Consultez GitHub Releases.",

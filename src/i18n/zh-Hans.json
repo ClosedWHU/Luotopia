@@ -666,6 +666,7 @@
   "download.subtitle": "选择你的平台，获取最新版本。",
   "download.tabs.label": "选择平台",
 
+  "download.fetching": "获取中…",
   "download.latest.loading": "正在从 GitHub Releases 加载…",
   "download.latest.current": "当前最新：{version}",
   "download.latest.unavailable": "暂时无法获取最新版本，请前往 GitHub Releases。",

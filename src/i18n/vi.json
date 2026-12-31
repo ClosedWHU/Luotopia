@@ -646,6 +646,7 @@
   "download.header": "Tải Luotopia",
   "download.subtitle": "Chọn nền tảng của bạn và tải phiên bản mới nhất.",
   "download.tabs.label": "Chọn nền tảng",
+  "download.fetching": "Đang lấy tệp…",
   "download.latest.loading": "Đang tải từ GitHub Releases…",
   "download.latest.current": "Bản mới nhất: {version}",
   "download.latest.unavailable": "Hiện chưa thể lấy phiên bản mới nhất, vui lòng truy cập GitHub Releases.",

@@ -646,6 +646,7 @@
   "download.header": "Luotopia をダウンロード",
   "download.subtitle": "プラットフォームを選んで、最新バージョンを入手。",
   "download.tabs.label": "プラットフォームを選択",
+  "download.fetching": "取得中…",
   "download.latest.loading": "GitHub Releases から読み込み中…",
   "download.latest.current": "現在の最新：{version}",
   "download.latest.unavailable": "現在、最新バージョンを取得できません。GitHub Releases をご覧ください。",
