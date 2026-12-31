@@ -183,6 +183,10 @@ Preview 环境没有运行时 secret，所以：
 响应体改成 chunked 并丢掉 `Content-Length`（HEAD 保留），而 Cloudflare 对带 Range 的子请求只会从缓存返回完整
 200，所以 Function 先用一次不走缓存的 HEAD 从 MirrorDock 取长度，再走缓存的 GET 流式下发并补上
 `Content-Length`；客户端自己的 Range 会绕过缓存直达镜像，得到真正的 206，断点续传可用。
+Workers 运行时会把长度未知的流改成 chunked 并剥掉 `Content-Length`，所以 Pages 路由
+（`functions/api/releases/download/[[path]].ts`）用全局 `FixedLengthStream` 把 HEAD 得到的长度声明给运行时；
+它是运行时的全局类而不是模块，`import "cloudflare:streams"` 会在部署校验时被拒绝。共享核心在
+`functions/lib/release-download.ts`，`dispatch.ts` 为 ESA/EdgeOne 打包的就是它。
 提供 `www.whu.sb` 的平台必须配置 `GITHUB_MIRROR`，否则每次下载都经 GitHub API 回退。`/api/cli/releases/download/*`
 始终保留流式代理，因为 CLI Release 可能来自私有仓库，需要 `GITHUB_TOKEN`，公共镜像无法访问。
 
