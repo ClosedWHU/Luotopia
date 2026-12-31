@@ -90,12 +90,17 @@ async function bodyWithKnownLength(upstream: Response, status: number, headers: 
   }
   try {
     // @ts-ignore -- a Cloudflare runtime module; other runtimes throw and fall through.
-    const { FixedLengthStream } = await import("cloudflare:streams");
-    const { readable, writable } = new FixedLengthStream(length);
+    let streams;
+    let via = "";
+    for (const name of ["cloudflare:streams", "cloudflare:stream"]) {
+      try { streams = await import(name); via = name; break; } catch (error) { via = `${name}: ${error instanceof Error ? error.message : String(error)}`; }
+    }
+    if (!streams) throw new Error(via);
+    const { readable, writable } = new streams.FixedLengthStream(length);
     // Not awaited: the response pulls the readable side, which drives the pipe.
     // A body shorter or longer than declared errors the stream, as it should.
     upstream.body.pipeTo(writable).catch(() => {});
-    headers.set("X-Length-Mode", "fixed");
+    headers.set("X-Length-Mode", `fixed via ${via}`);
     return new Response(readable, { status, headers });
   } catch (error) {
     headers.set("X-Length-Mode", `passthrough: ${error instanceof Error ? error.message : String(error)}`);
