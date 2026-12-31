@@ -1,5 +1,5 @@
 ---
-import { Code } from "astro:components";
+import CommandSnippet from "../CommandSnippet.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "@closedwhu/luotopia-webkit/marketing/PageHeader.astro";
 import Icon from "../Icon.astro";
@@ -103,7 +103,7 @@ const copyButton = "state-layer cursor-pointer rounded-full px-3 py-2 text-label
                     <h4 class="text-label-large">{t(label)}</h4>
                     <button type="button" hidden data-copy-id={`curl-${group.id}-${i}`} class={copyButton}><span role="status">{t("cli.copyCommand")}</span></button>
                   </div>
-                  <div id={`curl-${group.id}-${i}`}><Code code={code} lang="bash" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} class="lt-download-code overflow-x-auto text-body-small" data-lenis-prevent-horizontal /></div>
+                  <div id={`curl-${group.id}-${i}`}><CommandSnippet code={code} lang="bash" /></div>
                 </div>
               ))}
             </div>

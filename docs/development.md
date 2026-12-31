@@ -59,6 +59,9 @@ App 与 CLI 下载页共用 `src/components/PlatformTabs.astro`：传入系统�
 架构选择器由 `src/scripts/architecture-picker.ts` 统一渲染与绑定，替换下载列表后会
 恢复键盘焦点。两页的转义、文件大小、日期、版本徽章和模板替换共用
 `src/scripts/download-ui.ts`，更新日志排版共用 `src/scripts/release-notes.ts`。
+发布说明中的围栏代码保留换行和缩进，只转义 HTML。用 `npm run releases:check`
+检查代码块及相邻段落。下载页负责翻译、分页和长文展开，CLI 页按版本折叠。
+两页和开放数据页的静态命令示例通过 `CommandSnippet.astro` 在构建时高亮。
 
 HarmonyOS 下载面板复用 App Release 的徽章、附件列表及下载代理。共享资产映射按
 `.hap` 扩展名（不区分大小写）识别 `platform: "harmony"` / `format: "hap"`，架构仅从

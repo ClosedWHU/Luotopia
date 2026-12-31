@@ -26,7 +26,7 @@
  *   the shell comments inside them, which are prose that happens to sit in a
  *   `<pre>`.
  */
-import { Code } from "astro:components";
+import CommandSnippet from "../CommandSnippet.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "@closedwhu/luotopia-webkit/marketing/PageHeader.astro";
 import Icon from "../Icon.astro";
@@ -138,15 +138,7 @@ winget install --manifest .\path\to\manifests\folder`,
   winget: String.raw`winget install ClosedWHU.Luotopia`,
 };
 
-/*
- * Shared by every snippet: the docs' own dual theme (the `rehypeShiki` options
- * in `astro.config.mjs`), and no default colour, so Shiki paints nothing on the
- * `<pre>` itself — `.lt-inset` keeps supplying the glass fill and the
- * `.lt-dl-code` rules below pick which palette the tokens read.
- */
-const SNIPPET_THEMES = { light: "github-light", dark: "github-dark" };
-const SNIPPET_CLASS =
-  "lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface";
+const SNIPPET_CLASS = "rounded-sm lt-inset px-3 py-2 text-on-surface";
 
 /*
  * The strings the *script* needs, carried on data attributes.
@@ -367,13 +359,13 @@ const i18n = {
                             exe: strongHtml("luotopia.exe"),
                           })}
                         />
-                        <Code code={snippets.windows} lang="powershell" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                        <CommandSnippet code={snippets.windows} lang="powershell" class={SNIPPET_CLASS} />
                       </>
                     )}
                     {p.id === "linux" && (
                       <>
                         <p>{t("download.hint.linux")}</p>
-                        <Code code={snippets.linux} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                        <CommandSnippet code={snippets.linux} lang="bash" class={SNIPPET_CLASS} />
                         <p class="text-body-small text-outline">{t("download.install.linux.note")}</p>
                       </>
                     )}
@@ -388,32 +380,32 @@ const i18n = {
                         <>
                           <DownloadDrawer title="Scoop" icon="terminal">
                             <p>{t("download.pkg.scoop.body")}</p>
-                            <Code code={snippets.scoop} lang="powershell" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={snippets.scoop} lang="powershell" class={SNIPPET_CLASS} />
                             <p class="text-body-small text-outline">{t("download.pkg.scoop.note")}</p>
                           </DownloadDrawer>
                           <DownloadDrawer title="winget" icon="terminal">
                             <p>{t("download.pkg.winget.body")}</p>
-                            <Code code={snippets.wingetDraft} lang="powershell" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={snippets.wingetDraft} lang="powershell" class={SNIPPET_CLASS} />
                             <p set:html={rich("download.pkg.winget.merged", { repo: wingetRepoLink })} />
-                            <Code code={snippets.winget} lang="powershell" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={snippets.winget} lang="powershell" class={SNIPPET_CLASS} />
                             <p class="text-body-small text-outline">{t("download.pkg.winget.note")}</p>
                           </DownloadDrawer>
                         </>
                       )}
                       {(p.id === "apple" || p.id === "linux") && (
                         <DownloadDrawer title="Homebrew" icon="homebrew">
-                            <Code code={p.id === "apple" ? snippets.brewMacos : snippets.brewLinux} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={p.id === "apple" ? snippets.brewMacos : snippets.brewLinux} lang="bash" class={SNIPPET_CLASS} />
                         </DownloadDrawer>
                       )}
                       {p.id === "linux" && (
                         <>
                           <DownloadDrawer title="Nix" icon="nixos">
                             <p>{t("download.pkg.nix.body")}</p>
-                            <Code code={snippets.nix} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={snippets.nix} lang="bash" class={SNIPPET_CLASS} />
                           </DownloadDrawer>
                           <DownloadDrawer title={t("download.pkg.aur.title")} icon="archlinux">
                             <p>{t("download.pkg.aur.body")}</p>
-                            <Code code={snippets.aur} lang="bash" themes={SNIPPET_THEMES} defaultColor={false} class={SNIPPET_CLASS} data-lenis-prevent-horizontal />
+                            <CommandSnippet code={snippets.aur} lang="bash" class={SNIPPET_CLASS} />
                             <p class="text-body-small text-outline">{t("download.pkg.aur.note")}</p>
                           </DownloadDrawer>
                         </>
@@ -609,16 +601,6 @@ const i18n = {
     display: flow-root;
   }
 
-  /*
-   * Snippet colours. `<Code>` runs Shiki at build time on the docs' own dual
-   * theme with `defaultColor: false`, so each token span carries both palettes
-   * as `--shiki-light` / `--shiki-dark` and stays uncoloured until a rule picks
-   * one — which also leaves the panel's `.lt-inset` fill in charge of the
-   * background instead of the theme's opaque white. The swap reads the `.dark`
-   * class rather than `prefers-color-scheme` because that is how this site
-   * switches theme (`docs.css` does the same for the docs' fenced blocks).
-   */
-
   .lt-dl-more[aria-expanded="true"] .lt-dl-caret {
     transform: rotate(180deg);
   }
@@ -753,11 +735,7 @@ const i18n = {
      * which is what passing `undefined` means.
      */
     function formatDate(iso) {
-      return formatReleaseDate(iso, copy.locale);
-    }
-
-    function formatBody(body) {
-      return formatReleaseNotes(body, copy.noNotes);
+      return escapeHtml(formatReleaseDate(iso, copy.locale));
     }
 
     function prereleaseBadge() {
@@ -1472,7 +1450,7 @@ const i18n = {
                 </div>
                 ${rel.title && rel.title !== ver && rel.title !== rel.tag ? `<p class="text-body-small text-outline mb-3">${escapeHtml(rel.title)}</p>` : ""}
                 <div class="lt-dl-notewrap" data-clamped="false">
-                  <div class="lt-dl-notes text-body-medium text-on-surface-variant" id="${notesId}"${notes.get(rel.tag) ? "" : ` lang="${copy.notesSourceLocale}"`}>${formatBody(notes.get(rel.tag) || rel.body)}</div>
+                  <div class="lt-release-notes lt-dl-notes text-body-medium text-on-surface-variant" id="${notesId}"${notes.get(rel.tag) ? "" : ` lang="${copy.notesSourceLocale}"`}>${formatReleaseNotes(notes.get(rel.tag) || rel.body, copy.noNotes)}</div>
                   <button type="button" class="lt-dl-more state-layer mt-3 inline-flex items-center gap-1 rounded-full lt-inset-raised px-3.5 py-2 text-label-medium text-primary cursor-pointer" data-notes-toggle aria-expanded="false" aria-controls="${notesId}">
                     <span data-notes-label>${escapeHtml(copy.notesExpand)}</span>
                     ${notesCaretIcon}
