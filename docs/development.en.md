@@ -296,7 +296,7 @@ const icon = normalizeIconSvg(raw, "text-base");
 
 **Tailwind class scanning**: v4 scans source text, so utilities inside JS template
 strings are detected too (`download.astro` and `status.astro` both rely on this).
-Conversely, class-shaped strings in `scripts/`, `tools/`, `functions/` and `docs/`
+Conversely, class-shaped strings in `tools/`, `functions/` and `docs/`
 are excluded with `@source not`, otherwise commented examples would compile into
 utilities nothing uses.
 
