@@ -1,4 +1,5 @@
 ---
+import MarketingFooter from "@closedwhu/luotopia-webkit/marketing/Footer.astro";
 import AppIcon from "./AppIcon.astro";
 import { resolveLocale, routeUrl, useTranslations } from "../i18n/ui";
 import { getBuildInfo } from "../lib/buildInfo";
@@ -51,66 +52,13 @@ const resources: ResourceItem[] = [
 ];
 ---
 
-<footer class="relative z-10 mt-auto border-t border-glass-divider">
-  <div class="max-w-content mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="lt-reveal">
-        <div class="flex items-center gap-2 text-title-large text-on-surface mb-3">
-          <AppIcon class="w-[22px] h-[22px]" size={22} lift alt="" />
-          Luotopia
-        </div>
-        <p class="text-body-medium text-on-surface-variant">{t("footer.tagline")}</p>
-      </div>
-
-      <div class="lt-reveal" style="--lt-reveal-delay: 80ms">
-        <!--
-          h2, not h4. The footer follows whatever the page ended on — h2 on the
-          homepage, deeper on the docs pages — and a heading may only step *down*
-          one level at a time. h2 is the one level that is never a skip
-          regardless of the preceding page, and it is also the honest outline
-          position: these are site-wide navigation groups, peers of the main
-          content sections rather than children of them.
-        -->
-        <h2 class="text-title-small text-on-surface mb-3">{t("footer.navHeading")}</h2>
-        <ul class="space-y-2 text-body-medium">
-          {
-            nav.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="lt-reveal" style="--lt-reveal-delay: 160ms">
-        <h2 class="text-title-small text-on-surface mb-3">{t("footer.resourcesHeading")}</h2>
-        <ul class="space-y-2 text-body-medium">
-          {
-            resources.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class="text-on-surface-variant hover:text-primary no-underline transition-colors"
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noopener noreferrer" : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="mt-8 pt-6 border-t border-glass-divider text-center text-body-small text-outline">
-      <!--
+<MarketingFooter nav={nav} resources={resources}>
+  <Fragment slot="brand"><AppIcon class="w-[22px] h-[22px]" size={22} lift alt="" />
+          Luotopia</Fragment>
+  <Fragment slot="tagline">{t("footer.tagline")}</Fragment>
+  <Fragment slot="nav-heading">{t("footer.navHeading")}</Fragment>
+  <Fragment slot="resources-heading">{t("footer.resourcesHeading")}</Fragment>
+  <Fragment slot="metadata"><!--
         Four items, one per line below `sm`. Joined by `·` they wrap mid-item on
         a phone and read as a run-on sentence; stacked, each keeps its own line
         and the separators have nothing left to separate, so they go with them
@@ -125,7 +73,5 @@ const resources: ResourceItem[] = [
         <span class="block sm:inline">Content <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></span>
         <span class="hidden mx-1.5 sm:inline" aria-hidden="true">·</span>
         <span class="block sm:inline"><a href={build.commitUrl} class="underline hover:text-primary transition-colors" target="_blank" rel="noopener noreferrer">Commit {build.shortHash}</a> built at {build.builtAt} UTC+8</span>
-      </p>
-    </div>
-  </div>
-</footer>
+      </p></Fragment>
+</MarketingFooter>

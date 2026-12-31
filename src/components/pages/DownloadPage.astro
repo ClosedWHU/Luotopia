@@ -28,7 +28,7 @@
  */
 import { Code } from "astro:components";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeader from "../PageHeader.astro";
+import PageHeader from "@closedwhu/luotopia-webkit/marketing/PageHeader.astro";
 import Icon from "../Icon.astro";
 import DownloadDrawer from "../DownloadDrawer.astro";
 import PlatformTabs from "../PlatformTabs.astro";
@@ -551,36 +551,6 @@ const i18n = {
   .platform-card[hidden],
   #platform-grid [role="tabpanel"][hidden] {
     display: none;
-  }
-
-  .lt-dl-drawer {
-    border: 1px solid var(--lt-glass-divider);
-    border-radius: var(--lt-radius-control);
-  }
-
-  .lt-dl-drawer-head {
-    border-radius: var(--lt-radius-control);
-  }
-
-  .lt-dl-drawer[open] > .lt-dl-drawer-head {
-    border-radius: var(--lt-radius-control) var(--lt-radius-control) 0 0;
-    /* Inset shadow rather than `border-bottom`: a border would grow the head
-     * by 1px on every toggle and the whole row would visibly jump. */
-    box-shadow: inset 0 -1px 0 0 var(--lt-glass-divider);
-  }
-
-  /* The native disclosure triangle, in the spelling WebKit needs; `list-none`
-   * on the summary is what removes Firefox's `::marker` (DocsTree does both). */
-  .lt-dl-drawer-head::-webkit-details-marker {
-    display: none;
-  }
-
-  .lt-dl-caret {
-    transition: transform 0.2s ease;
-  }
-
-  .lt-dl-drawer:not([open]) .lt-dl-caret {
-    transform: rotate(-90deg);
   }
 
   /*

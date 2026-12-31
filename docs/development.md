@@ -128,8 +128,7 @@ src/
   layouts/        # BaseLayout.astro —— 全站外壳
   pages/          # 路由。legal/ 下有 [slug].astro 动态路由，[lang]/ 下是每个语种的副本
   scripts/        # 客户端运行时：page-lifecycle、icon-svg、icon-source.server
-  styles/         # tokens.css —— 设计 token 的唯一来源（--lt-*，营销页与文档共用）
-                  # global.css —— Tailwind 入口 + @theme 别名 + 组件规则
+  styles/         # global.css 引入 Tailwind、WebKit 营销体系和站点规则
                   # docs.css —— /docs 的 prose 与外壳样式（全部引用 lt token）
   content/docs/   # 文档内容（content collection，按小写语言代码分目录的 Markdown），见 docs/docs-site.md
 functions/        # Cloudflare Pages Functions
@@ -249,7 +248,7 @@ chunk）、`import.meta`（64）都在，其余由 esbuild 降级。
 
 ## 设计系统
 
-`src/styles/global.css` 是 token 的唯一来源，分两层：
+`src/styles/global.css` 从 `@closedwhu/luotopia-tokens/marketing-tailwind.css` 引入官网营销体系。官网和文档共用它的两层样式。Auth 和 Web 使用独立的产品主题。维护营销样式时，在 Luotopia-WebKit 更新 `packages/tokens/src/marketing*.css`，在 `packages/webkit/marketing` 维护 Astro 组件。本站保留路由、翻译、品牌资源、WebGL 挂载和 `onPageSetup` 生命周期。
 
 1. `:root` / `:root.dark` 里的 `--lt-*` 原始值 —— 永远输出、不会被 tree-shake，
    也是深色模式唯一的切换点
@@ -280,7 +279,7 @@ chunk）、`import.meta`（64）都在，其余由 esbuild 降级。
 
 ### 玻璃的三条硬规则
 
-改样式之前先读完 `global.css` 里的注释，这里只列会咬人的部分：
+改样式之前先阅读 `marketing.css` 和 `marketing-tailwind.css` 的注释，尤其注意以下约束。
 
 **backdrop-filter 需要背后有东西。** 没有活动内容的背景，模糊会退化成一坨半透明
 塑料。这就是 `BaseLayout` 在每一页都铺一层 page-fixed 极光的原因，不只是装饰首屏。

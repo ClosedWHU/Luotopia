@@ -1,7 +1,7 @@
 /*
  * Documentation prose & shell styling.
  *
- * Everything keys off the shared Layer-1 tokens (tokens.css via global.css),
+ * Everything keys off the shared Layer-1 tokens (marketing.css via global.css),
  * so the docs follow the marketing site's palette, glass geometry and dark
  * mode automatically — there is no second design system here. Class names
  * follow the site's lt-* convention; layout utilities come from Tailwind in
