@@ -49,7 +49,7 @@
   "openData.keys": "Obter credenciais de API",
   "openData.signIn": "Instale o app Luotopia e entre na sua conta. Qualquer conta Luotopia pode solicitar acesso de leitura.",
   "openData.bind": "Para editar dados de alimentação, vincule sua identidade da Universidade de Wuhan (WHU). O servidor verifica o vínculo ao solicitar dining:write e em cada gravação.",
-  "openData.issue": "Em Configurações → Conta Luotopia → Credenciais de API, escolha as permissões e crie uma chave. Guarde o segredo assim que aparecer, pois ele só é exibido uma vez. Não é possível cadastrar chaves pela web.",
+  "openData.issue": "Crie uma chave no aplicativo (Configurações → Conta Luotopia → Credenciais de API) ou na Conta Luotopia na web. Guarde o segredo imediatamente, pois ele só é exibido uma vez.",
   "openData.datasets": "Conjuntos de dados e permissões",
   "openData.dining": "O que comer hoje?",
   "openData.courses": "Disciplinas",
@@ -59,7 +59,7 @@
   "openData.whu": "Exige identidade da WHU vinculada",
   "openData.governed": "Leitura e envio de alterações",
   "openData.readOnly": "Somente leitura",
-  "openData.governance": "dining:write também permite a leitura. O servidor valida cada alteração, verifica bloqueios da comunidade e registra a proposta em dining_submissions. As alterações são publicadas automaticamente ou seguem para moderação. As contribuições elegíveis recebem recompensas.",
+  "openData.governance": "dining:write também inclui permissão de leitura. O servidor valida cada alteração, verifica restrições da conta e registra o envio. As alterações são publicadas automaticamente ou seguem para moderação, e as contribuições elegíveis recebem recompensas.",
   "openData.endpoints": "Ver endpoints",
   "openData.examples": "Exemplos de requisições",
   "openData.env": "O catálogo é público. Para as outras requisições, defina LUOTOPIA_API_KEY e LUOTOPIA_API_SECRET no terminal. Substitua os IDs e valores de exemplo pelos dados reais antes de enviar alterações.",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "Adicionadas",
   "community.contributors.cumulativeModified": "Modificadas",
   "community.contributors.cumulativeRemoved": "Eliminadas",
-  "meta.default.description": "Luotopia — os serviços do campus em um só lugar, construído sobre um ecossistema aberto",
+  "meta.default.description": "Luotopia: Aplicativo do campus para estudantes e funcionários da Universidade de Wuhan",
   "meta.default.ogDescription": "Plataforma completa de serviços do campus, movida por uma comunidade aberta",
 
   "a11y.skipToContent": "Pular para o conteúdo principal",
@@ -202,7 +202,6 @@
   "home.promo.title": "Um dia com Luotopia",
   "home.promo.watch": "Ver o vídeo de apresentação",
   "home.cta.title": "Experimente agora",
-  "home.cta.subtitle": "Download gratuito",
 
   "carousel.roleDescription": "carrossel",
   "carousel.label": "Capturas de tela do app",
@@ -238,7 +237,6 @@
 
   "features.title": "Funções",
   "features.header": "Todas as funções",
-  "features.subtitle": "Encontre funções para seus estudos e a vida no campus.",
   "features.status.upcoming": "Em breve",
   "features.status.development": "Em desenvolvimento",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "Grade",
   "features.item.timetable.summary": "Importação de várias fontes, várias grades, visões semanal e mensal e lembretes de aulas.",
-  "features.item.timetable.description": "Importe do sistema de graduação, do newyjs da pós-graduação, de arquivos e códigos de compartilhamento do WakeUp, de grades de terceiros, ou edite manualmente; gerencie várias grades em grupos, com visões semanal e mensal, lembretes de aulas e integração com os widgets da tela inicial.",
+  "features.item.timetable.description": "Importe dos sistemas acadêmicos de graduação e pós-graduação, de arquivos e códigos do WakeUp ou de grades de terceiros, ou edite manualmente. Gerencie várias grades em grupos, alterne entre as visões semanal e mensal e receba lembretes sincronizados com os widgets.",
 
   "features.item.agenda.title": "Agenda e tarefas",
   "features.item.agenda.summary": "Cursos, horários, tarefas, anotações e medicamentos em um só lugar, com recorrência e lembretes.",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "Busque salas livres por data, campus, prédio e período; os conflitos com a sua própria grade são comparados automaticamente, e qualquer resultado pode virar um compromisso na agenda em um toque.",
 
   "features.item.librarySeats.title": "Reserva de lugares de estudo na biblioteca",
-  "features.item.librarySeats.summary": "Consulta, reserva e cancelamento nativos de lugares na biblioteca.",
-  "features.item.librarySeats.description": "Consulte espaços, datas, horários e lugares da biblioteca pela API nativa; crie ou cancele reservas, acompanhe a sua lista de reservas e receba lembretes na agenda.",
+  "features.item.librarySeats.summary": "Consulte, reserve e cancele lugares de estudo na biblioteca.",
+  "features.item.librarySeats.description": "Consulte salas, datas, horários e lugares da biblioteca, crie ou cancele reservas, acompanhe suas reservas e receba lembretes na agenda.",
 
   "features.item.sportsVenues.title": "Reserva de instalação esportiva",
   "features.item.sportsVenues.summary": "Reserva de instalações, atividades e horários, com gestão dos pedidos.",
@@ -294,8 +292,8 @@
   "features.item.xuexitong.description": "Vincule sua conta Chaoxing (Xuexitong) por senha ou SMS. As credenciais ficam no armazenamento seguro do dispositivo e são isoladas por conta WHU.",
 
   "features.item.xiji.title": "Plataforma de cursos Xiji",
-  "features.item.xiji.summary": "Uma segunda plataforma de cursos com lembretes de tarefas e provas.",
-  "features.item.xiji.description": "Entre na plataforma de cursos Xiji (PTA) via CAS ou com uma conta da plataforma, liste os cursos em que você está inscrito, veja descrições, tarefas e provas com prazos, defina antecedência dos lembretes e projete os prazos das tarefas na sua agenda e no seu horário.",
+  "features.item.xiji.summary": "Lembretes de tarefas e provas para os seus cursos na Xiji.",
+  "features.item.xiji.description": "Entre na plataforma de cursos Xiji (PTA) via CAS ou conta própria, veja disciplinas inscritas, descrições, tarefas e provas com prazos, defina a antecedência dos lembretes e sincronize os prazos das tarefas com sua agenda e grade de horários.",
 
   "features.item.courseSpace.title": "Espaço de cursos",
   "features.item.courseSpace.summary": "Um diretório compartilhado de cursos com professores e recursos.",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "Pesquise acervo e números de chamada, reserve livros, consulte e renove empréstimos, veja estatísticas do histórico e receba lembretes locais de devolução e atraso.",
 
   "features.item.ecard.title": "Cartão E da Luojia e código de pagamento",
-  "features.item.ecard.summary": "O código de pagamento nativo se atualiza sozinho — e também funciona pelo relógio.",
+  "features.item.ecard.summary": "Código de pagamento com atualização automática no celular e no relógio.",
   "features.item.ecard.description": "Entrada para o Cartão E da Luojia, com consulta de saldo e extrato; o código de pagamento nativo é atualizado a cada minuto, com a versão web como reserva, e está disponível no Apple Watch e nos atalhos da tela inicial.",
 
   "features.item.shuttleBus.title": "Ônibus do campus",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "Mapa do campus",
   "features.item.campusMap.summary": "Mapa nativo, busca de lugares e camadas de instalações.",
-  "features.item.campusMap.description": "Mapa nativo, sem página web incorporada; busca combinada de lugares, camadas de estacionamentos, acessos, AEDs e instalações do campus, e alternância entre visão vetorial e satélite.",
+  "features.item.campusMap.description": "Busque prédios e locais do campus, ative camadas de estacionamentos, portões, DEAs e instalações, e alterne entre mapa vetorial e imagem de satélite.",
 
   "features.item.hospital.title": "Serviço médico",
   "features.item.hospital.summary": "Cartão de paciente, consultas, fila de atendimento, faturas e exames.",
@@ -355,11 +353,11 @@
 
   "features.item.social.title": "Rede social da comunidade",
   "features.item.social.summary": "Perfis, seguir e mensagens diretas.",
-  "features.item.social.description": "Perfis públicos de usuários, um grafo de seguir/bloquear e mensagens diretas no aplicativo, compartilhando uma única conta com o fórum.",
+  "features.item.social.description": "Perfis públicos, seguir, bloquear e mensagens diretas no aplicativo, usando a mesma conta do fórum.",
 
   "features.item.campusNews.title": "Notícias do campus",
   "features.item.campusNews.summary": "Assine fontes do campus, com leitura offline e busca em texto completo.",
-  "features.item.campusNews.description": "Agrega mais de 200 sites e quase mil colunas de notícias do campus. Assine por site ou coluna, acompanhe o que já leu, busque em todo o conteúdo e armazene em cache para leitura offline, com modo de leitura integrado e extração de texto que se adapta com elegância quando a VPN não está disponível.",
+  "features.item.campusNews.description": "Reúne mais de 200 sites e quase mil colunas de notícias do campus. Assine por site ou coluna, marque itens lidos, pesquise no texto completo e salve para leitura offline, com modo de leitura integrado que mantém artigos públicos acessíveis mesmo fora da VPN do campus.",
 
   "features.item.dining.title": "Alimentação",
   "features.item.dining.summary": "Descoberta de comida no campus com cardápios, avaliações e uma escolha aleatória.",
@@ -371,7 +369,7 @@
 
   "features.item.lepao.title": "Corridas Lepao",
   "features.item.lepao.summary": "Seus registros de corrida no campus e trajetos de GPS.",
-  "features.item.lepao.description": "Vincule uma conta Lepao de corrida no campus e revise seu histórico de corridas por ano — distância, duração, ritmo e validade — com mapas de trajeto de GPS por corrida e divisões por quilômetro.",
+  "features.item.lepao.description": "Vincule sua conta Lepao para consultar o histórico anual de corridas (distância, duração, ritmo e validade), os mapas GPS de cada percurso e as parciais por quilômetro.",
 
   "features.item.washing.title": "Lavanderia",
   "features.item.washing.summary": "Consulte o status das máquinas e peça uma lavagem.",
@@ -391,7 +389,7 @@
 
   "features.item.menstrualCycle.title": "Monitor de ciclo menstrual",
   "features.item.menstrualCycle.summary": "Acompanhamento e previsão do ciclo totalmente no dispositivo.",
-  "features.item.menstrualCycle.description": "Registre fluxo, sintomas, humor e anotações por dia, com um calendário que destaca dias registrados, previstos e férteis, previsão da próxima menstruação/ovulação/janela fértil com nível de confiança, estatísticas do ciclo e duração ajustável do ciclo e da menstruação — tudo no dispositivo.",
+  "features.item.menstrualCycle.description": "Registre fluxo, sintomas, humor e anotações diárias em um calendário com dias registrados, previstos e férteis, previsão da próxima menstruação, ovulação e janela fértil, estatísticas e duração ajustável do ciclo e do período, com armazenamento local no dispositivo.",
 
   "features.item.aiAssistant.title": "Assistente de IA",
   "features.item.aiAssistant.summary": "Um agente multimodelo capaz de operar serviços do campus.",
@@ -423,7 +421,7 @@
 
   "features.item.widgets.title": "Widgets da tela inicial",
   "features.item.widgets.summary": "Quatro widgets para Android, iOS, macOS e Linux.",
-  "features.item.widgets.description": "Lista da agenda, aulas de hoje, contagem regressiva e aulas desta semana — quatro widgets que cobrem Android, iOS, a barra de menus do macOS e a bandeja do Linux, além das Live Activities do iOS.",
+  "features.item.widgets.description": "Quatro widgets para agenda, aulas de hoje, contagem regressiva e grade semanal no Android, iOS, barra de menus do macOS e bandeja do Linux, além das Live Activities no iOS.",
 
   "features.item.watch.title": "Companheiro de relógio",
   "features.item.watch.summary": "Sincroniza com Apple Watch e relógios Huawei, HarmonyOS, vivo e Xiaomi.",
@@ -439,7 +437,7 @@
 
   "features.item.languages.title": "Vários idiomas",
   "features.item.languages.summary": "Onze idiomas em doze variantes de escrita, com formatos de horário localizados.",
-  "features.item.languages.description": "Chinês simplificado, chinês tradicional, cantonês (simplificado e tradicional), inglês, japonês, coreano, francês, espanhol, português, russo e vietnamita — onze idiomas em doze variantes de escrita.",
+  "features.item.languages.description": "Compatível com chinês simplificado, chinês tradicional, cantonês (simplificado e tradicional), inglês, japonês, coreano, francês, espanhol, português, russo e vietnamita.",
 
   "features.item.multiAccount.title": "Alternância entre várias contas",
   "features.item.multiAccount.summary": "Credenciais isoladas por conta WHU, com alternância entre elas.",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "Compartilhamento de arquivos de estudo",
   "features.item.studyMaterials.summary": "Busque materiais por disciplina, professor e semestre.",
-  "features.item.studyMaterials.description": "Previsto: busca, envio, download, favoritos e estado de revisão no servidor, com os materiais organizados por disciplina, professor e semestre.",
+  "features.item.studyMaterials.description": "Suporte previsto para buscar, enviar, baixar e salvar materiais de estudo por disciplina, docente e semestre.",
 
   "features.item.gradeEnhancements.title": "Aprimoramentos nas notas",
   "features.item.gradeEnhancements.summary": "Comparação entre semestres, exportação de resumo e vínculo com os identificadores das disciplinas.",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "Melhorias no Android e exploração de mais pontos de entrada.",
   "features.item.widgetEnhancements.description": "Planejamos aprimorar os widgets Android e explorar acessos em mais plataformas de desktop.",
 
-  "features.item.standaloneWeb.title": "Versão web independente",
-  "features.item.standaloneWeb.summary": "O Flutter Web foi descontinuado; uma versão web independente está nos planos.",
-  "features.item.standaloneWeb.description": "A versão web antiga não é mais mantida. Uma versão web independente ainda está em planejamento.",
+  "features.item.standaloneWeb.title": "Luotopia Web",
+  "features.item.standaloneWeb.summary": "Acesse o fórum, as avaliações de disciplinas, os cardápios dos restaurantes e os espaços de curso pelo navegador.",
+  "features.item.standaloneWeb.description": "Consulte avaliações de disciplinas, preços dos restaurantes, discussões do campus e agendas dos espaços de curso diretamente no navegador do computador ou celular.",
 
   "brand.title": "Marca",
   "brand.description": "Recursos de marca da Luotopia: marcas 3D, download dos logos em vetor e bitmap, cores da marca e normas de uso.",
@@ -644,7 +642,6 @@
   "cli.copyFailed": "Falha ao copiar",
   "cli.install.macosGatekeeper": "Estes arquivos não são assinados pela Apple. Se o macOS bloquear a primeira execução, permita-a em Ajustes do Sistema → Privacidade e Segurança, ou clique com o botão direito no arquivo e escolha Abrir.",
   "download.header": "Baixar o Luotopia",
-  "download.subtitle": "Escolha a sua plataforma e baixe a versão mais recente.",
   "download.tabs.label": "Escolha uma plataforma",
   "download.fetching": "Preparando…",
   "download.latest.loading": "Carregando do GitHub Releases…",
@@ -714,7 +711,6 @@
   "download.releases.more": "Todas as versões anteriores",
   "download.changelog.title": "Registro de alterações",
   "download.changelog.download": "Baixar esta versão",
-  "download.changelog.subtitle": "Confira as novas funções e correções de cada versão no GitHub Releases.",
   "download.changelog.loading": "Carregando…",
   "download.changelog.noNotes": "Sem notas da versão",
   "download.changelog.empty": "Ainda não há versões publicadas. Acesse {link}.",
@@ -735,14 +731,12 @@
   "notFound.action.features": "Visão geral das funções",
   "notFound.action.download": "Baixar o app",
   "notFound.deeplink.title": "Isto parece uma página do app",
-  "notFound.deeplink.body": "O site não tem esta página, mas o app pode reconhecê-la.",
   "notFound.deeplink.cta": "Abrir no app",
   "notFound.help.body": "Não encontrou o que procurava? Pergunte na {community} ou {issue}.",
   "notFound.help.communityLink": "comunidade",
   "notFound.help.issueLink": "abra um issue",
   "open.title": "Abrindo o Luotopia",
   "open.appName": "Luotopia",
-  "open.tagline": "A plataforma digital completa do campus da Universidade de Wuhan",
   "open.unsupported": "O app pode não ter esta página, mas ainda assim tentaremos abri-la",
   "open.status.opening": "Abrindo o app…",
   "open.status.opened": "{appName} aberto",
@@ -811,12 +805,10 @@
   "status.card.today": "Hoje",
   "status.card.sr": "{label}: {state}, {summary}",
   "status.empty.title": "Sem dados de monitoramento dos serviços",
-  "status.empty.desc": "Ainda não há nenhum monitor na conta do UptimeRobot.",
   "status.error.title": "Não foi possível obter os dados de status",
   "status.error.meta": "Nova tentativa automática",
   "status.error.cardTitle": "Dados de monitoramento temporariamente indisponíveis",
   "status.error.retry": "Tentar novamente",
-  "status.error.httpStatus": "A API retornou {status}",
   "status.toast.refreshFailed": "Falha ao atualizar; ainda exibindo os dados anteriores",
   "status.toast.throttled": "Os dados de monitoramento atualizam a cada 5 minutos e acabaram de ser buscados",
   "status.tip.head": "{weekday}, {date}",

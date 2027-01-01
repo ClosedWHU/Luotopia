@@ -49,7 +49,7 @@
   "openData.keys": "Get your API credentials",
   "openData.signIn": "Install the Luotopia app and sign in. Any Luotopia account can request read access.",
   "openData.bind": "To edit dining data, link your Wuhan University (WHU) identity. The server checks this when you request dining:write and again on every write.",
-  "openData.issue": "In Settings → Luotopia Account → API Credentials, choose your scopes and create a key. Save the secret when it appears. It is shown only once. Web registration is unavailable.",
+  "openData.issue": "Create a key in the app (Settings → Luotopia Account → API Credentials) or in Luotopia Account on the web. Save the secret immediately; it is shown only once.",
   "openData.datasets": "Datasets and scopes",
   "openData.dining": "What to eat today",
   "openData.courses": "Courses",
@@ -59,7 +59,7 @@
   "openData.whu": "WHU identity required",
   "openData.governed": "Read and submit edits",
   "openData.readOnly": "Read only",
-  "openData.governance": "dining:write also grants read access. The server validates each edit, checks community bans and records it in dining_submissions. Edits are published automatically or queued for review. Eligible contributions earn rewards.",
+  "openData.governance": "dining:write also grants read access. The server validates each edit, checks account restrictions, and logs the submission. Edits publish automatically or enter moderation, and eligible contributions earn rewards.",
   "openData.endpoints": "View endpoints",
   "openData.examples": "API examples",
   "openData.env": "The catalog is public. For other requests, set LUOTOPIA_API_KEY and LUOTOPIA_API_SECRET in your shell. Replace the sample IDs and values with your own before submitting edits.",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "Added",
   "community.contributors.cumulativeModified": "Modified",
   "community.contributors.cumulativeRemoved": "Deleted",
-  "meta.default.description": "Luotopia — campus services in one place, built on an open ecosystem",
+  "meta.default.description": "Luotopia: Campus app for Wuhan University students and staff",
   "meta.default.ogDescription": "One-stop campus platform, driven by an open community",
 
   "a11y.skipToContent": "Skip to main content",
@@ -202,7 +202,6 @@
   "home.promo.title": "A Day with Luotopia",
   "home.promo.watch": "Watch the promo",
   "home.cta.title": "Try it now",
-  "home.cta.subtitle": "Free to download",
 
   "carousel.roleDescription": "carousel",
   "carousel.label": "App screenshots",
@@ -238,7 +237,6 @@
 
   "features.title": "Features",
   "features.header": "Feature overview",
-  "features.subtitle": "Find features for your studies and campus life.",
   "features.status.upcoming": "Coming soon",
   "features.status.development": "In development",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "Timetable",
   "features.item.timetable.summary": "Multi-source import, multiple schedules, week and month views, class reminders.",
-  "features.item.timetable.description": "Import from the undergraduate and graduate systems, WakeUp files and share codes, third-party timetables, or edit by hand. Group multiple schedules, switch between week and month views, and get class reminders that stay in sync with your widgets.",
+  "features.item.timetable.description": "Import from the undergraduate and graduate academic systems, WakeUp files and share codes, third-party timetables, or edit by hand. Group multiple schedules, switch between week and month views, and get class reminders synced with your widgets.",
 
   "features.item.agenda.title": "Agenda & to-dos",
   "features.item.agenda.summary": "Courses, schedules, tasks, notes and medication in one place, with recurrence and reminders.",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "Search by date, campus, building and period. Rooms that clash with your own timetable are excluded automatically, and any result can be turned into an agenda item in one tap.",
 
   "features.item.librarySeats.title": "Library study seats",
-  "features.item.librarySeats.summary": "Native seat search, booking and cancellation.",
-  "features.item.librarySeats.description": "Query library spaces, dates, time slots and individual seats through the native API. Create or cancel bookings, keep a list of your own, and get agenda reminders.",
+  "features.item.librarySeats.summary": "Search, book, and cancel library study seats.",
+  "features.item.librarySeats.description": "Browse library rooms, dates, time slots, and seats, create or cancel bookings, view your reservations, and get schedule reminders.",
 
   "features.item.sportsVenues.title": "Sports venue booking",
   "features.item.sportsVenues.summary": "Book venues, activities and slots, and manage the orders.",
@@ -294,8 +292,8 @@
   "features.item.xuexitong.description": "Link Xuexitong (Chaoxing) by password or SMS. Credentials stay in secure storage on this device, isolated per WHU account.",
 
   "features.item.xiji.title": "Xiji course platform",
-  "features.item.xiji.summary": "A second course platform with assignment and exam reminders.",
-  "features.item.xiji.description": "Sign in to the Xiji (PTA) course platform via CAS or a platform account, list enrolled courses, view descriptions, assignments and exams with due times, set reminder lead times, and project assignment deadlines into your agenda and timetable.",
+  "features.item.xiji.summary": "Assignment and exam reminders for Xiji courses.",
+  "features.item.xiji.description": "Sign in to the Xiji (PTA) course platform via CAS or a platform account, view enrolled courses, descriptions, assignments, and exam due times, set reminder lead times, and sync assignment deadlines to your agenda and timetable.",
 
   "features.item.courseSpace.title": "Course space",
   "features.item.courseSpace.summary": "A shared course directory with teachers and resources.",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "Search holdings and call numbers, reserve books, view and renew loans, check borrowing-history statistics and get on-device due-date and overdue reminders.",
 
   "features.item.ecard.title": "Luojia E-card & payment code",
-  "features.item.ecard.summary": "A native payment code that refreshes itself — and works from your watch.",
+  "features.item.ecard.summary": "Auto-refreshing payment code on your phone and watch.",
   "features.item.ecard.description": "Entry point for the Luojia E-card, with balance and transaction history. The native payment code refreshes every minute, with the web version as a fallback, and is available from Apple Watch and from home-screen shortcuts.",
 
   "features.item.shuttleBus.title": "Shuttle bus",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "Campus map",
   "features.item.campusMap.summary": "Native maps, place search and facility layers.",
-  "features.item.campusMap.description": "A native map implementation, not an embedded web page. Combined place search, layers for car parks, entrances, AEDs and campus facilities, and a choice of vector or satellite imagery.",
+  "features.item.campusMap.description": "Search campus buildings and locations, toggle layers for parking, gates, AEDs, and facilities, and switch between vector and satellite views.",
 
   "features.item.hospital.title": "Hospital services",
   "features.item.hospital.summary": "Patient card, appointments, queue status, invoices and reports.",
@@ -355,11 +353,11 @@
 
   "features.item.social.title": "Community social",
   "features.item.social.summary": "Profiles, following and direct messages.",
-  "features.item.social.description": "Public user profiles, a follow/block graph and in-app direct messages, sharing one account with the forum.",
+  "features.item.social.description": "Public profiles, following, blocking, and direct messages, using the same account as the forum.",
 
   "features.item.campusNews.title": "Campus news",
   "features.item.campusNews.summary": "Subscribe to campus sources, with offline reading and full-text search.",
-  "features.item.campusNews.description": "Aggregates 200+ sites and nearly a thousand columns of campus news. Subscribe by site or column, track read state, search across everything and cache for offline reading, with a built-in reading mode and text extraction that degrades gracefully when the VPN is unavailable.",
+  "features.item.campusNews.description": "Aggregates 200+ sites and nearly a thousand columns of campus news. Subscribe by site or column, track read state, search full text, and cache articles offline, with a built-in reading mode that keeps public articles readable when you are off the campus VPN.",
 
   "features.item.dining.title": "Dining",
   "features.item.dining.summary": "Campus food discovery with menus, ratings and a random picker.",
@@ -371,7 +369,7 @@
 
   "features.item.lepao.title": "Lepao running",
   "features.item.lepao.summary": "Your campus running records and GPS tracks.",
-  "features.item.lepao.description": "Bind a Lepao campus-running account and review your per-year run history — distance, duration, pace and validity — with per-run GPS track maps and per-kilometre splits.",
+  "features.item.lepao.description": "Link your Lepao account to review yearly run history (distance, duration, pace, and validity), GPS track maps, and per-kilometre splits.",
 
   "features.item.washing.title": "Laundry",
   "features.item.washing.summary": "Check washer status and order a wash.",
@@ -379,7 +377,7 @@
 
   "features.item.voteTicket.title": "Ticket grabbing",
   "features.item.voteTicket.summary": "Grab event tickets and help others out.",
-  "features.item.voteTicket.description": "Browse WHU event ticket-grabs, view posters, rules and quotas, participate to mint a personal assistance QR, scan or paste someone's code to assist them, and use a mutual-aid hall showing received, given and net standing with one-tap batch assist.",
+  "features.item.voteTicket.description": "Browse WHU event ticket-grabs, view posters, rules, and quotas, join to generate a personal assistance QR code, scan or paste someone's code to help them, and use the mutual-aid hall showing received, given, and net counts with one-tap batch assist.",
 
   "features.item.medication.title": "Medication",
   "features.item.medication.summary": "Dose schedule, stock and adherence tracking over your agenda.",
@@ -391,7 +389,7 @@
 
   "features.item.menstrualCycle.title": "Period tracker",
   "features.item.menstrualCycle.summary": "Local-only cycle tracking and prediction.",
-  "features.item.menstrualCycle.description": "Log flow, symptoms, mood and notes per day, with a calendar shading recorded, predicted and fertile days, next-period/ovulation/fertile-window prediction with confidence, cycle statistics and adjustable cycle and period length — entirely on-device.",
+  "features.item.menstrualCycle.description": "Log daily flow, symptoms, mood, and notes on a calendar shading recorded, predicted, and fertile days, with confidence estimates for upcoming periods, ovulation, and fertile windows, cycle statistics, and adjustable cycle and period length, stored locally on your device.",
 
   "features.item.aiAssistant.title": "AI assistant",
   "features.item.aiAssistant.summary": "A multi-model agent that can operate campus services.",
@@ -423,7 +421,7 @@
 
   "features.item.widgets.title": "Home-screen widgets",
   "features.item.widgets.summary": "Four widgets across Android, iOS, macOS and Linux.",
-  "features.item.widgets.description": "Agenda list, today's classes, countdown, and this week's classes — four widgets covering Android, iOS, the macOS menu bar and the Linux tray, plus iOS Live Activities.",
+  "features.item.widgets.description": "Four widgets for your agenda, today's classes, countdowns, and weekly schedule across Android, iOS, the macOS menu bar, and the Linux tray, plus iOS Live Activities.",
 
   "features.item.watch.title": "Watch companion",
   "features.item.watch.summary": "Syncs with Apple Watch and Huawei, HarmonyOS, vivo and Xiaomi watches.",
@@ -439,7 +437,7 @@
 
   "features.item.languages.title": "Multiple languages",
   "features.item.languages.summary": "Eleven languages across twelve script variants, with localised time formats.",
-  "features.item.languages.description": "Simplified Chinese, Traditional Chinese, Cantonese (simplified and traditional), English, Japanese, Korean, French, Spanish, Portuguese, Russian and Vietnamese — eleven languages across twelve script variants.",
+  "features.item.languages.description": "Supports Simplified Chinese, Traditional Chinese, Cantonese (Simplified and Traditional), English, Japanese, Korean, French, Spanish, Portuguese, Russian, and Vietnamese.",
 
   "features.item.multiAccount.title": "Multi-account switching",
   "features.item.multiAccount.summary": "Credentials isolated per WHU account, and switchable.",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "Shared study materials",
   "features.item.studyMaterials.summary": "Search materials by course, teacher and term.",
-  "features.item.studyMaterials.description": "Planned: server-side search, upload, download, favourites and review status, with materials organised by course, teacher and term.",
+  "features.item.studyMaterials.description": "Planned support for searching, uploading, downloading, and saving study materials by course, instructor, and term.",
 
   "features.item.gradeEnhancements.title": "Grades, enhanced",
   "features.item.gradeEnhancements.summary": "Term comparison, summary export and course-identifier links.",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "Improving Android and exploring more platform entry points.",
   "features.item.widgetEnhancements.description": "Android widget improvements are planned; more desktop entry points are being explored.",
 
-  "features.item.standaloneWeb.title": "Standalone web edition",
-  "features.item.standaloneWeb.summary": "Flutter Web is retired; a standalone web product is planned.",
-  "features.item.standaloneWeb.description": "The old web version is no longer maintained; a standalone web version is still planned.",
+  "features.item.standaloneWeb.title": "Luotopia Web",
+  "features.item.standaloneWeb.summary": "Access the forum, course reviews, dining menus, and course spaces in your browser.",
+  "features.item.standaloneWeb.description": "Browse course reviews, dining menus, forum discussions, and course space schedules directly in desktop or mobile browsers.",
 
   "brand.title": "Brand",
   "brand.description": "Luotopia brand assets: the 3D marks, vector and bitmap logo downloads, brand colours and usage rules.",
@@ -519,7 +517,7 @@
   "brand.usage.sizing.contrast": "Use the monochrome white version on dark backgrounds and the full-colour version on light ones, so contrast stays sufficient.",
   "brand.usage.licence.title": "Licence and attribution",
   "brand.usage.licence.owner": "The marks are copyright {owner}, and identify the Luotopia app and its official content.",
-  "brand.usage.licence.nonCommercial": "Press reviews and non-commercial use by campus partners are welcome, provided the mark stays whole — no recolouring and no distortion.",
+  "brand.usage.licence.nonCommercial": "Press reviews and non-commercial use by campus partners are welcome, provided the mark stays intact, without recolouring or distortion.",
   "brand.usage.licence.commercial": "For commercial partnerships, derivative work or large-scale distribution, please get in touch through the {community} first to obtain a licence.",
   "brand.usage.licence.communityLink": "community channels",
   "brand.usage.licence.threeD": "The 3D versions on this page are for demonstration only; use the flat marks above for anything formal.",
@@ -663,7 +661,6 @@
   "cli.copyFailed": "Copy failed",
   "cli.install.macosGatekeeper": "These release files are not signed by Apple. If macOS blocks the first run, allow it in System Settings → Privacy & Security, or right-click the file and choose Open.",
   "download.header": "Download Luotopia",
-  "download.subtitle": "Pick your platform and get the latest release.",
   "download.tabs.label": "Choose a platform",
 
   "download.fetching": "Fetching…",
@@ -742,7 +739,6 @@
 
   "download.changelog.title": "Changelog",
   "download.changelog.download": "Download this version",
-  "download.changelog.subtitle": "See new features and fixes in each version on GitHub Releases.",
   "download.changelog.loading": "Loading…",
   "download.changelog.noNotes": "No release notes",
   "download.changelog.empty": "No releases yet. Please see {link}.",
@@ -764,7 +760,6 @@
   "notFound.action.features": "Feature overview",
   "notFound.action.download": "Download the app",
   "notFound.deeplink.title": "This looks like a page from the app",
-  "notFound.deeplink.body": "The website has no such page, but the app might.",
   "notFound.deeplink.cta": "Open in the app",
   "notFound.help.body": "Can't find what you're looking for? Ask in the {community}, or {issue}.",
   "notFound.help.communityLink": "community",
@@ -772,7 +767,6 @@
 
   "open.title": "Opening the app",
   "open.appName": "Luotopia",
-  "open.tagline": "The one-stop digital campus platform for Wuhan University",
   "open.unsupported": "The app may not have this page, but it will still try to open",
 
   "open.status.opening": "Opening the app…",
@@ -857,13 +851,11 @@
   "status.card.sr": "{label}: {state}, {summary}",
 
   "status.empty.title": "No service monitoring data",
-  "status.empty.desc": "There are no monitors on the UptimeRobot account yet.",
 
   "status.error.title": "Unable to fetch status data",
   "status.error.meta": "Will retry automatically",
   "status.error.cardTitle": "Monitoring data is temporarily unavailable",
   "status.error.retry": "Retry",
-  "status.error.httpStatus": "The API returned {status}",
 
   "status.toast.refreshFailed": "Refresh failed; still showing the data loaded last time",
   "status.toast.throttled": "Data updates every 5 minutes; it was just refreshed",

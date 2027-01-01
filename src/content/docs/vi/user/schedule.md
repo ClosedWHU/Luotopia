@@ -10,7 +10,7 @@ Thẻ **Lịch** quản lý công việc và sự kiện trên máy.
 
 ## Danh sách
 
-Chuyển giữa Ngày của tôi, Tất cả, Lịch, Nhiệm vụ và Ghi chú ở thanh trên (`ListHeaderTab` gồm `myDay`, `allItems`, `schedules`, `tasks`, `memos`). Chạm để xem, sửa hoặc xóa. Bạn có thể chọn nhiều mục đã kết thúc để đánh dấu hoàn thành hoặc xóa. Nhấn nút thêm để tạo mục. Đặt hình nền riêng cho danh sách nhiệm vụ tại **Cài đặt → Hình nền**.
+Chuyển giữa Ngày của tôi, Tất cả, Lịch, Nhiệm vụ và Ghi chú ở thanh trên. Chạm để xem, sửa hoặc xóa. Bạn có thể chọn nhiều mục đã kết thúc để đánh dấu hoàn thành hoặc xóa. Nhấn nút thêm để tạo mục. Đặt hình nền riêng cho danh sách nhiệm vụ tại **Cài đặt → Hình nền**.
 
 ## Tạo và chỉnh sửa
 
@@ -30,4 +30,4 @@ Khi sửa, chọn **Lặp lại** rồi tắt hoặc đặt hằng ngày, hằng
 
 Lưới hiển thị môn học và sự kiện chưa hoàn thành. Chạm để sửa. Điều chỉnh khoảng giờ và ẩn giờ nghỉ trưa trong **Cài đặt → Trang chủ / Lưới thời gian**.
 
-Môn học có thể liên kết hoặc hủy liên kết với lịch chia sẻ thông tin môn và cập nhật trạng thái cá nhân. Mục này tùy cờ `subapp.courseSharing`.
+Các buổi học có thể liên kết hoặc hủy liên kết với lịch chia sẻ thông tin môn để đồng bộ sự kiện và cập nhật trạng thái tham dự cá nhân.

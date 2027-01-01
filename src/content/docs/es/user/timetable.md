@@ -18,8 +18,8 @@ En **Campus → Horario** puedes consultar el nombre, semestre y origen, añadir
 
 Inicia sesión con tu [cuenta de WHU](/es/docs/user/accounts/#cuenta-de-whu). En **Campus → Horario** abre el sistema que corresponda a tu cuenta, completa la verificación y comprueba las clases en Inicio.
 
-- Grado usa **jwgl**.
-- Máster y doctorado usan **newyjs**.
+- **Sistema académico de grado** (estudiantes de grado).
+- **Sistema académico de posgrado** (máster y doctorado).
 
 También puedes empezar desde el aviso de Inicio vacío. Si falla el análisis, desliza hacia abajo en **Ajustes → Actualización de scripts** y vuelve a intentarlo.
 

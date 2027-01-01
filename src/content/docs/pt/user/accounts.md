@@ -39,7 +39,7 @@ Entre em **Configurações → Conta do Luotopia → Credenciais de API** ou [ab
 
 ### Outras contas
 
-**Configurações → Outras contas** mostra o estado de cada serviço. Os adaptadores de `features/account_center/` reúnem WHU CAS, Luotopia, e-mail, VPN, Zhiyin, Mango e Ham. Xiji, CS Yiban, Lepao, Chaoxing e o cadastro complementar de veículos elétricos usam repositórios próprios. As credenciais ficam separadas e são usadas sob demanda.
+**Configurações → Outras contas** mostra o estado de acesso de e-mail, VPN, Zhiyin, Mango, Ham, Xiji, CS Yiban, Lepao, Chaoxing, cadastro complementar de veículos elétricos e outros serviços. As credenciais de cada serviço são salvas separadamente no dispositivo.
 
 | Serviço | Uso |
 |---|---|

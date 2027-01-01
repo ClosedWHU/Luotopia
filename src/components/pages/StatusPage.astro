@@ -259,7 +259,7 @@ const i18n = {
             </div>
           </div>
 
-          <div class="flex shrink-0 items-center gap-4 lg:flex-col lg:items-end lg:gap-3">
+          <div class="flex flex-wrap shrink-0 items-center gap-4 lg:flex-col lg:items-end lg:gap-3">
             <div class="lg:text-right">
               <p class="text-label-medium text-outline">{t("status.nextRefresh")}</p>
               <p class="text-title-large text-on-surface tabular-nums" data-role="countdown">
@@ -315,7 +315,7 @@ const i18n = {
             ))
           }
         </ul>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <span class="text-body-small text-outline" id="status-window-label">{t("status.window.label", { days: DEFAULT_WINDOW_DAYS })}</span>
           <div class="lt-st-seg" role="group" aria-label={t("status.window.aria")} id="status-window">
             <button type="button" class="lt-st-seg-btn" data-days="30" aria-pressed="false">{t("status.window.days", { days: 30 })}</button>
@@ -721,7 +721,7 @@ const i18n = {
     top: 0;
     left: 0;
     z-index: 70;
-    max-width: 260px;
+    max-width: min(260px, calc(100vw - 16px));
     padding: 8px 12px;
     border-radius: var(--lt-radius-control);
     background-color: var(--lt-color-inverse-surface);

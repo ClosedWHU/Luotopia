@@ -23,7 +23,6 @@ Flutter 跨平台 App（Riverpod + Material 3 + go_router）。代码在 monorep
 其他分区：
 
 - [用户怎么用 App](/docs/user/)
-- 服务端开发
 
 ## 硬性约定
 
@@ -34,4 +33,4 @@ Flutter 跨平台 App（Riverpod + Material 3 + go_router）。代码在 monorep
 - 安装包更新 / 解析脚本热更新：官网 `www.whu.sb`（homepage），**不是**业务服务器 `system/update`
 - Feature 分层与迁址状态：[Feature 约定](/docs/client/feature-architecture/)
 
-公开文档只写到**契约与工程边界**；第三方协议细节与密钥见 公开文档边界。
+公开文档只写到**契约与工程边界**，不公开第三方协议细节与密钥。

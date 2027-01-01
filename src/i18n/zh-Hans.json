@@ -49,7 +49,7 @@
   "openData.keys": "获取 API 凭据",
   "openData.signIn": "安装 Luotopia App 并登录珞家账户。所有珞家账户均可申请读取权限。",
   "openData.bind": "如需编辑餐饮数据，请先绑定武大身份。申请 dining:write 时和每次写入时，服务器都会核验绑定状态。",
-  "openData.issue": "进入「设置 → 珞家账户 → API 凭据」，选择权限并创建密钥。请保存仅显示一次的 Secret。网页不提供密钥注册。",
+  "openData.issue": "在客户端「设置 → 珞家账户 → API 凭据」或网页端账号管理中选择权限并创建密钥。Secret 仅显示一次，请妥善保存。",
   "openData.datasets": "数据集与权限",
   "openData.dining": "今天吃什么",
   "openData.courses": "课程",
@@ -59,7 +59,7 @@
   "openData.whu": "需绑定武大身份",
   "openData.governed": "可读，可提交编辑",
   "openData.readOnly": "只读",
-  "openData.governance": "dining:write 同时允许读取。服务器会校验编辑内容、检查社区封禁状态，并将提交记入 dining_submissions。更改会自动发布或进入审核队列，符合条件的贡献会结算奖励。",
+  "openData.governance": "dining:write 同时包含读取权限。服务器会校验提交内容、检查账号封禁状态并记录提交历史。更改会自动发布或进入审核队列，符合条件的贡献会结算奖励。",
   "openData.endpoints": "查看接口",
   "openData.examples": "API 请求示例",
   "openData.env": "数据集目录可直接访问。其他请求请先在终端设置 LUOTOPIA_API_KEY 和 LUOTOPIA_API_SECRET。提交编辑前，请将示例中的 ID 和数据替换为实际值。",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "新增",
   "community.contributors.cumulativeModified": "修改",
   "community.contributors.cumulativeRemoved": "删除",
-  "meta.default.description": "Luotopia —— 整合校园服务，构建开放生态",
+  "meta.default.description": "珞家 Luotopia：武汉大学一站式数字校园客户端",
   "meta.default.ogDescription": "校园服务一站式平台，开放社区驱动",
 
   "a11y.skipToContent": "跳到主要内容",
@@ -202,7 +202,6 @@
   "home.promo.title": "珞家一日",
   "home.promo.watch": "观看宣传片",
   "home.cta.title": "立即体验",
-  "home.cta.subtitle": "免费下载",
 
   "carousel.roleDescription": "轮播",
   "carousel.label": "应用界面截图",
@@ -238,7 +237,6 @@
 
   "features.title": "功能",
   "features.header": "功能全览",
-  "features.subtitle": "查找学习与校园生活所需的功能。",
   "features.status.upcoming": "即将上线",
   "features.status.development": "开发中",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "课程表",
   "features.item.timetable.summary": "多源导入、多课表管理，周月视图与课程提醒。",
-  "features.item.timetable.description": "支持本科教务、研究生 newyjs、WakeUp 文件/分享码、第三方课表与手动编辑；多课表分组管理、周月视图、课程提醒与桌面小组件联动。",
+  "features.item.timetable.description": "支持本科与研究生教务系统、WakeUp 文件/分享码、第三方课表与手动编辑；多课表分组管理、周月视图、课程提醒与桌面小组件联动。",
 
   "features.item.agenda.title": "日程与待办",
   "features.item.agenda.summary": "课程、日程、任务、备忘、服药集中管理，支持重复与提醒。",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "按日期、校区、楼栋与节次查询空闲教室，自动比对本人课表冲突，可一键生成日程事项。",
 
   "features.item.librarySeats.title": "自习座位预约",
-  "features.item.librarySeats.summary": "图书馆座位原生查询、预约与取消。",
-  "features.item.librarySeats.description": "原生接口查询图书馆空间、日期、时段与座位，支持创建/取消预约、我的预约列表和日程提醒。",
+  "features.item.librarySeats.summary": "查询、预约或取消图书馆自习座位。",
+  "features.item.librarySeats.description": "按场馆、日期与时段查询图书馆座位，创建或取消预约，查看预约记录并接收日程提醒。",
 
   "features.item.sportsVenues.title": "运动场馆预约",
   "features.item.sportsVenues.summary": "场馆、项目、时段预约与订单管理。",
@@ -294,8 +292,8 @@
   "features.item.xuexitong.description": "通过密码或短信绑定学习通（超星）账号；凭据安全保存在本机，按武大账号隔离。",
 
   "features.item.xiji.title": "希冀平台",
-  "features.item.xiji.summary": "接入希冀课程平台，作业与考试提醒。",
-  "features.item.xiji.description": "通过 CAS 或平台账号登录希冀平台，查看已选课程、课程说明、作业与考试及其截止时间，可设置提醒提前量，并将作业截止日期投射到日程与课表。",
+  "features.item.xiji.summary": "查看希冀平台课程，接收作业与考试提醒。",
+  "features.item.xiji.description": "通过 CAS 或平台账号登录希冀平台，查看已选课程、课程说明、作业与考试截止时间，设置提前提醒，并将作业截止时间同步到日程与课表。",
 
   "features.item.courseSpace.title": "课程空间",
   "features.item.courseSpace.summary": "课程信息共享目录：课程、教师与资源。",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "检索馆藏与索书信息、预约取书、查看借阅并续借，提供借阅历史统计与到期、逾期本机提醒。",
 
   "features.item.ecard.title": "珞珈E卡与付款码",
-  "features.item.ecard.summary": "原生付款码自动刷新，手表也能刷。",
+  "features.item.ecard.summary": "付款码自动刷新，支持手表亮码。",
   "features.item.ecard.description": "珞珈 E 卡入口与余额流水查询；原生付款码每分钟自动刷新，网页版作为备选，支持 Apple Watch 与桌面快捷方式。",
 
   "features.item.shuttleBus.title": "校车",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "校园地图",
   "features.item.campusMap.summary": "原生地图、地点搜索与设施图层。",
-  "features.item.campusMap.description": "原生地图实现，不嵌入网页；支持地点联合搜索、停车场/出入口/AED/校园设施图层、矢量与卫星图切换。",
+  "features.item.campusMap.description": "搜索校内建筑与地点，叠加停车场、校门、AED 与校园设施图层，切换矢量图与卫星图。",
 
   "features.item.hospital.title": "就医服务",
   "features.item.hospital.summary": "就诊卡、挂号、排队、发票与报告。",
@@ -351,15 +349,15 @@
 
   "features.item.forum.title": "论坛「珞珈防空洞」",
   "features.item.forum.summary": "帖子、评论、附件、声望与版务管理。",
-  "features.item.forum.description": "社区论坛支持帖子、评论、版块、附件、搜索、声望、排行榜与公开管理日志；标签默认隐藏，可在设置→导航中开启。",
+  "features.item.forum.description": "社区论坛支持帖子、评论、版块、附件、搜索、声望、排行榜与公开管理日志；标签默认隐藏，可在「设置 → 导航」中开启。",
 
   "features.item.social.title": "社区社交",
   "features.item.social.summary": "个人主页、关注与私信。",
-  "features.item.social.description": "公开个人主页，支持关注/拉黑关系图谱与站内私信，与论坛共享一套账号。",
+  "features.item.social.description": "公开个人主页，支持关注、拉黑与站内私信，与论坛共用同一账号。",
 
   "features.item.campusNews.title": "校园新闻",
   "features.item.campusNews.summary": "订阅校内外资讯源，离线阅读与全文检索。",
-  "features.item.campusNews.description": "聚合 200 余站点、近千栏目的校园资讯，可订阅站点或栏目、标记已读、全文搜索与离线缓存，内置阅读模式与正文提取，VPN 不可用时自动降级。",
+  "features.item.campusNews.description": "聚合 200 余站点、近千栏目的校园资讯，可订阅站点或栏目、标记已读、全文搜索与离线缓存，内置阅读模式与正文提取，未连接校园 VPN 时仍可浏览公开资讯。",
 
   "features.item.dining.title": "美食地图",
   "features.item.dining.summary": "校内外美食发现、菜单、评分与随机推荐。",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "学习资料共享",
   "features.item.studyMaterials.summary": "按课程、教师、学期检索资料。",
-  "features.item.studyMaterials.description": "计划接入服务端检索、上传、下载、收藏与审核状态，按课程、教师、学期组织资料。",
+  "features.item.studyMaterials.description": "计划支持按课程、教师与学期检索、上传、下载和收藏学习资料。",
 
   "features.item.gradeEnhancements.title": "成绩增强",
   "features.item.gradeEnhancements.summary": "学期对比、摘要导出与课程标识联动。",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "增强 Android 并探索更多平台入口。",
   "features.item.widgetEnhancements.description": "计划增强 Android 小组件，探索更多桌面平台入口。",
 
-  "features.item.standaloneWeb.title": "独立 Web 版",
-  "features.item.standaloneWeb.summary": "Flutter Web 停止维护，规划独立 Web。",
-  "features.item.standaloneWeb.description": "旧版 Web 已停止维护；独立 Web 版还在规划中。",
+  "features.item.standaloneWeb.title": "网页端（Luotopia Web）",
+  "features.item.standaloneWeb.summary": "通过浏览器访问社区论坛、选课评价、食堂菜单与课程空间。",
+  "features.item.standaloneWeb.description": "无需安装客户端，在电脑或手机浏览器中查看课程评价、食堂菜价、校园讨论与课程空间日程。",
 
   "brand.title": "品牌",
   "brand.description": "Luotopia 品牌资源：3D 标志、矢量与位图 logo 下载、品牌色与使用规范。",
@@ -663,7 +661,6 @@
   "cli.copyFailed": "复制失败",
   "cli.install.macosGatekeeper": "发布文件未经过 Apple 官方签名。首次运行时如果被系统拦截，请在「系统设置 → 隐私与安全性」中允许，或右键点击文件并选择「打开」。",
   "download.header": "下载 Luotopia",
-  "download.subtitle": "选择你的平台，获取最新版本。",
   "download.tabs.label": "选择平台",
 
   "download.fetching": "获取中…",
@@ -742,7 +739,6 @@
 
   "download.changelog.title": "更新日志",
   "download.changelog.download": "下载此版本",
-  "download.changelog.subtitle": "查看 GitHub Releases 中各版本的新功能与修复。",
   "download.changelog.loading": "加载中…",
   "download.changelog.noNotes": "暂无说明",
   "download.changelog.empty": "暂无发布记录。请访问 {link}。",
@@ -764,7 +760,6 @@
   "notFound.action.features": "功能总览",
   "notFound.action.download": "下载 App",
   "notFound.deeplink.title": "这看起来像 App 里的页面",
-  "notFound.deeplink.body": "网页端没有这一页，App 里可能有。",
   "notFound.deeplink.cta": "在 App 中打开",
   "notFound.help.body": "找不到想要的东西？去{community}问一下，或者{issue}。",
   "notFound.help.communityLink": "社区",
@@ -772,7 +767,6 @@
 
   "open.title": "正在打开 珞家",
   "open.appName": "珞家",
-  "open.tagline": "武汉大学一站式数字校园平台",
   "open.unsupported": "App 里可能没有这个页面，仍会尝试打开",
 
   "open.status.opening": "正在打开 App…",
@@ -857,13 +851,11 @@
   "status.card.sr": "{label}：{state}，{summary}",
 
   "status.empty.title": "暂无服务监控数据",
-  "status.empty.desc": "UptimeRobot 账号下还没有任何监控项。",
 
   "status.error.title": "无法获取状态数据",
   "status.error.meta": "会自动重试",
   "status.error.cardTitle": "暂时读不到监控数据",
   "status.error.retry": "重试",
-  "status.error.httpStatus": "接口返回 {status}",
 
   "status.toast.refreshFailed": "刷新失败，仍在显示上一次的数据",
   "status.toast.throttled": "数据每 5 分钟更新一次，刚才已经刷新过了",

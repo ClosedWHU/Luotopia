@@ -18,8 +18,8 @@ Em **Campus → Grade horária**, consulte nome, semestre e origem, adicione uma
 
 Entre com sua [conta da WHU](/pt/docs/user/accounts/#conta-da-whu). Em **Campus → Grade horária**, abra o sistema da sua conta, conclua a verificação e confira as aulas no Início.
 
-- A graduação usa **jwgl**.
-- O mestrado e o doutorado usam **newyjs**.
+- **Sistema acadêmico de graduação**.
+- **Sistema acadêmico de pós-graduação** (mestrado e doutorado).
 
 Você também pode começar pelo aviso no Início vazio. Se a leitura falhar, puxe para baixo em **Configurações → Atualização de scripts** e tente novamente.
 

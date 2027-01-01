@@ -26,7 +26,7 @@ sidebar:
 3. 请求：`api_providers.dart` 注入 `Authorization: Bearer …`
 4. 401：拦截器调用 `refreshSession`，成功则重试，失败则清会话
 
-服务端默认 `/api/v1/*` 需登录；白名单见 服务端安全策略。
+服务端默认 `/api/v1/*` 需登录，公开路由需显式豁免。
 
 ## Base URL
 
@@ -47,8 +47,6 @@ sidebar:
 - Passkey（密码免密登录 / 第二因素 / 步进验证）、TOTP、MFA 恢复码、多会话管理（下线其他设备）
 - API 凭证（Key + Secret）签发与管理
 - 社交账户（Ham OAuth2）绑定 / 解绑
-
-详见 服务端 · 身份认证。
 
 ## 武大教务（`whu_auth`）
 
@@ -71,4 +69,3 @@ sidebar:
 - [API 对接](/docs/client/api-integration/)
 - [校园功能](/docs/client/campus/)
 - [已移除与迁移](/docs/client/removed-and-migrated/)
-- 服务端 API

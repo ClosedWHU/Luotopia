@@ -36,7 +36,7 @@ Sau khi đăng nhập, bạn có thể quản lý hồ sơ, phiên (kể cả đ
 
 ### Tài khoản khác
 
-**Cài đặt → Tài khoản khác** tập hợp nhiều dịch vụ. Bảy bộ điều hợp trong `features/account_center/` hỗ trợ WHU CAS, Luotopia, email trường, VPN, Zhiyin, Mango và Ham. Xiji, CS Yiban, Lepao, Chaoxing và đăng ký bổ sung xe điện hiển thị từ kho xác thực riêng.
+**Cài đặt → Tài khoản khác** hiển thị trạng thái đăng nhập của email trường, VPN, Zhiyin, Mango, Ham, Xiji, CS Yiban, Lepao, Chaoxing, đăng ký bổ sung xe điện và các dịch vụ khác. Thông tin đăng nhập của từng dịch vụ được lưu riêng biệt trên thiết bị của bạn.
 
 | Dịch vụ | Mục đích |
 |---|---|

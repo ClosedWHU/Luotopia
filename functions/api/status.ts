@@ -77,10 +77,11 @@ export async function onRequestGet(context: StatusContext): Promise<Response> {
   const nowMs = Date.now();
 
   if (!options.apiKey) {
+    console.error("[status] UPTIMEROBOT_API_KEY is not set on this deployment");
     return statusJson(
       {
         error: "not_configured",
-        message: "UPTIMEROBOT_API_KEY is not set on this deployment",
+        message: "Status service temporarily unavailable",
       },
       503,
       { "Cache-Control": "no-store" },
@@ -130,16 +131,18 @@ export async function onRequestGet(context: StatusContext): Promise<Response> {
     return new Response(body, { status: 200, headers });
   } catch (e) {
     if (e instanceof StatusUpstreamError) {
+      console.error(`[status] ${e.code}:`, e.message);
       return statusJson(
-        { error: e.code, message: e.message },
+        { error: e.code, message: "Status service temporarily unavailable" },
         e.status,
         // Short, not zero: when UptimeRobot is having a moment, a burst of
         // retries should not each become an upstream call.
         { "Cache-Control": "public, max-age=0, s-maxage=30" },
       );
     }
+    console.error("[status] fetch_failed:", e instanceof Error ? e.message : String(e));
     return statusJson(
-      { error: "fetch_failed", message: e instanceof Error ? e.message : String(e) },
+      { error: "fetch_failed", message: "Status service temporarily unavailable" },
       500,
       { "Cache-Control": "no-store" },
     );

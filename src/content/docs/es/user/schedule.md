@@ -8,7 +8,7 @@ sidebar:
 
 ## Lista
 
-La pestaña **Agenda** guarda actividades localmente. Arriba puedes elegir Mi día, Todo, Eventos, Tareas o Notas (`ListHeaderTab` con `myDay`, `allItems`, `schedules`, `tasks` y `memos`). Toca una actividad para editarla o eliminarla. Selecciona varias ya terminadas para marcarlas como completadas o borrarlas. En **Ajustes → Fondo** puedes elegir un fondo para la lista.
+La pestaña **Agenda** guarda actividades localmente. Arriba puedes elegir Mi día, Todo, Eventos, Tareas o Notas. Toca una actividad para editarla o eliminarla. Selecciona varias ya terminadas para marcarlas como completadas o borrarlas. En **Ajustes → Fondo** puedes elegir un fondo para la lista.
 
 ## Crear y editar
 
@@ -22,4 +22,4 @@ En **Repetir** elige nunca, a diario o cada semana. Algunas reglas complejas y n
 
 ## Inicio
 
-La cuadrícula muestra clases y actividades pendientes. Tócalas para editar. Ajusta bloques y descanso en **Ajustes → Inicio / Cuadrícula**. Cuando está activo `subapp.courseSharing`, puedes vincular o desvincular clases del calendario compartido de la asignatura y actualizar tu estado.
+La cuadrícula muestra clases y actividades pendientes. Tócalas para editar. Ajusta bloques y descanso en **Ajustes → Inicio / Cuadrícula**. Puedes vincular o desvincular clases del calendario compartido de la asignatura para sincronizar eventos y actualizar tu estado de asistencia.

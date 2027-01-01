@@ -488,6 +488,8 @@ const i18n = {
     left: 50%;
     bottom: max(24px, env(safe-area-inset-bottom));
     z-index: 1;
+    width: max-content;
+    max-width: calc(100vw - 16px);
     transform: translateX(-50%);
     padding: 0;
   }
@@ -498,7 +500,8 @@ const i18n = {
 
   :global(html[data-kiosk="true"] [data-brand-3d-section] .brand3d .controls) {
     margin: 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 </style>
 

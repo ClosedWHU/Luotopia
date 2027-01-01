@@ -4,7 +4,7 @@ import { resolveLocale, useTranslations } from "../../i18n/ui";
  * The docs left rail: the four-topic switcher and the current topic's tree.
  * One glass card, matching the site's surface language; sticky beside the
  * article on desktop, a native <details> disclosure at the top of the page on
- * small screens (open by default, no JS required).
+ * small screens (collapsed by default, no JS required).
  */
 import type { DocsNavEntry, DocsTopic } from "../../config/docs/navigation";
 import Icon from "../Icon.astro";
@@ -57,7 +57,7 @@ const { topics, currentTopic, items, currentPath } = Astro.props;
         ))
       }
     </nav>
-    <details open class="lt-docs-nav">
+    <details class="lt-docs-nav">
       <summary class="lg:hidden flex items-center gap-1 rounded-control px-2.5 py-2 text-label-large text-on-surface cursor-pointer select-none list-none state-layer border-t border-glass-divider pt-3">
         <span class="flex-1">{t("docs.contents")}</span>
         <Icon name="keyboard_arrow_down" class="lt-docs-caret text-base text-outline" />

@@ -58,7 +58,7 @@ const editUrl = `https://github.com/ClosedWHU/Luotopia/edit/main/${editFile}`;
     <div class="min-w-0 flex flex-col gap-5">
       <article class="lt-docs-panel lt-reveal-lift rounded-group w-full max-w-3xl mx-auto px-5 py-8 sm:px-10 sm:py-11">
         <header class="mb-8">
-          <nav aria-label={t("docs.crumbs")} class="flex items-center gap-1.5 text-label-medium text-outline mb-3">
+          <nav aria-label={t("docs.crumbs")} class="flex flex-wrap items-center gap-1.5 text-label-medium text-outline mb-3">
             <a href={routeUrl(locale, "docs")} class="no-underline text-on-surface-variant hover:text-primary transition-colors">{t("nav.docs")}</a>
             <Icon name="chevron_right" class="text-sm" />
             <a href={topic.url} class="no-underline text-on-surface-variant hover:text-primary transition-colors">{topic.label}</a>

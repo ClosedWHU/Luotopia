@@ -189,7 +189,7 @@ const i18n = {
 ---
 
 <BaseLayout title={t("download.title")}>
-  <PageHeader title={t("download.header")} subtitle={t("download.subtitle")} />
+  <PageHeader title={t("download.header")} />
 
   <section
     class="relative pb-16 px-4"
@@ -499,7 +499,7 @@ const i18n = {
           <p class="text-body-medium text-outline">{t("download.changelog.loading")}</p>
         </div>
 
-        <div id="changelog-pager" class="mt-8 flex items-center justify-center gap-3 hidden">
+        <div id="changelog-pager" class="mt-8 flex flex-wrap items-center justify-center gap-3 hidden">
           <button type="button" id="changelog-prev" class="state-layer rounded-full px-5 py-2 border border-outline text-primary bg-transparent cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.prev")}</button>
           <span id="changelog-page-label" class="text-body-small text-outline"></span>
           <button type="button" id="changelog-next" class="state-layer rounded-full px-5 py-2 border border-outline text-primary bg-transparent cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.next")}</button>
@@ -627,7 +627,7 @@ const i18n = {
   const directDownloadIcon = normalizeIconSvg(downloadIconRaw, "text-sm shrink-0 opacity-60");
   const openInNewSmallIcon = normalizeIconSvg(openInNewIconRaw, "text-base");
   const primaryDownloadIcon = normalizeIconSvg(downloadIconRaw, "text-[24px] shrink-0 text-primary");
-  const changelogDownloadIcon = normalizeIconSvg(downloadIconRaw, "text-sm");
+  const changelogDownloadIcon = normalizeIconSvg(downloadIconRaw, "text-sm shrink-0");
   /* The changelog's expand/collapse caret. It borrows `.lt-dl-caret` from the
    * drawer groups for the transition only — duration and curve — while its
    * rotation comes from the button's own `aria-expanded` rule (down at rest,
@@ -1356,10 +1356,10 @@ const i18n = {
                             .join(" · ") ||
                           a.name;
                         const rec = a.recommended
-                          ? `<span class="ml-1 px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container text-label-small leading-none">${escapeHtml(copy.recommended)}</span>`
+                          ? `<span class="ml-1 shrink-0 px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container text-label-small leading-none">${escapeHtml(copy.recommended)}</span>`
                           : "";
-                        return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full lt-inset-raised text-label-medium text-primary no-underline hover:underline" download>
-                            ${changelogDownloadIcon}${escapeHtml(label)}${rec}
+                        return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full lt-inset-raised text-label-medium text-primary no-underline hover:underline" download>
+                            ${changelogDownloadIcon}<span class="min-w-0 truncate">${escapeHtml(label)}</span>${rec}
                           </a>`;
                       })
                       .join("")}</div></details>`

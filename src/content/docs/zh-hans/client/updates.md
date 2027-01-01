@@ -15,7 +15,7 @@ sidebar:
 | 源 | 官网 `GET /api/releases/latest` | 官网 `/hot-update/manifest.json` |
 | 鉴权 | 无 | Ed25519 + checksum + 沙箱测试 |
 
-均 **不经过** 业务服务器 `:6262` 的 `system` 域（见 服务端 system）。
+均 **不经过** 业务服务器 `:6262` 的 `system` 域。
 
 ## 安装包检查
 
@@ -31,7 +31,7 @@ sidebar:
 - 无 default、无缓存时 `getScript` 返回空串，**不抛**；设置页显示「本地缺失 · 云端 vN」。
 - 新增 `ParserNames` 时：尽量补 default；至少保证 UI/加载路径不因 throw 卡死。
 
-公开文档只描述**流程与失败语义**；不记录私钥、不粘贴完整解析脚本正文（见 公开文档边界）。
+公开文档只描述**流程与失败语义**，不记录私钥、不粘贴完整解析脚本正文。
 
 ## 相关
 

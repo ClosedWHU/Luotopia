@@ -13,7 +13,7 @@ Balayez ou utilisez les flèches du haut pour changer de jour ou de semaine. Tou
 **Campus → Emplois du temps** affiche noms, semestres et sources. Ajoutez un calendrier vide, renommez, modifiez, actualisez, exportez, séparez ou supprimez un calendrier. Modifiez les créneaux, salles et enseignants depuis les cours ou l’accueil.
 
 ## Importer depuis WHU
-Connectez-vous au [compte WHU](/fr/docs/user/accounts/). Dans les emplois du temps, sélectionnez la source proposée, validez et vérifiez l’accueil. Un accueil vide propose aussi l’importation. Seule la source adaptée apparaît, **jwgl** en licence ou **newyjs** en master et doctorat. En cas d’erreur de lecture, tirez vers le bas dans **Paramètres → Mises à jour à chaud**, puis réessayez.
+Connectez-vous au [compte WHU](/fr/docs/user/accounts/). Dans les emplois du temps, sélectionnez la source proposée, validez et vérifiez l’accueil. Un accueil vide propose aussi l’importation. Seule la source adaptée à votre cursus apparaît (**Système pédagogique de licence** ou **Système pédagogique de master et doctorat**). En cas d’erreur de lecture, tirez vers le bas dans **Paramètres → Mises à jour à chaud**, puis réessayez.
 
 ## Autres sources
 Selon la version, importez une sauvegarde JSON Luotopia, un fichier WakeUp, un calendrier externe ou un code de partage.

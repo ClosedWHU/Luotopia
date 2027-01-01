@@ -8,7 +8,7 @@ sidebar:
 
 ## Lista
 
-A aba **Agenda** guarda atividades no aparelho. No topo, escolha Meu dia, Tudo, Eventos, Tarefas ou Notas (`ListHeaderTab` com `myDay`, `allItems`, `schedules`, `tasks` e `memos`). Toque em uma atividade para editar ou excluir. Selecione várias já encerradas para marcar como concluídas ou excluir. Em **Configurações → Papel de parede**, escolha um fundo para a lista.
+A aba **Agenda** guarda atividades no aparelho. No topo, escolha Meu dia, Tudo, Eventos, Tarefas ou Notas. Toque em uma atividade para editar ou excluir. Selecione várias já encerradas para marcar como concluídas ou excluir. Em **Configurações → Papel de parede**, escolha um fundo para a lista.
 
 ## Criar e editar
 
@@ -22,4 +22,4 @@ Em **Repetir**, escolha nunca, diariamente ou semanalmente. Algumas regras compl
 
 ## Início
 
-A grade mostra aulas e atividades pendentes. Toque para editar. Ajuste blocos e intervalo em **Configurações → Início / Grade de horários**. Quando `subapp.courseSharing` está ativo, você pode vincular ou desvincular aulas do calendário compartilhado da disciplina e atualizar seu status.
+A grade mostra aulas e atividades pendentes. Toque para editar. Ajuste blocos e intervalo em **Configurações → Início / Grade de horários**. Você pode vincular ou desvincular aulas do calendário compartilhado da disciplina para sincronizar eventos e atualizar seu status de presença.

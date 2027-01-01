@@ -6,7 +6,7 @@ Luotopia
 > Note: reserve the name "Luotopia" in Partner Center (保留更多名称 / Reserve additional names) before saving this language, or the name validation will fail.
 
 ## Description *
-Luotopia (珞家) is a one-stop digital campus client for students and staff at Wuhan University, bringing coursework, campus services and smart tools together in a single, polished desktop app.
+Luotopia (珞家) is a digital campus client for students and staff at Wuhan University, bringing coursework, campus services, and daily tools together in one desktop app.
 
 COURSEWORK & STUDIES
 Import your timetable from multiple sources (undergraduate and graduate systems and more), manage several schedules with week/month views and class reminders; keep courses, schedules, tasks, notes and medication in one agenda with recurrence and alerts; find free classrooms with automatic conflict detection against your own timetable; reserve library study seats, borrow and renew library books, and book sports venues; browse the university-wide timetable to find auditable courses that fit your schedule; import grades from multiple channels with GPA calculation and grade trends; plus academic progress, the university calendar, grade-distribution insights and anonymous course reviews, course space and major/programme information, and CS Yiban (易办) college affairs.
@@ -58,7 +58,7 @@ Luotopia
 Luotopia
 
 ## Short description (≤270 chars)
-The one-stop digital campus client for Wuhan University: timetable, grades, E-card payment code, shuttle bus, free classrooms, venue booking, email, AI assistant and forum — in one app. Third-party, credentials encrypted on-device, telemetry off by default.
+The one-stop digital campus client for Wuhan University: timetable, grades, E-card payment code, shuttle bus, free classrooms, venue booking, email, AI assistant, and forum in one app. Third-party, credentials encrypted on-device, telemetry off by default.
 
 ## Keywords (max 7, enter one by one)
 luotopia

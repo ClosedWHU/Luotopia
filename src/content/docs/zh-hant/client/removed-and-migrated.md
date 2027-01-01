@@ -36,4 +36,3 @@ Release / stable 建置不再因 channel 自動排除 prerelease。是否請求�
 
 - [認證與帳戶](/zh-hant/docs/client/auth/)
 - [API 對接](/zh-hant/docs/client/api-integration/)
-- 公開文件邊界

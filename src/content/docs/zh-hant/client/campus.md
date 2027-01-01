@@ -37,9 +37,7 @@ lib/features/pages/campus/sub_apps/<子應用名>/
 | E 卡 / 座位 / 場館 | 多為本機工作階段 + WebView | 不代持密碼 |
 | 課程評價資格 | 本機成績 → 同步最小資料 | identity / course_review |
 | 校園巴士預覽 | `CampusBusCard` + 版面設定偏好 | 不經過業務伺服器 |
-| 安裝包更新 / 熱更新指令碼 | 官網 `www.whu.sb` | 非 `system` 域（見下） |
-
-詳見 伺服器端 · 校園邊界。
+| 安裝包更新 / 熱更新指令碼 | 官網 `www.whu.sb` | 非業務伺服器 `system` 域 |
 
 ## 校巴卡片 vs 網格
 

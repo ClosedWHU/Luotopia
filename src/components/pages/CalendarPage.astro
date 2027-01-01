@@ -41,7 +41,7 @@ const downloadTabs = [
       <p class="text-body-medium text-on-surface-variant mt-4 mb-3">{t("calendar.importNote")}</p>
       <label for="calendar-subscription" class="text-title-small">{t("calendar.subscriptionUrl")}</label>
       <div class="flex flex-wrap gap-2 mt-2">
-        <input id="calendar-subscription" class="lt-inset rounded-control px-3 py-3 text-body-medium flex-1 min-w-0" type="text" readonly value={subscription} />
+        <input id="calendar-subscription" class="lt-inset rounded-control px-3 py-3 text-body-medium flex-1 min-w-[min(100%,12rem)]" type="text" readonly value={subscription} />
         <button id="calendar-copy" type="button" class="lt-inset state-layer rounded-control px-4 py-3 text-label-large text-primary">{t("calendar.copy")}</button>
       </div>
       <p id="calendar-copy-status" role="status" class="text-body-medium text-on-surface-variant mt-2"></p>

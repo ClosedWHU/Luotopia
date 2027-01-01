@@ -49,7 +49,7 @@
   "openData.keys": "API 認証情報の取得",
   "openData.signIn": "Luotopia アプリをインストールしてログインします。どの Luotopia アカウントでも読み取り権限を申請できます。",
   "openData.bind": "飲食データを編集する場合は、武漢大学（WHU）の本人情報を連携します。サーバーは dining:write の申請時と書き込みのたびに連携状態を確認します。",
-  "openData.issue": "「設定 → Luotopia アカウント → API 認証情報」で権限を選び、キーを作成します。シークレットは一度だけ表示されるので保存してください。ウェブではキーを登録できません。",
+  "openData.issue": "アプリの「設定 → Luotopia アカウント → API 認証情報」または Web 版のアカウント管理で権限を選んでキーを作成します。シークレットは一度だけ表示されるので保存してください。",
   "openData.datasets": "データセットと権限",
   "openData.dining": "今日は何を食べる？",
   "openData.courses": "授業",
@@ -59,7 +59,7 @@
   "openData.whu": "武漢大学の本人情報の連携が必要",
   "openData.governed": "読み取り・編集の提案",
   "openData.readOnly": "読み取り専用",
-  "openData.governance": "dining:write では読み取りも可能です。サーバーは編集内容とコミュニティでの利用停止状況を確認し、投稿を dining_submissions に記録します。変更は自動公開されるか、審査に回ります。対象となる投稿には報酬が付与されます。",
+  "openData.governance": "dining:write には読み取り権限も含まれます。サーバーは編集内容とアカウントの制限状況を確認し、投稿履歴を記録します。変更は自動公開されるか審査に回り、条件を満たす投稿には報酬が付与されます。",
   "openData.endpoints": "エンドポイントを表示",
   "openData.examples": "API の使用例",
   "openData.env": "カタログは公開されています。ほかのリクエストではシェルに LUOTOPIA_API_KEY と LUOTOPIA_API_SECRET を設定してください。編集を送信する前に、例の ID と値を実際のものに置き換えます。",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "追加",
   "community.contributors.cumulativeModified": "変更",
   "community.contributors.cumulativeRemoved": "削除",
-  "meta.default.description": "Luotopia —— キャンパスサービスを一つに、オープンなエコシステムを構築",
+  "meta.default.description": "Luotopia：武漢大学の学生・教職員向けデジタルキャンパスクライアント",
   "meta.default.ogDescription": "ワンストップのキャンパスプラットフォーム、オープンコミュニティが推進",
 
   "a11y.skipToContent": "メインコンテンツへスキップ",
@@ -202,7 +202,6 @@
   "home.promo.title": "Luotopiaと過ごす一日",
   "home.promo.watch": "紹介動画を見る",
   "home.cta.title": "今すぐ体験",
-  "home.cta.subtitle": "無料でダウンロード",
 
   "carousel.roleDescription": "カルーセル",
   "carousel.label": "アプリのスクリーンショット",
@@ -238,7 +237,6 @@
 
   "features.title": "機能",
   "features.header": "機能一覧",
-  "features.subtitle": "学習とキャンパス生活に必要な機能を探せます。",
   "features.status.upcoming": "近日登場",
   "features.status.development": "開発中",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "時間割",
   "features.item.timetable.summary": "複数ソースのインポート、複数時間割の管理、週・月表示と授業リマインダー。",
-  "features.item.timetable.description": "学部の教務システム、大学院 newyjs、WakeUp ファイル/共有コード、サードパーティの時間割、手動編集に対応。複数時間割のグループ管理、週・月表示、授業リマインダー、ホーム画面ウィジェットとの連携を備えます。",
+  "features.item.timetable.description": "学部・大学院の教務システム、WakeUp ファイル/共有コード、サードパーティの時間割からの取り込みや手動編集に対応。複数時間割のグループ管理、週・月表示、授業リマインダー、ウィジェット連携を備えます。",
 
   "features.item.agenda.title": "アジェンダとToDo",
   "features.item.agenda.summary": "コース・スケジュール・タスク・メモ・服薬を1か所に集約し、繰り返しとリマインダーに対応。",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "日付・キャンパス・建物・時限で空き教室を検索し、自分の時間割との衝突を自動で照合して除外。検索結果はワンタップで予定として作成できます。",
 
   "features.item.librarySeats.title": "自習席の予約",
-  "features.item.librarySeats.summary": "図書館の座席をネイティブに検索・予約・取消。",
-  "features.item.librarySeats.description": "ネイティブ API で図書館のスペース・日付・時間帯・座席を照会。予約の作成/取消、自分の予約一覧、予定へのリマインダーに対応します。",
+  "features.item.librarySeats.summary": "図書館の自習席を検索・予約・取消。",
+  "features.item.librarySeats.description": "館内エリア・日付・時間帯ごとに座席を検索し、予約の作成や取消、予約一覧の確認、予定リマインダーの受信ができます。",
 
   "features.item.sportsVenues.title": "スポーツ施設の予約",
   "features.item.sportsVenues.summary": "施設・種目・時間帯の予約と注文管理。",
@@ -293,9 +291,9 @@
   "features.item.xuexitong.summary": "学習通アカウントを連携、認証情報は端末に安全に保存。",
   "features.item.xuexitong.description": "パスワードまたは SMS で学習通（超星）アカウントを連携。認証情報は端末内に安全に保存し、武大アカウントごとに分離します。",
 
-  "features.item.xiji.title": "西基コースプラットフォーム",
-  "features.item.xiji.summary": "課題と試験のリマインダーを備えた第2のコースプラットフォーム。",
-  "features.item.xiji.description": "CASまたはプラットフォームのアカウントで西基（PTA）コースプラットフォームにサインインし、履修コースの一覧表示、コース概要・課題・試験とその期限の確認、リマインダーの事前通知時間の設定、課題の締切をアジェンダや時間割へ反映できます。",
+  "features.item.xiji.title": "希冀コースプラットフォーム",
+  "features.item.xiji.summary": "希冀プラットフォームの課題と試験のリマインダー。",
+  "features.item.xiji.description": "CAS またはプラットフォームのアカウントで希冀（PTA）にログインし、履修コース、概要、課題・試験と締切を確認。事前通知時間を設定し、課題の締切を予定と時間割に同期できます。",
 
   "features.item.courseSpace.title": "コーススペース",
   "features.item.courseSpace.summary": "教員とリソースを備えた共有コースディレクトリ。",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "蔵書と請求記号の検索、図書予約、貸出の確認と延長、貸出履歴の統計に対応。返却期限と延滞を端末で通知します。",
 
   "features.item.ecard.title": "珞珈Eカードと支払いコード",
-  "features.item.ecard.summary": "ネイティブの支払いコードは自動更新、ウォッチからも利用可能。",
+  "features.item.ecard.summary": "自動更新される支払いコードをスマートフォンとウォッチで表示。",
   "features.item.ecard.description": "珞珈Eカードの入口と残高・利用明細の照会に対応。ネイティブの支払いコードは毎分自動で更新され、Web 版をフォールバックとして用意。Apple Watch とホーム画面ショートカットに対応します。",
 
   "features.item.shuttleBus.title": "キャンパスバス",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "キャンパスマップ",
   "features.item.campusMap.summary": "ネイティブ地図、場所検索、施設レイヤー。",
-  "features.item.campusMap.description": "Web ページの埋め込みではないネイティブの地図実装。場所の横断検索、駐車場/出入口/AED/キャンパス施設のレイヤー、ベクター地図と衛星画像の切替に対応します。",
+  "features.item.campusMap.description": "学内の建物や場所を検索し、駐車場・門・AED・学内施設のレイヤー表示や、ベクター地図と衛星画像の切り替えができます。",
 
   "features.item.hospital.title": "医療サービス",
   "features.item.hospital.summary": "診察カード、受付、順番、領収書と検査結果。",
@@ -355,11 +353,11 @@
 
   "features.item.social.title": "コミュニティSNS",
   "features.item.social.summary": "プロフィール、フォロー、ダイレクトメッセージ。",
-  "features.item.social.description": "公開ユーザープロフィール、フォロー／ブロックのグラフ、アプリ内ダイレクトメッセージを備え、フォーラムと1つのアカウントを共有します。",
+  "features.item.social.description": "公開プロフィール、フォロー、ブロック、アプリ内ダイレクトメッセージに対応し、フォーラムと同じアカウントで利用できます。",
 
   "features.item.campusNews.title": "キャンパスニュース",
   "features.item.campusNews.summary": "キャンパス内の情報源を購読でき、オフライン閲覧と全文検索に対応。",
-  "features.item.campusNews.description": "200以上のサイトと約1000のカラムにわたるキャンパスニュースを集約。サイト単位・カラム単位で購読でき、既読状態の管理、全件横断の検索、オフライン閲覧用のキャッシュに対応。内蔵のリーディングモードとテキスト抽出機能を備え、VPNが利用できない場合も穏やかに劣化して動作します。",
+  "features.item.campusNews.description": "200 以上のサイトと約 1,000 の欄から学内ニュースを集約。サイトや欄ごとの購読、既読管理、全文検索、オフラインキャッシュに対応し、学内 VPN 未接続時も公開記事を内蔵リーディングモードで閲覧できます。",
 
   "features.item.dining.title": "食堂",
   "features.item.dining.summary": "メニュー・評価・ランダム選びを備えたキャンパスのグルメ発見。",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "資料共有",
   "features.item.studyMaterials.summary": "授業・教員・学期ごとに資料を検索。",
-  "features.item.studyMaterials.description": "サーバー側での検索、アップロード、ダウンロード、お気に入り、審査状況の接続を計画中。学習資料は授業・教員・学期ごとに整理されます。",
+  "features.item.studyMaterials.description": "授業・教員・学期ごとに学習資料を検索、アップロード、ダウンロード、保存できる機能を計画中です。",
 
   "features.item.gradeEnhancements.title": "成績機能の強化",
   "features.item.gradeEnhancements.summary": "学期比較、サマリーのエクスポートと科目コードの連携。",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "Android を強化し、より多くのプラットフォームの入口を探索。",
   "features.item.widgetEnhancements.description": "Android ウィジェットの改善を予定し、他のデスクトップ環境での入口も検討しています。",
 
-  "features.item.standaloneWeb.title": "スタンドアロン Web 版",
-  "features.item.standaloneWeb.summary": "Flutter Web はメンテナンス終了、独立した Web 製品を計画中。",
-  "features.item.standaloneWeb.description": "旧 Web 版のメンテナンスは終了しました。独立 Web 版は現在計画中です。",
+  "features.item.standaloneWeb.title": "Web 版（Luotopia Web）",
+  "features.item.standaloneWeb.summary": "ブラウザからコミュニティフォーラム、授業評価、食堂メニュー、コーススペースにアクセス。",
+  "features.item.standaloneWeb.description": "アプリをインストールせずに、PC やスマートフォンのブラウザから授業評価、食堂のメニューと価格、学内ディスカッション、コーススペースの予定を確認できます。",
 
   "brand.title": "ブランド",
   "brand.description": "Luotopia ブランド資産：3D ロゴ、ベクター・ビットマップロゴのダウンロード、ブランドカラーと使用ガイドライン。",
@@ -644,7 +642,6 @@
   "cli.copyFailed": "コピーに失敗しました",
   "cli.install.macosGatekeeper": "これらのリリースファイルは Apple の署名を受けていません。macOS が初回起動をブロックした場合は、「システム設定 → プライバシーとセキュリティ」で許可するか、ファイルを右クリックして「開く」を選んでください。",
   "download.header": "Luotopia をダウンロード",
-  "download.subtitle": "プラットフォームを選んで、最新バージョンを入手。",
   "download.tabs.label": "プラットフォームを選択",
   "download.fetching": "取得中…",
   "download.latest.loading": "GitHub Releases から読み込み中…",
@@ -714,7 +711,6 @@
   "download.releases.more": "すべての過去バージョン",
   "download.changelog.title": "更新履歴",
   "download.changelog.download": "このバージョンをダウンロード",
-  "download.changelog.subtitle": "各バージョンの新機能や修正内容を GitHub Releases で確認できます。",
   "download.changelog.loading": "読み込み中…",
   "download.changelog.noNotes": "リリースノートなし",
   "download.changelog.empty": "まだリリースがありません。{link}をご覧ください。",
@@ -735,14 +731,12 @@
   "notFound.action.features": "機能一覧",
   "notFound.action.download": "アプリをダウンロード",
   "notFound.deeplink.title": "アプリ内のページのようです",
-  "notFound.deeplink.body": "Web 版にこのページはありませんが、アプリなら認識できるかもしれません。",
   "notFound.deeplink.cta": "アプリで開く",
   "notFound.help.body": "お探しのものが見つかりませんか？{community}で聞いてみるか、{issue}してください。",
   "notFound.help.communityLink": "コミュニティ",
   "notFound.help.issueLink": "Issue を報告",
   "open.title": "Luotopia を開いています",
   "open.appName": "Luotopia",
-  "open.tagline": "武漢大学のワンストップ・デジタルキャンパスプラットフォーム",
   "open.unsupported": "アプリにこのページがなくても、そのまま開こうとします",
   "open.status.opening": "アプリを開いています…",
   "open.status.opened": "{appName} を開きました",
@@ -811,12 +805,10 @@
   "status.card.today": "今日",
   "status.card.sr": "{label}：{state}、{summary}",
   "status.empty.title": "サービスの監視データはありません",
-  "status.empty.desc": "UptimeRobot アカウントにまだ監視項目がありません。",
   "status.error.title": "ステータスデータを取得できません",
   "status.error.meta": "自動で再試行します",
   "status.error.cardTitle": "監視データを一時的に読み取れません",
   "status.error.retry": "再試行",
-  "status.error.httpStatus": "API が {status} を返しました",
   "status.toast.refreshFailed": "更新に失敗しました。前回取得したデータを表示しています",
   "status.toast.throttled": "監視データは 5 分ごとに更新されます。たった今取得済みです",
   "status.tip.head": "{date} {weekday}",

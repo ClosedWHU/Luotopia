@@ -39,7 +39,7 @@ sidebar:
 
 ### 기타 계정
 
-**설정 → 기타 계정**에서 `features/account_center/` 어댑터가 WHU CAS, Luotopia, 교내 메일, VPN, Zhiyin, Mango, Ham 7종을 통합합니다. Xiji, CS Yiban, Lepao, Chaoxing, 전기 자전거 추가 등록 등은 각각의 인증 저장소에서 같은 화면에 표시합니다.
+**설정 → 기타 계정**에서는 교내 메일, VPN, Zhiyin, Mango, Ham, Xiji, CS Yiban, Lepao, Chaoxing, 전기 자전거 추가 등록 등 각 서비스의 로그인 상태를 한곳에서 확인할 수 있습니다. 각 서비스의 자격 증명은 기기에 개별적으로 암호화되어 저장됩니다.
 
 | 인증 정보 | 용도 |
 |---|---|

@@ -7,7 +7,7 @@ Luotopia
 One-stop Wuhan Univ campus app: timetable, grades, E-card, bus, mail & AI.
 
 ## Full description (≤4000 chars)
-Luotopia (珞家) is a one-stop digital campus client for students and staff at Wuhan University, bringing coursework, campus services and smart tools together in a single, polished app.
+Luotopia (珞家) is a digital campus client for students and staff at Wuhan University, bringing coursework, campus services, and daily tools together in one app.
 
 COURSEWORK & STUDIES
 · Timetable: import from multiple sources (undergraduate and graduate systems, WakeUp files/screenshots, manual editing), multiple schedules, week/month views and class reminders
@@ -22,7 +22,7 @@ COURSEWORK & STUDIES
 · Course space, major & programme information, and CS Yiban (易办) college affairs
 
 CAMPUS SERVICES
-· Luojia E-card: native payment code with automatic refresh — works from your watch too
+· Luojia E-card: auto-refreshing payment code on your phone and watch
 · Shuttle bus: live positions, routes and arrival alerts
 · Campus map: native maps, place search and facility layers
 · Hospital services: card, registration, queue status, invoices and reports
@@ -42,7 +42,7 @@ HEALTH & WELLBEING
 
 SMART TOOLS
 · AI assistant: multimodal chat that can operate campus services
-· On-device speech recognition: offline whisper transcription — audio never leaves the device
+· On-device speech recognition: offline Whisper transcription; audio stays on your device
 · Weather: multi-source forecasts, AQI, precipitation and alerts
 · Coremail campus email with unread badges
 · Wallpaper center: local, online, URL and Bing daily wallpapers

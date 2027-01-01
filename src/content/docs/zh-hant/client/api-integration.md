@@ -23,11 +23,9 @@ sidebar:
 | 請求籤名 | **無 HMAC**（個別校園第三方如座位預約另有 HMAC，與業務伺服器無關）；受保護操作經 Altcha 攔截器附帶 `X-Altcha` 人機校驗證明 |
 | 官網 HTTP | `package:http`（更新、熱更新、友情連結等） |
 
-人機校驗：`core/api/altcha_interceptor.dart`（`AltchaInterceptor`）在 `luotopiaBaseDioProvider` / 業務 Dio 上求解 Altcha 挑戰並附帶 `X-Altcha`（登入、註冊、發電子郵件驗證碼等受保護操作）。這不是請求籤名，見 伺服器端 · 人機校驗。
+人機校驗：`core/api/altcha_interceptor.dart`（`AltchaInterceptor`）在 `luotopiaBaseDioProvider` / 業務 Dio 上求解 Altcha 挑戰並附帶 `X-Altcha`（登入、註冊、發電子郵件驗證碼等受保護操作）。這不是請求籤名。
 
-版本門禁：`core/api/upgrade_gate.dart`（攔截器 + `AppUpgradeGate` 回呼）監聽伺服器端的 426/`Deprecation` 信號；UI 綁定在 `features/app_update/presentation/upgrade_gate_binding.dart`，由 `AppUpdateStartupTask` 在啟動時安裝（升級流程復用發佈檢查 + 安裝器，426 期間發佈介面走官網域名不受門禁影響）。伺服器端策略見 伺服器端 · 用戶端版本兼容門禁。
-
-伺服器端總覽：API 使用指南。
+版本門禁：`core/api/upgrade_gate.dart`（攔截器 + `AppUpgradeGate` 回呼）監聽伺服器端的 426/`Deprecation` 信號；UI 綁定在 `features/app_update/presentation/upgrade_gate_binding.dart`，由 `AppUpdateStartupTask` 在啟動時安裝（升級流程復用發佈檢查 + 安裝器，426 期間發佈介面走官網域名不受門禁影響）。
 
 ## Base URL
 
@@ -63,4 +61,3 @@ if (token != null) {
 
 - [環境搭建](/zh-hant/docs/client/setup/)
 - [認證](/zh-hant/docs/client/auth/)
-- 伺服器端安全

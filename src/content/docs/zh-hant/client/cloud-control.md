@@ -8,7 +8,7 @@ sidebar:
 
 雲控用於「不發版即可開關功能 / 下發參數」。用戶端經 `core/cloud_control/` 拉取設定，按 `role` / `user_id` 定向生效，優先級 **使用者規則 > 角色規則 > flag 預設值**。
 
-`role` 規則可寫裸程式碼（`admin`，即 `permission` 分組）或分組限定形式（`beta:cohort_a`），兩者等價匹配；詳見 伺服器端 · 資料庫設計。
+`role` 規則可寫裸程式碼（`admin`，即 `permission` 分組）或分組限定形式（`beta:cohort_a`），兩者等價匹配。
 
 ## 程式碼位置
 
@@ -24,7 +24,7 @@ sidebar:
 | 能力 key | 功能開關與參數（如 `courseSharing.*`） |
 | `developer.channel` | 穩定版開發者工具通道。預設關閉，由控制台按角色規則或使用者規則授予——給測試者開偵錯面板不再需要把人提升為管理員 |
 
-預設值由伺服器端雲控下發（見 伺服器端 · 雲控）；用戶端在伺服器端不可達時回落到本機預設（`_defaults.dart`）。
+預設值由伺服器端雲控下發；用戶端在伺服器端不可達時回落到本機預設（`_defaults.dart`）。
 
 ## 消費方式
 
@@ -35,4 +35,3 @@ sidebar:
 
 - [功能模組](/zh-hant/docs/client/features/)
 - [校園功能](/zh-hant/docs/client/campus/)
-- 伺服器端 · 雲控

@@ -15,7 +15,7 @@ sidebar:
 | 源 | 官網 `GET /api/releases/latest` | 官網 `/hot-update/manifest.json` |
 | 鑒權 | 無 | Ed25519 + checksum + 沙箱測試 |
 
-均 **不經過** 業務伺服器 `:6262` 的 `system` 域（見 伺服器端 system）。
+均 **不經過** 業務伺服器 `:6262` 的 `system` 域。
 
 ## 安裝包檢查
 
@@ -31,7 +31,7 @@ sidebar:
 - 無 default、無快取時 `getScript` 返回空串，**不拋**；設定頁顯示「本機缺失 · 雲端 vN」。
 - 新增 `ParserNames` 時：盡量補 default；至少保證 UI/載入路徑不因 throw 卡死。
 
-公開文件只描述**流程與失敗語義**；不記錄私鑰、不貼上完整解析指令碼正文（見 公開文件邊界）。
+公開文件只描述**流程與失敗語義**，不記錄私鑰、不貼上完整解析指令碼正文。
 
 ## 相關
 

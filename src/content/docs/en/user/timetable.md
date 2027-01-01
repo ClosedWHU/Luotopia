@@ -13,7 +13,7 @@ Swipe or use the top arrows to change dates or weeks. Tap a class or event for d
 **Campus → Timetables** lists names, terms and sources. Add a blank timetable, rename, edit, refresh, export, split or delete an existing one. In Edit courses, change periods, rooms or instructors. You can also edit from Home.
 
 ## Import from WHU
-Sign in with your [WHU account](/en/docs/user/accounts/). Open Timetables, select the source for your account, complete verification and check Home. An empty Home also offers import. Undergraduates use **jwgl**, master’s and doctoral students use **newyjs**. Only the applicable option appears. If parsing fails, pull down in **Settings → Hot updates** and retry.
+Sign in with your [WHU account](/en/docs/user/accounts/). Open Timetables, select the **Undergraduate academic system** or **Graduate academic system** based on your program, complete verification and check Home. An empty Home also offers import. Only the applicable option appears. If parsing fails, pull down in **Settings → Hot updates** and retry.
 
 ## Other sources
 Depending on the version, import a local Luotopia JSON backup, WakeUp file, third-party timetable or sharing code.

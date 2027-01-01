@@ -55,33 +55,35 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
                 : t(group.note)}
             </p>
           )}
-          <table aria-describedby={group.note ? `comparison-${group.id}-note` : undefined}>
-            <caption class="sr-only">{t(group.title)} — {t("comparison.title")}</caption>
-            <colgroup><col class="comparison-feature-col" /><col /><col /></colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{t("comparison.feature")}</th>
-                <th scope="col" class="comparison-ours">{t("comparison.luotopia")}</th>
-                <th scope="col">{t("comparison.official")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {group.rows.map((row) => (
+          <div class="overflow-x-auto" data-lenis-prevent-horizontal>
+            <table aria-describedby={group.note ? `comparison-${group.id}-note` : undefined}>
+              <caption class="sr-only">{t(group.title)} — {t("comparison.title")}</caption>
+              <colgroup><col class="comparison-feature-col" /><col /><col /></colgroup>
+              <thead>
                 <tr>
-                  <th scope="row">{t(row.label)}</th>
-                  {[row.luotopia, row.smartLuojia].map((cell, cellIndex) => (
-                    <td class:list={[cellIndex === 0 && "comparison-ours"]}>
-                      <span class="comparison-cell">
-                        <span class:list={["comparison-symbol", `comparison-${cell.status}`]} aria-hidden="true"><Icon name={comparisonStatusIcons[cell.status]} /></span>
-                        <span class="comparison-status">{t(comparisonStatusKeys[cell.status])}</span>
-                      </span>
-                      {cell.note && <span class="comparison-cell-note">{t(cell.note)}</span>}
-                    </td>
-                  ))}
+                  <th scope="col">{t("comparison.feature")}</th>
+                  <th scope="col" class="comparison-ours">{t("comparison.luotopia")}</th>
+                  <th scope="col">{t("comparison.official")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {group.rows.map((row) => (
+                  <tr>
+                    <th scope="row">{t(row.label)}</th>
+                    {[row.luotopia, row.smartLuojia].map((cell, cellIndex) => (
+                      <td class:list={[cellIndex === 0 && "comparison-ours"]}>
+                        <span class="comparison-cell">
+                          <span class:list={["comparison-symbol", `comparison-${cell.status}`]} aria-hidden="true"><Icon name={comparisonStatusIcons[cell.status]} /></span>
+                          <span class="comparison-status">{t(comparisonStatusKeys[cell.status])}</span>
+                        </span>
+                        {cell.note && <span class="comparison-cell-note">{t(cell.note)}</span>}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </details>
       ))}
 
@@ -94,6 +96,17 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     </div>
   </div>
 </section>
+
+<style>
+  .comparison-panel table {
+    min-width: 24rem;
+  }
+  @media (max-width: 639px) {
+    .comparison-panel .comparison-feature-col {
+      width: 42%;
+    }
+  }
+</style>
 
 <script>
   import type Lenis from "lenis";

@@ -24,7 +24,7 @@ Send `X-Api-Key` and `X-Api-Secret` with `GET https://data.whu.sb/v1/me` to chec
 
 ### Other accounts
 
-**Settings → Other accounts** shows credential health. Each service stores its credentials separately. Seven adapters under `features/account_center/` cover WHU CAS, Luotopia, Coremail, aTrust VPN, Zhiyin and Mango bikes, and Ham social login. Xiji labs, CS Yiban awards, Lepao running, Chaoxing courses and check-ins, and vehicle registration use separate stores on the same page.
+**Settings → Other accounts** lists your sign-in status for Coremail, aTrust VPN, Zhiyin and Mango bikes, Ham, Xiji, CS Yiban, Lepao, Chaoxing, vehicle registration, and other campus services. Each service stores its credentials separately on your device.
 
 ## Course reviews
 To post a [review](/en/docs/user/campus/), sign in to Luotopia and [verify enrollment](/en/docs/user/scores/) with a single-use WHU sign-in token. Your academic cookies stay local.

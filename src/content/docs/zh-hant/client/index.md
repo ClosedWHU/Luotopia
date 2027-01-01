@@ -23,7 +23,6 @@ Flutter 跨平台 App（Riverpod + Material 3 + go_router）。程式碼在 mono
 其他分區：
 
 - [使用者怎麼用 App](/zh-hant/docs/user/)
-- 伺服器端開發
 
 ## 硬性約定
 
@@ -34,4 +33,4 @@ Flutter 跨平台 App（Riverpod + Material 3 + go_router）。程式碼在 mono
 - 安裝包更新 / 解析指令碼熱更新：官網 `www.whu.sb`（homepage），**不是**業務伺服器 `system/update`
 - Feature 分層與遷址狀態：[Feature 約定](/zh-hant/docs/client/feature-architecture/)
 
-公開文件只寫到**契約與工程邊界**；第三方協議細節與金鑰見 公開文件邊界。
+公開文件只寫到**契約與工程邊界**，不公開第三方協議細節與金鑰。

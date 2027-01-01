@@ -72,7 +72,7 @@
 
 .lt-docs-prose ul,
 .lt-docs-prose ol {
-  padding-left: 1.4em;
+  padding-inline-start: 1.4em;
 }
 .lt-docs-prose ul {
   list-style: disc;
@@ -88,8 +88,8 @@
 }
 
 .lt-docs-prose blockquote {
-  border-left: 3px solid var(--lt-color-outline-variant);
-  padding-left: 1em;
+  border-inline-start: 3px solid var(--lt-color-outline-variant);
+  padding-inline-start: 1em;
   color: var(--lt-color-on-surface-variant);
 }
 
@@ -115,7 +115,7 @@
   --color-success-fg: #1a7f37;
   --color-success-emphasis: #1f883d;
   border-radius: var(--lt-radius-control, 14px);
-  border-left-width: 3px;
+  border-inline-start-width: 3px;
   padding: 0.85em 1.1em;
 }
 html.dark .lt-docs-prose .markdown-alert {
@@ -214,6 +214,7 @@ html.dark .lt-docs-prose .markdown-alert {
    hairline/tonal treatment the marketing tables use. */
 .lt-docs-prose table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
   display: block;

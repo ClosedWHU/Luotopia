@@ -36,4 +36,3 @@ Release / stable 构建不再因 channel 自动排除 prerelease。是否请求�
 
 - [认证与账户](/docs/client/auth/)
 - [API 对接](/docs/client/api-integration/)
-- 公开文档边界

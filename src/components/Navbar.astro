@@ -121,7 +121,7 @@ const persistName = `lt-navbar-${locale}`;
             <a
               href={linkHref(link)}
               aria-current={isActive(linkHref(link)) ? "page" : undefined}
-              class="lt-navlink state-layer rounded-control px-3.5 py-2 text-body-large text-on-surface-variant no-underline transition-colors"
+              class="lt-navlink whitespace-nowrap state-layer rounded-control px-3.5 py-2 text-body-large text-on-surface-variant no-underline transition-colors"
             >
               {link.label}
             </a>
@@ -132,7 +132,7 @@ const persistName = `lt-navbar-${locale}`;
            `.lt-navlink`, so a stale value would outlive the page. -->
       <a
         href={routeUrl(locale, DOWNLOAD_ROUTE)}
-        class="filled-glass state-layer ml-2 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-label-large font-medium no-underline"
+        class="filled-glass state-layer ml-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-label-large font-medium no-underline"
       >
         <Icon name="download" class="text-lg" />
         {t("nav.download")}
@@ -155,7 +155,7 @@ const persistName = `lt-navbar-${locale}`;
           title={t("lang.switcher.summary", { label: meta.label })}
         >
           <Icon name="language" class="text-lg" />
-          <span class="lt-lang-current hidden lg:inline">{meta.label}</span>
+          <span class="lt-lang-current hidden xl:inline">{meta.label}</span>
         </summary>
         <div class="lt-lang-panel rounded-nested" role="group" aria-label={t("lang.switcher.label")}>
           <div class="lt-lang-scroll lt-scroll-y" data-lenis-prevent>

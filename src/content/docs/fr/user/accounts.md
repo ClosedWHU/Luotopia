@@ -24,7 +24,7 @@ Envoyez `X-Api-Key` et `X-Api-Secret` avec `GET https://data.whu.sb/v1/me` pour 
 
 ### Autres comptes
 
-**Paramètres → Autres comptes** indique l’état des identifiants, stockés séparément. Sept adaptateurs de `features/account_center/` couvrent WHU CAS, Luotopia, Coremail, le VPN aTrust, les vélos Zhiyin et Mango et la connexion sociale Ham. Les TP Xiji, les distinctions CS Yiban, la course Lepao, les cours et présences Chaoxing et les déclarations de véhicules utilisent leurs propres espaces de stockage sur cette page.
+**Paramètres → Autres comptes** affiche l’état de connexion pour Coremail, le VPN aTrust, les vélos Zhiyin et Mango, Ham, Xiji, CS Yiban, Lepao, Chaoxing, la déclaration de véhicules et d’autres services. Chaque service conserve ses identifiants séparément sur votre appareil.
 
 ## Avis sur les cours
 Pour publier un [avis](/fr/docs/user/campus/), connectez-vous à Luotopia et [vérifiez votre inscription](/fr/docs/user/scores/) avec un jeton WHU à usage unique. Les cookies restent locaux.

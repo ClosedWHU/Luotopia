@@ -207,15 +207,15 @@ const SEAL_SVG = "/img/app-icon.svg";
       </div>
 
       <div class="lt-actions lt-404-rise mt-9" style="--lt-reveal-delay: 700ms">
-        <a href={routeUrl(locale, "home")} class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-label-large font-medium no-underline">
+        <a href={routeUrl(locale, "home")} class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-full px-4 sm:px-6 py-2.5 text-label-large font-medium no-underline">
           <Icon name="home" class="text-lg" />
           {t("notFound.action.home")}
         </a>
-        <a href={routeUrl(locale, "features")} class="glass-control state-layer inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-label-large text-on-surface no-underline font-medium">
+        <a href={routeUrl(locale, "features")} class="glass-control state-layer inline-flex items-center justify-center gap-2 rounded-full px-4 sm:px-6 py-2.5 text-label-large text-on-surface no-underline font-medium">
           <Icon name="apps" class="text-lg" />
           {t("notFound.action.features")}
         </a>
-        <a href={routeUrl(locale, "download")} class="glass-control state-layer inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-label-large text-on-surface no-underline font-medium">
+        <a href={routeUrl(locale, "download")} class="glass-control state-layer inline-flex items-center justify-center gap-2 rounded-full px-4 sm:px-6 py-2.5 text-label-large text-on-surface no-underline font-medium">
           <Icon name="download" class="text-lg" />
           {t("notFound.action.download")}
         </a>
@@ -574,8 +574,9 @@ const SEAL_SVG = "/img/app-icon.svg";
     justify-items: center;
   }
 
-  /* 21rem: two pills (~282px) plus the section's px-4 clear a 336px viewport. */
-  @media (min-width: 21rem) {
+  /* 25rem (400px): two localized pills plus the section's px-4 fit without
+   * squeezing multi-word labels on 336px–399px phones. */
+  @media (min-width: 25rem) {
     .lt-actions {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -585,9 +586,9 @@ const SEAL_SVG = "/img/app-icon.svg";
     }
   }
 
-  /* 31rem: three pills (~429px) plus px-4 clear a 496px viewport. Above this
-   * the span is released and all three sit on one line. */
-  @media (min-width: 31rem) {
+  /* 38rem (608px): three localized pills plus px-4 clear comfortably on one
+   * row across all ten languages. */
+  @media (min-width: 38rem) {
     .lt-actions {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

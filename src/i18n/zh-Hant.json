@@ -49,7 +49,7 @@
   "openData.keys": "取得 API 憑證",
   "openData.signIn": "安裝 Luotopia App 並登入珞家帳戶。所有珞家帳戶皆可申請讀取權限。",
   "openData.bind": "如需編輯餐飲資料，請先綁定武大身分。申請 dining:write 時及每次寫入時，伺服器都會驗證綁定狀態。",
-  "openData.issue": "進入「設定 → 珞家帳戶 → API 憑證」，選擇權限並建立金鑰。請儲存僅顯示一次的 Secret。網頁不提供金鑰註冊。",
+  "openData.issue": "在用戶端「設定 → 珞家帳戶 → API 憑證」或網頁版帳號管理中選擇權限並建立金鑰。Secret 僅顯示一次，請妥善儲存。",
   "openData.datasets": "資料集與權限",
   "openData.dining": "今天吃什麼",
   "openData.courses": "課程",
@@ -59,7 +59,7 @@
   "openData.whu": "須綁定武大身分",
   "openData.governed": "可讀取，可提交編輯",
   "openData.readOnly": "唯讀",
-  "openData.governance": "dining:write 同時允許讀取。伺服器會驗證編輯內容、檢查社群封禁狀態，並將提交記入 dining_submissions。變更會自動發布或送交審核，符合條件的貢獻會結算獎勵。",
+  "openData.governance": "dining:write 同時包含讀取權限。伺服器會驗證提交內容、檢查帳號封禁狀態並記錄提交歷史。變更會自動發布或送交審核，符合條件的貢獻會結算獎勵。",
   "openData.endpoints": "查看端點",
   "openData.examples": "API 請求範例",
   "openData.env": "資料集目錄可公開存取。其他請求請先在終端機設定 LUOTOPIA_API_KEY 和 LUOTOPIA_API_SECRET。提交編輯前，請將範例中的 ID 和資料換成實際值。",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "新增",
   "community.contributors.cumulativeModified": "修改",
   "community.contributors.cumulativeRemoved": "刪除",
-  "meta.default.description": "Luotopia —— 整合校園服務，建構開放生態",
+  "meta.default.description": "珞家 Luotopia：武漢大學一站式數位校園用戶端",
   "meta.default.ogDescription": "校園服務一站式平台，開放社群驅動",
 
   "a11y.skipToContent": "跳至主要內容",
@@ -202,7 +202,6 @@
   "home.promo.title": "珞家一日",
   "home.promo.watch": "觀看宣傳片",
   "home.cta.title": "立即體驗",
-  "home.cta.subtitle": "免費下載",
 
   "carousel.roleDescription": "輪播",
   "carousel.label": "應用介面截圖",
@@ -238,7 +237,6 @@
 
   "features.title": "功能",
   "features.header": "功能全覽",
-  "features.subtitle": "尋找學習與校園生活所需的功能。",
   "features.status.upcoming": "即將上線",
   "features.status.development": "開發中",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "課程表",
   "features.item.timetable.summary": "多來源匯入、多課表管理，週月檢視與上課提醒。",
-  "features.item.timetable.description": "支援大學部教務、研究生 newyjs、WakeUp 檔案/分享碼、第三方課表與手動編輯；多課表分組管理、週月檢視、上課提醒與桌面小組件聯動。",
+  "features.item.timetable.description": "支援大學部與研究所教務系統、WakeUp 檔案/分享碼、第三方課表與手動編輯；多課表分組管理、週月檢視、上課提醒與桌面小組件聯動。",
 
   "features.item.agenda.title": "日程與待辦",
   "features.item.agenda.summary": "課程、日程、任務、備忘、服藥集中管理，支援重複與提醒。",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "依日期、校區、大樓與節次查詢空閒教室，自動比對本人課表衝突，可一鍵生成行程事項。",
 
   "features.item.librarySeats.title": "自習座位預約",
-  "features.item.librarySeats.summary": "圖書館座位原生查詢、預約與取消。",
-  "features.item.librarySeats.description": "原生介面查詢圖書館空間、日期、時段與座位，支援建立/取消預約、我的預約清單和行程提醒。",
+  "features.item.librarySeats.summary": "查詢、預約或取消圖書館自習座位。",
+  "features.item.librarySeats.description": "依場館、日期與時段查詢圖書館座位，建立或取消預約，查看預約紀錄並接收行程提醒。",
 
   "features.item.sportsVenues.title": "運動場館預約",
   "features.item.sportsVenues.summary": "場館、項目、時段預約與訂單管理。",
@@ -294,8 +292,8 @@
   "features.item.xuexitong.description": "透過密碼或簡訊綁定學習通（超星）帳號；憑證安全儲存於本機，依武大帳號隔離。",
 
   "features.item.xiji.title": "希冀平台",
-  "features.item.xiji.summary": "接入希冀課程平台，作業與考試提醒。",
-  "features.item.xiji.description": "透過 CAS 或平台帳號登入希冀平台，查看已選課程、課程說明、作業與考試及其截止時間，可設定提醒提前量，並將作業截止日期投射到日程與課表。",
+  "features.item.xiji.summary": "查看希冀平台課程，接收作業與考試提醒。",
+  "features.item.xiji.description": "透過 CAS 或平台帳號登入希冀平台，查看已選課程、課程說明、作業與考試截止時間，設定提前提醒，並將作業截止時間同步到日程與課表。",
 
   "features.item.courseSpace.title": "課程空間",
   "features.item.courseSpace.summary": "課程資訊共享目錄：課程、教師與資源。",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "檢索館藏與索書資訊、預約取書、查看借閱並續借，提供借閱歷史統計與到期、逾期本機提醒。",
 
   "features.item.ecard.title": "珞珈E卡與付款碼",
-  "features.item.ecard.summary": "原生付款碼自動重新整理，手錶也能刷。",
+  "features.item.ecard.summary": "付款碼自動重新整理，支援手錶亮碼。",
   "features.item.ecard.description": "珞珈E卡入口與餘額明細查詢；原生付款碼每分鐘自動重新整理，網頁版備援，支援 Apple Watch 與桌面捷徑。",
 
   "features.item.shuttleBus.title": "校車",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "校園地圖",
   "features.item.campusMap.summary": "原生地圖、地點搜尋與設施圖層。",
-  "features.item.campusMap.description": "原生地圖實作，不嵌入網頁；支援地點聯合搜尋、停車場/出入口/AED/校園設施圖層、向量與衛星圖切換。",
+  "features.item.campusMap.description": "搜尋校內建築與地點，疊加停車場、校門、AED 與校園設施圖層，切換向量圖與衛星圖。",
 
   "features.item.hospital.title": "就醫服務",
   "features.item.hospital.summary": "就診卡、掛號、排隊、發票與報告。",
@@ -351,15 +349,15 @@
 
   "features.item.forum.title": "論壇「珞珈防空洞」",
   "features.item.forum.summary": "貼文、留言、附件、聲望與版務管理。",
-  "features.item.forum.description": "社群論壇支援貼文、留言、版面、附件、搜尋、聲望、排行榜與公開管理日誌；分頁預設隱藏，可在設定→導覽中開啟。",
+  "features.item.forum.description": "社群論壇支援貼文、留言、版面、附件、搜尋、聲望、排行榜與公開管理日誌；分頁預設隱藏，可在「設定 → 導覽」中開啟。",
 
   "features.item.social.title": "社群社交",
   "features.item.social.summary": "個人主頁、追蹤與私訊。",
-  "features.item.social.description": "公開個人主頁，支援追蹤/封鎖關係圖譜與站內私訊，與論壇共用一套帳號。",
+  "features.item.social.description": "公開個人主頁，支援追蹤、封鎖與站內私訊，與論壇共用同一帳號。",
 
   "features.item.campusNews.title": "校園新聞",
   "features.item.campusNews.summary": "訂閱校內外資訊源，離線閱讀與全文檢索。",
-  "features.item.campusNews.description": "聚合 200 餘站點、近千欄目的校園資訊，可訂閱站點或欄目、標記已讀、全文搜尋與離線快取，內建閱讀模式與正文擷取，VPN 不可用時自動降級。",
+  "features.item.campusNews.description": "聚合 200 餘站點、近千欄目的校園資訊，可訂閱站點或欄目、標記已讀、全文搜尋與離線快取，內建閱讀模式與正文擷取，未連線校園 VPN 時仍可瀏覽公開資訊。",
 
   "features.item.dining.title": "美食地圖",
   "features.item.dining.summary": "校內外美食發掘、菜單、評分與隨機推薦。",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "學習資料共享",
   "features.item.studyMaterials.summary": "依課程、教師、學期檢索資料。",
-  "features.item.studyMaterials.description": "計劃接入伺服器端檢索、上傳、下載、收藏與審核狀態，依課程、教師、學期組織資料。",
+  "features.item.studyMaterials.description": "計劃支援依課程、教師與學期檢索、上傳、下載和收藏學習資料。",
 
   "features.item.gradeEnhancements.title": "成績增強",
   "features.item.gradeEnhancements.summary": "學期對比、摘要匯出與課程標識聯動。",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "增強 Android 並探索更多平台入口。",
   "features.item.widgetEnhancements.description": "計畫增強 Android 小組件，探索更多桌面平台入口。",
 
-  "features.item.standaloneWeb.title": "獨立 Web 版",
-  "features.item.standaloneWeb.summary": "Flutter Web 停止維護，規劃獨立 Web。",
-  "features.item.standaloneWeb.description": "舊版 Web 已停止維護；獨立 Web 版還在規劃中。",
+  "features.item.standaloneWeb.title": "網頁版（Luotopia Web）",
+  "features.item.standaloneWeb.summary": "透過瀏覽器存取社群論壇、選課評價、食堂菜單與課程空間。",
+  "features.item.standaloneWeb.description": "無需安裝用戶端，在電腦或手機瀏覽器中查看課程評價、食堂菜價、校園討論與課程空間日程。",
 
   "brand.title": "品牌",
   "brand.description": "Luotopia 品牌資源：3D 標誌、向量與點陣圖 logo 下載、品牌色與使用規範。",
@@ -644,7 +642,6 @@
   "cli.copyFailed": "複製失敗",
   "cli.install.macosGatekeeper": "發布檔案未經 Apple 官方簽名。首次執行時如被系統阻擋，請在「系統設定 → 隱私權與安全性」中允許，或右鍵點擊檔案並選擇「打開」。",
   "download.header": "下載 Luotopia",
-  "download.subtitle": "選擇你的平台，取得最新版本。",
   "download.tabs.label": "選擇平台",
   "download.fetching": "取得中…",
   "download.latest.loading": "正在從 GitHub Releases 載入…",
@@ -714,7 +711,6 @@
   "download.releases.more": "全部歷史版本",
   "download.changelog.title": "更新日誌",
   "download.changelog.download": "下載此版本",
-  "download.changelog.subtitle": "查看 GitHub Releases 中各版本的新功能與修正。",
   "download.changelog.loading": "載入中…",
   "download.changelog.noNotes": "暫無說明",
   "download.changelog.empty": "暫無發布記錄。請前往 {link}。",
@@ -735,14 +731,12 @@
   "notFound.action.features": "功能總覽",
   "notFound.action.download": "下載 App",
   "notFound.deeplink.title": "這看起來像 App 裡的頁面",
-  "notFound.deeplink.body": "網頁版沒有這一頁，App 裡可能有。",
   "notFound.deeplink.cta": "在 App 中開啟",
   "notFound.help.body": "找不到想要的東西？到{community}問一下，或者{issue}。",
   "notFound.help.communityLink": "社群",
   "notFound.help.issueLink": "回報 issue",
   "open.title": "正在開啟 珞家",
   "open.appName": "珞家",
-  "open.tagline": "武漢大學一站式數位校園平台",
   "open.unsupported": "App 裡可能沒有這個頁面，仍會嘗試開啟",
   "open.status.opening": "正在開啟 App…",
   "open.status.opened": "已開啟 {appName}",
@@ -811,12 +805,10 @@
   "status.card.today": "今天",
   "status.card.sr": "{label}：{state}，{summary}",
   "status.empty.title": "尚無服務監控資料",
-  "status.empty.desc": "UptimeRobot 帳號下還沒有任何監控項。",
   "status.error.title": "無法取得狀態資料",
   "status.error.meta": "會自動重試",
   "status.error.cardTitle": "暫時讀不到監控資料",
   "status.error.retry": "重試",
-  "status.error.httpStatus": "介面返回 {status}",
   "status.toast.refreshFailed": "重新整理失敗，仍顯示上一次的資料",
   "status.toast.throttled": "資料每 5 分鐘更新一次，剛才已經重新整理過了",
   "status.tip.head": "{date} {weekday}",

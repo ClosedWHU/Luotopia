@@ -20,8 +20,8 @@ Trong **Trường → Thời khóa biểu**, bạn có thể xem tên, học k�
 
 Đăng nhập [tài khoản WHU](/vi/docs/user/accounts/#tài-khoản-whu), vào **Trường → Thời khóa biểu** và chọn nguồn phù hợp. Mỗi loại tài khoản chỉ có một nguồn tương ứng.
 
-- **Hệ thống học vụ WHU** (jwgl) cho sinh viên đại học.
-- **Hệ thống sau đại học WHU** (newyjs) cho học viên cao học và nghiên cứu sinh.
+- **Hệ thống học vụ đại học** cho sinh viên đại học.
+- **Hệ thống học vụ sau đại học** cho học viên cao học và nghiên cứu sinh.
 
 Hoàn tất xác minh và kiểm tra môn trên trang chủ. Trang chủ trống cũng có lối vào nhập lịch. Nếu phân tích lỗi, kéo xuống ở **Cài đặt → Cập nhật nóng** để cập nhật tập lệnh rồi thử lại.
 

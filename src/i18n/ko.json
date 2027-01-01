@@ -49,7 +49,7 @@
   "openData.keys": "API 자격 증명 발급",
   "openData.signIn": "Luotopia 앱을 설치하고 로그인하세요. 모든 Luotopia 계정은 읽기 권한을 신청할 수 있습니다.",
   "openData.bind": "식당 정보를 편집하려면 우한대학교(WHU) 신원을 연동하세요. 서버는 dining:write 신청 시와 매번 쓰기 요청을 받을 때 연동 상태를 확인합니다.",
-  "openData.issue": "설정 → Luotopia 계정 → API 자격 증명에서 권한을 선택하고 키를 발급받으세요. 시크릿은 한 번만 표시되므로 저장해 두세요. 웹에서는 키를 등록할 수 없습니다.",
+  "openData.issue": "앱의 설정 → Luotopia 계정 → API 자격 증명 또는 웹의 계정 관리에서 권한을 선택해 키를 생성하세요. 시크릿은 한 번만 표시되므로 즉시 저장해 두세요.",
   "openData.datasets": "데이터셋과 권한",
   "openData.dining": "오늘 뭐 먹지?",
   "openData.courses": "강의",
@@ -59,7 +59,7 @@
   "openData.whu": "우한대 신원 연동 필요",
   "openData.governed": "읽기 및 수정 제안",
   "openData.readOnly": "읽기 전용",
-  "openData.governance": "dining:write에는 읽기 권한도 포함됩니다. 서버는 수정 내용과 커뮤니티 이용 정지 여부를 확인하고 각 제출 내역을 dining_submissions에 기록합니다. 변경 사항은 자동으로 공개되거나 검토를 거치며, 조건을 충족한 기여에는 보상이 지급됩니다.",
+  "openData.governance": "dining:write에는 읽기 권한도 포함됩니다. 서버는 수정 내용과 계정 제한 여부를 확인하고 제출 내역을 기록합니다. 변경 사항은 자동으로 공개되거나 검토를 거치며, 조건을 충족한 기여에는 보상이 지급됩니다.",
   "openData.endpoints": "엔드포인트 보기",
   "openData.examples": "API 요청 예시",
   "openData.env": "목록은 누구나 조회할 수 있습니다. 다른 요청에는 셸에서 LUOTOPIA_API_KEY와 LUOTOPIA_API_SECRET을 설정하세요. 수정안을 제출하기 전에 예시 ID와 값을 실제 데이터로 바꾸세요.",
@@ -144,7 +144,7 @@
   "community.contributors.cumulativeAdded": "추가",
   "community.contributors.cumulativeModified": "수정",
   "community.contributors.cumulativeRemoved": "삭제",
-  "meta.default.description": "Luotopia — 캠퍼스 서비스를 한곳에, 개방형 생태계를 구축",
+  "meta.default.description": "Luotopia: 우한대학교 학생과 교직원을 위한 디지털 캠퍼스 앱",
   "meta.default.ogDescription": "원스톱 캠퍼스 플랫폼, 개방형 커뮤니티가 주도",
 
   "a11y.skipToContent": "본문으로 건너뛰기",
@@ -202,7 +202,6 @@
   "home.promo.title": "Luotopia와 함께하는 하루",
   "home.promo.watch": "소개 영상 보기",
   "home.cta.title": "지금 체험하기",
-  "home.cta.subtitle": "무료 다운로드",
 
   "carousel.roleDescription": "캐러셀",
   "carousel.label": "앱 스크린샷",
@@ -238,7 +237,6 @@
 
   "features.title": "기능",
   "features.header": "기능 전체 보기",
-  "features.subtitle": "학업과 캠퍼스 생활에 필요한 기능을 찾아 보세요.",
   "features.status.upcoming": "출시 예정",
   "features.status.development": "개발 중",
 
@@ -251,7 +249,7 @@
 
   "features.item.timetable.title": "시간표",
   "features.item.timetable.summary": "다중 소스 가져오기, 다중 시간표 관리, 주/월 보기와 수업 알림.",
-  "features.item.timetable.description": "학부 교무 시스템, 대학원 newyjs, WakeUp 파일/공유 코드, 서드파티 시간표와 수동 편집을 지원합니다. 여러 시간표를 그룹으로 관리하고 주/월 보기와 수업 알림을 홈 화면 위젯과 연동합니다.",
+  "features.item.timetable.description": "학부 및 대학원 학사 시스템, WakeUp 파일/공유 코드, 외부 시간표 가져오기와 직접 편집을 지원합니다. 여러 시간표를 그룹으로 관리하고 주/월 보기와 수업 알림을 홈 화면 위젯과 연동합니다.",
 
   "features.item.agenda.title": "일정 및 할 일",
   "features.item.agenda.summary": "강의, 일정, 과제, 메모, 복약을 한곳에서 반복 설정과 알림과 함께 관리하세요.",
@@ -262,8 +260,8 @@
   "features.item.freeClassrooms.description": "날짜, 캠퍼스, 건물, 교시로 빈 강의실을 조회하면 내 시간표와의 충돌을 자동으로 대조해 걸러냅니다. 검색 결과는 탭 한 번으로 일정 항목을 만들 수 있습니다.",
 
   "features.item.librarySeats.title": "열람실 좌석 예약",
-  "features.item.librarySeats.summary": "도서관 좌석을 네이티브로 조회·예약·취소합니다.",
-  "features.item.librarySeats.description": "네이티브 API로 도서관의 공간, 날짜, 시간대와 좌석을 조회합니다. 예약 생성/취소, 내 예약 목록과 일정 알림을 지원합니다.",
+  "features.item.librarySeats.summary": "도서관 열람실 좌석을 조회, 예약, 취소합니다.",
+  "features.item.librarySeats.description": "열람실 공간, 날짜, 시간대별로 좌석을 조회하고 예약을 생성하거나 취소하며, 내 예약 목록과 일정 알림을 확인할 수 있습니다.",
 
   "features.item.sportsVenues.title": "운동 시설 예약",
   "features.item.sportsVenues.summary": "시설·종목·시간대 예약과 주문 관리.",
@@ -294,8 +292,8 @@
   "features.item.xuexitong.description": "비밀번호나 SMS로 학습통(Chaoxing) 계정을 연결합니다. 자격 증명은 기기에 안전하게 저장되며 우한대 계정별로 분리됩니다.",
 
   "features.item.xiji.title": "Xiji 강의 플랫폼",
-  "features.item.xiji.summary": "과제와 시험 알림을 지원하는 두 번째 강의 플랫폼입니다.",
-  "features.item.xiji.description": "CAS 또는 플랫폼 계정으로 Xiji(PTA) 강의 플랫폼에 로그인하고, 수강 중인 강의를 나열하며, 강의 소개·과제·시험과 마감 시각을 확인하고, 알림 사전 시간을 설정하고, 과제 마감일을 일정과 시간표에 반영할 수 있습니다.",
+  "features.item.xiji.summary": "Xiji 강의의 과제 및 시험 마감 알림을 제공합니다.",
+  "features.item.xiji.description": "CAS 또는 플랫폼 계정으로 Xiji(PTA) 강의 플랫폼에 로그인해 수강 과목, 강의 소개, 과제·시험 마감 시각을 확인하고, 사전 알림 시간을 설정해 과제 마감일을 일정과 시간표에 동기화합니다.",
 
   "features.item.courseSpace.title": "강의 공간",
   "features.item.courseSpace.summary": "교수자와 자료를 갖춘 공유 강의 디렉터리.",
@@ -314,7 +312,7 @@
   "features.item.libraryLoans.description": "소장 도서와 청구 기호 검색, 도서 예약, 대출 조회·연장, 대출 이력 통계를 지원하며 반납일과 연체를 기기에서 알립니다.",
 
   "features.item.ecard.title": "뤄자 E카드와 결제 코드",
-  "features.item.ecard.summary": "네이티브 결제 코드가 자동으로 갱신되며 워치에서도 사용할 수 있습니다.",
+  "features.item.ecard.summary": "자동 갱신되는 결제 코드를 휴대폰과 워치에서 바로 사용합니다.",
   "features.item.ecard.description": "뤄자 E카드 진입과 잔액·이용 내역 조회를 제공합니다. 네이티브 결제 코드는 매분 자동으로 갱신되고 웹 버전이 대체 수단을 제공하며, Apple Watch와 홈 화면 바로가기를 지원합니다.",
 
   "features.item.shuttleBus.title": "캠퍼스 버스",
@@ -323,7 +321,7 @@
 
   "features.item.campusMap.title": "캠퍼스 지도",
   "features.item.campusMap.summary": "네이티브 지도, 장소 검색과 시설 레이어.",
-  "features.item.campusMap.description": "웹 페이지를 삽입하지 않는 네이티브 지도 구현입니다. 장소 통합 검색, 주차장/출입구/AED/캠퍼스 시설 레이어와 벡터·위성 지도 전환을 지원합니다.",
+  "features.item.campusMap.description": "교내 건물과 장소를 검색하고 주차장, 출입문, AED, 캠퍼스 시설 레이어를 겹쳐 보며 벡터 지도와 위성 지도를 전환합니다.",
 
   "features.item.hospital.title": "의료 서비스",
   "features.item.hospital.summary": "진료 카드, 접수, 대기 순번, 영수증과 검사 결과.",
@@ -355,11 +353,11 @@
 
   "features.item.social.title": "커뮤니티 소셜",
   "features.item.social.summary": "프로필, 팔로우, 다이렉트 메시지.",
-  "features.item.social.description": "공개 사용자 프로필, 팔로우/차단 그래프, 앱 내 다이렉트 메시지를 제공하며, 포럼과 하나의 계정을 공유합니다.",
+  "features.item.social.description": "공개 프로필, 팔로우, 차단과 앱 내 쪽지를 지원하며 포럼과 동일한 계정을 사용합니다.",
 
   "features.item.campusNews.title": "캠퍼스 뉴스",
   "features.item.campusNews.summary": "캠퍼스 소스를 구독하고, 오프라인 읽기와 전체 텍스트 검색을 지원합니다.",
-  "features.item.campusNews.description": "200개 이상의 사이트와 약 1,000개 컬럼의 캠퍼스 뉴스를 한곳에 모아줍니다. 사이트 또는 컬럼 단위로 구독하고, 읽음 상태를 추적하며, 모든 콘텐츠를 검색하고 오프라인에서 읽을 수 있도록 캐시합니다. 기본 제공되는 읽기 모드와 텍스트 추출 기능은 VPN을 사용할 수 없을 때도 자연스럽게 동작합니다.",
+  "features.item.campusNews.description": "200개 이상의 사이트와 약 1,000개 코너의 캠퍼스 소식을 모아 제공합니다. 사이트·코너별 구독, 읽음 표시, 전체 검색과 오프라인 캐시를 지원하며, 교내 VPN에 연결되지 않았을 때도 읽기 모드로 공개 기사를 볼 수 있습니다.",
 
   "features.item.dining.title": "식당",
   "features.item.dining.summary": "메뉴, 평점, 랜덤 추첨을 갖춘 캠퍼스 맛집 탐색.",
@@ -423,7 +421,7 @@
 
   "features.item.widgets.title": "홈 화면 위젯",
   "features.item.widgets.summary": "Android, iOS, macOS, Linux를 아우르는 네 가지 위젯.",
-  "features.item.widgets.description": "일정 목록, 오늘의 수업, 카운트다운, 이번 주 수업 — Android, iOS, macOS 메뉴 막대, Linux 트레이를 아우르는 네 가지 위젯과 iOS Live Activities를 제공합니다.",
+  "features.item.widgets.description": "일정 목록, 오늘의 수업, 카운트다운, 이번 주 수업 네 가지 위젯을 Android, iOS, macOS 메뉴 막대, Linux 트레이에서 제공하며 iOS 실시간 현황도 지원합니다.",
 
   "features.item.watch.title": "워치 연동",
   "features.item.watch.summary": "Apple Watch와 Huawei, HarmonyOS, vivo, Xiaomi 워치와 동기화됩니다.",
@@ -439,7 +437,7 @@
 
   "features.item.languages.title": "다국어 지원",
   "features.item.languages.summary": "12개 문자 변형에 걸친 11개 언어, 지역화된 시간 형식.",
-  "features.item.languages.description": "간체 중국어, 번체 중국어, 광둥어(간체 및 번체), 영어, 일본어, 한국어, 프랑스어, 스페인어, 포르투갈어, 러시아어, 베트남어 — 12개 문자 변형에 걸친 11개 언어를 지원합니다.",
+  "features.item.languages.description": "간체 중국어, 번체 중국어, 광둥어(간체·번체), 영어, 일본어, 한국어, 프랑스어, 스페인어, 포르투갈어, 러시아어, 베트남어 등 11개 언어(12개 문자 표기)를 지원합니다.",
 
   "features.item.multiAccount.title": "멀티 계정 전환",
   "features.item.multiAccount.summary": "우한대 계정별로 자격 증명을 격리하고 전환을 지원합니다.",
@@ -451,7 +449,7 @@
 
   "features.item.studyMaterials.title": "학습 자료 공유",
   "features.item.studyMaterials.summary": "과목, 교수, 학기별로 자료를 검색합니다.",
-  "features.item.studyMaterials.description": "서버 측 검색, 업로드, 다운로드, 즐겨찾기와 검토 상태의 연동을 계획하고 있으며, 자료는 과목·교수·학기별로 정리됩니다.",
+  "features.item.studyMaterials.description": "과목, 교수, 학기별로 학습 자료를 검색하고 업로드·다운로드·저장하는 기능을 계획하고 있습니다.",
 
   "features.item.gradeEnhancements.title": "성적 기능 강화",
   "features.item.gradeEnhancements.summary": "학기 비교, 요약 내보내기와 과목 식별자 연동.",
@@ -465,9 +463,9 @@
   "features.item.widgetEnhancements.summary": "Android를 강화하고 더 많은 플랫폼 진입점을 살펴봅니다.",
   "features.item.widgetEnhancements.description": "Android 위젯 개선을 계획하고 다른 데스크톱 플랫폼의 진입점도 검토합니다.",
 
-  "features.item.standaloneWeb.title": "독립 웹 버전",
-  "features.item.standaloneWeb.summary": "Flutter Web 유지 보수를 종료했으며 독립 웹을 계획하고 있습니다.",
-  "features.item.standaloneWeb.description": "기존 웹 버전의 유지 보수는 종료되었습니다. 독립 웹 버전은 아직 계획 단계입니다.",
+  "features.item.standaloneWeb.title": "웹 버전 (Luotopia Web)",
+  "features.item.standaloneWeb.summary": "브라우저에서 커뮤니티 포럼, 수강평, 식당 메뉴와 강의 공간에 접속합니다.",
+  "features.item.standaloneWeb.description": "클라이언트를 설치하지 않고도 PC나 모바일 브라우저에서 강의 평가, 식당 메뉴와 가격, 캠퍼스 토론, 강의 공간 일정을 확인할 수 있습니다.",
 
   "brand.title": "브랜드",
   "brand.description": "Luotopia 브랜드 자료: 3D 마크, 벡터·비트맵 로고 다운로드, 브랜드 컬러와 사용 규정.",
@@ -644,7 +642,6 @@
   "cli.copyFailed": "복사 실패",
   "cli.install.macosGatekeeper": "이 릴리스 파일은 Apple의 공식 서명을 받지 않았습니다. macOS가 첫 실행을 차단하면 시스템 설정 → 개인정보 보호 및 보안에서 허용하거나 파일을 마우스 오른쪽 버튼으로 클릭하고 열기를 선택하세요.",
   "download.header": "Luotopia 다운로드",
-  "download.subtitle": "플랫폼을 골라 최신 버전을 받으세요.",
   "download.tabs.label": "플랫폼 선택",
   "download.fetching": "가져오는 중…",
   "download.latest.loading": "GitHub Releases에서 불러오는 중…",
@@ -714,7 +711,6 @@
   "download.releases.more": "모든 이전 버전",
   "download.changelog.title": "변경 이력",
   "download.changelog.download": "이 버전 다운로드",
-  "download.changelog.subtitle": "GitHub Releases에서 각 버전의 새 기능과 수정 사항을 확인하세요.",
   "download.changelog.loading": "불러오는 중…",
   "download.changelog.noNotes": "릴리스 노트 없음",
   "download.changelog.empty": "아직 릴리스가 없습니다. {link}에서 확인해 주세요.",
@@ -735,14 +731,12 @@
   "notFound.action.features": "기능 살펴보기",
   "notFound.action.download": "앱 다운로드",
   "notFound.deeplink.title": "앱에 있는 페이지로 보입니다",
-  "notFound.deeplink.body": "웹 사이트에는 이 페이지가 없지만, 앱에는 있을 수 있습니다.",
   "notFound.deeplink.cta": "앱에서 열기",
   "notFound.help.body": "찾는 것이 없나요? {community}에 물어보거나 {issue}해 주세요.",
   "notFound.help.communityLink": "커뮤니티",
   "notFound.help.issueLink": "이슈 등록",
   "open.title": "Luotopia 여는 중",
   "open.appName": "Luotopia",
-  "open.tagline": "우한대학교 원스톱 디지털 캠퍼스 플랫폼",
   "open.unsupported": "앱에 이 페이지가 없을 수 있지만, 그래도 열기를 시도합니다",
   "open.status.opening": "앱을 여는 중…",
   "open.status.opened": "{appName} 열림",
@@ -811,12 +805,10 @@
   "status.card.today": "오늘",
   "status.card.sr": "{label}: {state}, {summary}",
   "status.empty.title": "서비스 모니터링 데이터가 없습니다",
-  "status.empty.desc": "UptimeRobot 계정에 아직 모니터링 항목이 없습니다.",
   "status.error.title": "상태 데이터를 가져올 수 없습니다",
   "status.error.meta": "자동으로 다시 시도합니다",
   "status.error.cardTitle": "모니터링 데이터를 잠시 읽을 수 없습니다",
   "status.error.retry": "다시 시도",
-  "status.error.httpStatus": "API 응답 상태 {status}",
   "status.toast.refreshFailed": "새로고침에 실패했습니다. 이전에 불러온 데이터를 계속 표시합니다",
   "status.toast.throttled": "모니터링 데이터는 5분마다 갱신되며, 방금 가져왔습니다",
   "status.tip.head": "{date} {weekday}",
