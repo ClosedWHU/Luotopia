@@ -69,19 +69,32 @@ const i18n = {
 
 <script>
   import { onPageSetup } from "../scripts/page-lifecycle";
+  import { onMediaChange } from "../scripts/media-query";
   import {
-    reset as resetBrandClock,
-    toggle as toggleBrandClock,
     isPaused as brandPaused,
+    pause as pauseBrandClock,
+    reset as resetBrandClock,
+    resume as resumeBrandClock,
+    toggle as toggleBrandClock,
   } from "../lib/logo3d/conductor.js";
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   onPageSetup((signal) => {
+    // Lazily mount the WebGL viewers when they near the viewport.
+    const kioskKind = document.documentElement.dataset.kioskKind;
+    const figs = Array.from(document.querySelectorAll<HTMLElement>(".brand3d[data-brand3d]"))
+      .filter((fig) => !kioskKind || fig.dataset.brand3d === kioskKind);
+    if (!figs.length) return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let userPaused = false;
+    resetBrandClock();
+    if (motion.matches) pauseBrandClock();
+
     // Playback controls drive the shared clock, so either card's button acts on
     // both viewers at once — pause/resume and replay always stay in sync.
     const pauseButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-act="pause"]'));
     const replayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-act="replay"]'));
+    const instances: Array<{ dispose?: () => void; setReduced?: (reduced: boolean) => void }> = [];
 
     function syncPauseButtons() {
       const paused = brandPaused();
@@ -101,20 +114,34 @@ const i18n = {
       }
     }
     for (const btn of pauseButtons) {
-      btn.addEventListener("click", () => { toggleBrandClock(); syncPauseButtons(); }, { signal });
+      btn.addEventListener("click", () => {
+        const paused = toggleBrandClock();
+        userPaused = paused;
+        for (const inst of instances) inst.setReduced?.(motion.matches && paused);
+        syncPauseButtons();
+      }, { signal });
     }
     for (const btn of replayButtons) {
-      btn.addEventListener("click", () => { resetBrandClock(); syncPauseButtons(); }, { signal });
+      btn.addEventListener("click", () => {
+        userPaused = false;
+        resetBrandClock();
+        for (const inst of instances) inst.setReduced?.(false);
+        syncPauseButtons();
+      }, { signal });
     }
     syncPauseButtons();
 
-    // Lazily mount the WebGL viewers when they near the viewport.
-    const kioskKind = document.documentElement.dataset.kioskKind;
-    const figs = Array.from(document.querySelectorAll<HTMLElement>(".brand3d[data-brand3d]"))
-      .filter((fig) => !kioskKind || fig.dataset.brand3d === kioskKind);
-    if (!figs.length) return;
+    onMediaChange(motion, () => {
+      if (motion.matches) {
+        pauseBrandClock();
+        for (const inst of instances) inst.setReduced?.(true);
+      } else {
+        for (const inst of instances) inst.setReduced?.(false);
+        if (!userPaused) resumeBrandClock();
+      }
+      syncPauseButtons();
+    }, signal);
 
-    const instances: Array<{ dispose?: () => void }> = [];
     let cancelled = false;
     let mountedCount = 0;
 
@@ -141,10 +168,11 @@ const i18n = {
         const mountFn = kind === "wu" ? mod.mountWu : mod.mountLuo;
         if (cancelled) return;
         const inst = await mountFn(canvas, {
-          reduced: reduceMotion,
+          reduced: motion.matches && brandPaused(),
           scale: kioskKind ? 0.78 : 1,
         });
         if (cancelled) { inst.dispose?.(); return; }
+        inst.setReduced?.(motion.matches && brandPaused());
         instances.push(inst);
         fig.classList.add("is-live");
       } catch (err) {
@@ -155,7 +183,11 @@ const i18n = {
           mountedCount++;
           // Once the last viewer finishes its async build, align the shared
           // clock so both scenes begin their loop together (and stay in step).
-          if (mountedCount >= figs.length) resetBrandClock();
+          if (mountedCount >= figs.length) {
+            resetBrandClock();
+            if (motion.matches || userPaused) pauseBrandClock();
+            syncPauseButtons();
+          }
         }
       }
     }

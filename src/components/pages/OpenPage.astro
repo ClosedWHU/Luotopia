@@ -32,6 +32,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import AppIcon from "../AppIcon.astro";
 import Icon from "../Icon.astro";
 import { DEEPLINK_ROOT_SEGMENTS } from "../../config/deeplinkRoutes";
+import { SITE_HOST, SITE_ORIGIN } from "../../config/site.mjs";
 import { resolveLocale, routeUrl, useTranslations } from "../../i18n/ui";
 
 /*
@@ -66,12 +67,10 @@ import { resolveLocale, routeUrl, useTranslations } from "../../i18n/ui";
  * "download" link to `/en/download`; sending it to the Chinese page would undo the
  * choice on the very next click.
  */
-const SITE = "https://www.whu.sb";
-
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
-const downloadHref = `${SITE}${routeUrl(locale, "download")}`;
-const homeHref = `${SITE}${routeUrl(locale, "home")}`;
+const downloadHref = `${SITE_ORIGIN}${routeUrl(locale, "download")}`;
+const homeHref = `${SITE_ORIGIN}${routeUrl(locale, "home")}`;
 
 const appName = t("open.appName");
 
@@ -144,7 +143,7 @@ const i18n = {
     </div>
 
     <p class="mt-12 text-body-small text-outline">
-      <a href={homeHref} class="text-primary hover:underline no-underline">{t("open.siteLink", { domain: "www.whu.sb" })}</a>
+      <a href={homeHref} class="text-primary hover:underline no-underline">{t("open.siteLink", { domain: SITE_HOST })}</a>
     </p>
   </section>
 

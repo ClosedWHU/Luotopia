@@ -47,7 +47,7 @@ const downloadTabs = [
       <p id="calendar-copy-status" role="status" class="text-body-medium text-on-surface-variant mt-2"></p>
     </section>
 
-    <section aria-labelledby="calendar-years-title" class="glass rounded-card p-6 sm:p-8">
+    <section aria-labelledby="calendar-years-title" class="lt-calendar-years glass rounded-card p-6 sm:p-8">
       <h2 id="calendar-years-title" class="text-headline-small mb-4">{t("calendar.yearsTitle")}</h2>
       <p id="calendar-years-status" role="status" class="text-body-medium text-on-surface-variant">{t("calendar.loading")}</p>
       <button id="calendar-retry" type="button" hidden class="lt-inset state-layer rounded-control px-4 py-3 text-label-large text-primary mt-3">{t("calendar.retry")}</button>
@@ -55,19 +55,46 @@ const downloadTabs = [
       <div id="calendar-years-content" hidden>
         <PlatformTabs id="calendar-download-tabs" label={t("calendar.downloadModes")} deviceLabel={t("download.platform.currentDevice")} tabs={downloadTabs} />
         <div id="calendar-download-tabs-panel-single" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-single" tabindex="0" class="lt-inset rounded-group p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-          <label for="calendar-year" class="text-title-small flex flex-col gap-2 min-w-0"><span class="sr-only">{t("calendar.yearsTitle")}</span>
-            <select id="calendar-year" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
-          </label>
+          <div class="flex flex-col gap-2 min-w-0">
+            <span id="calendar-year-label" class="sr-only">{t("calendar.yearsTitle")}</span>
+            <div class="lt-cal-picker" data-cal-picker="year">
+              <button id="calendar-year" type="button" class="lt-cal-trigger lt-inset-raised state-layer rounded-control text-body-large w-full" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendar-year-listbox" aria-labelledby="calendar-year-label calendar-year-value">
+                <span id="calendar-year-value" class="truncate" data-cal-value></span>
+                <Icon name="keyboard_arrow_down" class="lt-cal-arrow text-xl text-on-surface-variant" />
+              </button>
+              <div class="lt-cal-panel rounded-nested" hidden>
+                <div id="calendar-year-listbox" role="listbox" aria-labelledby="calendar-year-label" class="lt-cal-scroll lt-scroll-y" data-lenis-prevent></div>
+              </div>
+            </div>
+          </div>
           <a id="calendar-year-download" class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-label-large no-underline"><Icon name="download" />{t("calendar.downloadRange")}</a>
         </div>
         <div id="calendar-download-tabs-panel-range" role="tabpanel" aria-labelledby="calendar-download-tabs-tab-range" hidden tabindex="0" class="lt-inset rounded-group p-4 sm:p-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-4">
-            <label class="text-title-small flex flex-col gap-2 min-w-0">{t("calendar.startYear")}
-              <select id="calendar-start" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
-            </label>
-            <label class="text-title-small flex flex-col gap-2 min-w-0">{t("calendar.endYear")}
-              <select id="calendar-end" class="lt-inset-raised rounded-control px-4 py-3 text-body-large w-full"></select>
-            </label>
+            <div class="flex flex-col gap-2 min-w-0">
+              <span id="calendar-start-label" data-cal-label="calendar-start" class="text-title-small cursor-pointer">{t("calendar.startYear")}</span>
+              <div class="lt-cal-picker" data-cal-picker="start">
+                <button id="calendar-start" type="button" class="lt-cal-trigger lt-inset-raised state-layer rounded-control text-body-large w-full" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendar-start-listbox" aria-labelledby="calendar-start-label calendar-start-value">
+                  <span id="calendar-start-value" class="truncate" data-cal-value></span>
+                  <Icon name="keyboard_arrow_down" class="lt-cal-arrow text-xl text-on-surface-variant" />
+                </button>
+                <div class="lt-cal-panel rounded-nested" hidden>
+                  <div id="calendar-start-listbox" role="listbox" aria-labelledby="calendar-start-label" class="lt-cal-scroll lt-scroll-y" data-lenis-prevent></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 min-w-0">
+              <span id="calendar-end-label" data-cal-label="calendar-end" class="text-title-small cursor-pointer">{t("calendar.endYear")}</span>
+              <div class="lt-cal-picker" data-cal-picker="end">
+                <button id="calendar-end" type="button" class="lt-cal-trigger lt-inset-raised state-layer rounded-control text-body-large w-full" aria-haspopup="listbox" aria-expanded="false" aria-controls="calendar-end-listbox" aria-labelledby="calendar-end-label calendar-end-value">
+                  <span id="calendar-end-value" class="truncate" data-cal-value></span>
+                  <Icon name="keyboard_arrow_down" class="lt-cal-arrow text-xl text-on-surface-variant" />
+                </button>
+                <div class="lt-cal-panel rounded-nested" hidden>
+                  <div id="calendar-end-listbox" role="listbox" aria-labelledby="calendar-end-label" class="lt-cal-scroll lt-scroll-y" data-lenis-prevent></div>
+                </div>
+              </div>
+            </div>
             <a id="calendar-range" class="filled-glass state-layer inline-flex items-center justify-center gap-2 rounded-control px-5 py-3 text-label-large no-underline sm:col-span-2 lg:col-span-1"><Icon name="download" />{t("calendar.downloadRange")}</a>
           </div>
           <p class="text-body-medium text-on-surface-variant mt-3">{t("calendar.rangeNote")}</p>
@@ -138,9 +165,116 @@ const downloadTabs = [
     margin: 0 auto;
     border-radius: var(--lt-radius-control);
   }
-  input, select { color: var(--lt-color-on-surface); }
-  select option { background: var(--lt-color-surface); }
+  input { color: var(--lt-color-on-surface); }
   section { scroll-margin-top: 7rem; }
+
+  /* Elevate above the following `.glass` guide card (whose backdrop-filter
+     creates a sibling stacking context) so open year popups are never tucked
+     under it. */
+  .lt-calendar-years {
+    position: relative;
+    z-index: 20;
+  }
+
+  .lt-cal-picker {
+    position: relative;
+  }
+
+  .lt-cal-picker[data-open="true"] {
+    z-index: 30;
+  }
+
+  .lt-cal-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem 0.75rem 1rem;
+    border: 0;
+    color: var(--lt-color-on-surface);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lt-cal-arrow {
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lt-cal-trigger[aria-expanded="true"] .lt-cal-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Two-element rounded scroller (same house pattern as Navbar's `.lt-lang-panel`
+     / `.lt-lang-scroll`): opaque `--lt-color-surface` because the parent `.glass`
+     card is already a backdrop root, with explicit light/dark foreground pairing. */
+  .lt-cal-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    overflow: hidden;
+    background-color: var(--lt-color-surface);
+    color: var(--lt-color-on-surface);
+    border: 1px solid var(--lt-glass-edge);
+    box-shadow: var(--lt-shadow-glass-raised);
+  }
+
+  .lt-cal-panel[hidden] {
+    display: none;
+  }
+
+  .lt-cal-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    max-height: 15rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.375rem;
+  }
+
+  .lt-cal-scroll :global(.lt-cal-option) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: var(--lt-radius-sm);
+    background-color: transparent;
+    color: var(--lt-color-on-surface-variant);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lt-cal-scroll :global(.lt-cal-option[aria-selected="true"]) {
+    background-color: var(--lt-glass-control);
+    color: var(--lt-color-primary);
+    font-weight: 500;
+  }
+
+  .lt-cal-scroll :global(.lt-cal-option:disabled) {
+    color: var(--lt-color-outline-variant);
+    cursor: not-allowed;
+  }
+
+  .lt-cal-scroll :global(.lt-cal-tick) {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lt-cal-arrow {
+      transition: none;
+    }
+  }
 </style>
 
 <script>

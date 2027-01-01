@@ -15,6 +15,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:aasa": "node tools/verify-aasa.mjs",
+    "css:check": "node tools/check-css.mjs",
     "i18n:check": "node tools/check-i18n.mjs",
     "i18n:check:dist": "node tools/check-i18n.mjs --dist",
     "hot-update:init-key": "node tools/generate-hot-update-manifest.mjs --init-key",
@@ -30,13 +31,13 @@
     "notes:check": "node tools/translate-release-notes.mjs --self-test",
     "contributors:check": "node --test tools/test-contributors-api.mjs",
     "releases:check": "node --test tools/test-harmony-releases.mjs tools/test-release-notes.mjs",
-    "prebuild": "npm run check:aasa && npm run i18n:check && npm run notes:check && npm run contributors:check && npm run releases:check && node --test tools/test-google-access.mjs && npm run hot-update:verify-scripts && npm run scales:generate"
+    "prebuild": "npm run check:aasa && npm run css:check && npm run i18n:check && npm run notes:check && npm run contributors:check && npm run releases:check && node --test tools/test-google-access.mjs && npm run hot-update:verify-scripts && npm run scales:generate"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/sitemap": "^3.7.8",
-    "@closedwhu/luotopia-tokens": "0.2.2",
-    "@closedwhu/luotopia-webkit": "0.5.0",
+    "@closedwhu/luotopia-tokens": "0.4.0",
+    "@closedwhu/luotopia-webkit": "0.8.0",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "@fontsource/noto-sans-jp": "^6.0.0",
     "@fontsource/noto-sans-kr": "^6.0.0",

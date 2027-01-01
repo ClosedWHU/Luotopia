@@ -12,7 +12,7 @@ import rehypePreMermaid from './src/plugins/rehype-pre-mermaid.mjs';
 import { redirects as docsRedirects } from './src/config/docs/redirects.mjs';
 import { misansWeights, pruneFontSubsets } from './tools/vite/font-plugins.mjs';
 import { devFixtures } from './tools/vite/dev-fixtures.mjs';
-import { SITE_ORIGIN } from './src/config/site.mjs';
+import { SITE_HOST, SITE_ORIGIN } from './src/config/site.mjs';
 import { resolveAssetCdnOrigin } from './src/config/asset-cdn.mjs';
 import { discoverySitemap } from './tools/discovery.mjs';
 
@@ -282,14 +282,14 @@ const MIRROR_MAIN_DOMAIN = /^[a-z0-9.-]+$/.test(
   (process.env.MIRROR_MAIN_DOMAIN ?? '').trim().toLowerCase(),
 )
   ? process.env.MIRROR_MAIN_DOMAIN.trim().toLowerCase()
-  : 'www.whu.sb';
+  : SITE_HOST;
 
 /** The document that replaces each page in mirror mode. */
 function mirrorStubHtml(urlPath) {
   const origin = `https://${MIRROR_MAIN_DOMAIN}`;
   return (
     `<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1">` +
+    `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<title>Luotopia</title>` +
     `<link rel="canonical" href="${origin}${urlPath}">` +
     `<meta http-equiv="refresh" content="0;url=${origin}${urlPath}">` +

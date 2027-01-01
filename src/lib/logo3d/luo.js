@@ -10,7 +10,7 @@ const toX = (x) => (x - 512) * S;
 const toY = (y) => (512 - y) * S;
 
 export async function mountLuo(canvas, opts = {}) {
-  const reduced = opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduced = Boolean(opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches);
   const svgUrl = opts.svgUrl || '/brand/logo-luo.svg';
   const artScale = opts.scale ?? 1;
 
@@ -355,6 +355,17 @@ export async function mountLuo(canvas, opts = {}) {
 
   return {
     replay() { reset(); },
+    setReduced(next) {
+      reduced = Boolean(next);
+      if (reduced) {
+        bendX = 0; bendZ = 0; velX = 0; velZ = 0;
+        art.rotation.set(0, 0, 0);
+        for (const p of parts) {
+          p.x = 0; p.z = 0; p.vx = 0; p.vz = 0;
+          p.mesh.rotation.set(0, 0, 0);
+        }
+      }
+    },
     dispose() {
       gate.dispose();
       resize.dispose();

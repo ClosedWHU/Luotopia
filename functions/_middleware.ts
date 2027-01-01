@@ -7,9 +7,9 @@ import {
 } from "../src/i18n/locales";
 import { normalizePath, pathInLocale } from "../src/i18n/routes";
 import { resolveDocsRedirect } from "./lib/docs-redirects";
-import { SITE_ORIGIN } from "../src/config/site.mjs";
+import { DEEPLINK_ORIGIN, SITE_HOST } from "../src/config/site.mjs";
 
-const MAIN_DOMAIN = new URL(SITE_ORIGIN).hostname;
+const MAIN_DOMAIN = SITE_HOST;
 
 /* -------------------------------------------------------------------------- */
 /* Language negotiation                                                        */
@@ -160,7 +160,7 @@ function readLangCookie(request: Request): string | undefined {
  * /open/ launch page — with the original URL preserved, because that URL *is*
  * the deep link the page's script maps back onto luotopia://app/<path>.
  */
-const DEEPLINK_DOMAIN = "luotopia.whu.sb";
+const DEEPLINK_DOMAIN = new URL(DEEPLINK_ORIGIN).hostname;
 
 /**
  * Former home of the standalone documentation site (ClosedWHU/Luotopia-Docs,
@@ -179,7 +179,7 @@ const WHITELIST: string[] = [
   "localhost:4321",
   "127.0.0.1",
   "127.0.0.1:4321",
-  "www.whu.sb",
+  SITE_HOST,
   "cf-origin.whu.sb",
   "whu.sb",
   "*.whu.sb",

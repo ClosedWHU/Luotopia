@@ -207,6 +207,8 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
     };
   }
 
+  type PageScroll = { start(): void; stop(): void; readonly isStopped: boolean };
+
   // Read at close time, not at module load. The CSS side (`animation: none`)
   // reacts live to an OS setting change; a stale JS snapshot would keep waiting
   // out a 200ms exit animation the stylesheet no longer renders — the dialog
@@ -214,43 +216,61 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
   const closeDuration = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200;
   let currentDialog: HTMLDialogElement | null = null;
+  let currentTrigger: HTMLElement | null = null;
   let closeTimer = 0;
-  let scrollLocked = false;
+  let scrollLock: { previousOverflow: string; scrollOwner?: PageScroll } | null = null;
   let downOnScrim = false;
 
   function lenis() {
-    return (window as unknown as { ltLenis?: { start(): void; stop(): void } }).ltLenis;
+    return (window as unknown as { ltLenis?: PageScroll }).ltLenis;
   }
 
   function lockScroll() {
-    if (scrollLocked) return;
-    scrollLocked = true;
-    // Lenis owns the scroll position, so `overflow: hidden` alone would still
-    // let the page drift behind the modal. `scrollbar-gutter: stable` keeps the
-    // lock from shifting layout.
-    const smoothScroll = lenis();
-    if (smoothScroll) smoothScroll.stop();
-    else document.documentElement.style.overflow = "hidden";
+    if (scrollLock) return;
+    // Record both previous inline overflow and the active Lenis owner (matching
+    // marketing-lightbox.ts) so flipping `prefers-reduced-motion` while the
+    // dialog is open defers BaseLayout's Lenis swap until unlock and never
+    // strands the root scroller locked.
+    const style = document.documentElement.style;
+    const controller = lenis();
+    scrollLock = {
+      previousOverflow: style.overflow,
+      scrollOwner: controller && !controller.isStopped ? controller : undefined,
+    };
+    style.overflow = "hidden";
+    controller?.stop();
   }
 
   function unlockScroll() {
-    if (!scrollLocked) return;
-    scrollLocked = false;
-    const smoothScroll = lenis();
-    if (smoothScroll) smoothScroll.start();
-    else document.documentElement.style.overflow = "";
+    if (!scrollLock) return;
+    const active = scrollLock;
+    scrollLock = null;
+    document.documentElement.style.overflow = active.previousOverflow;
+    active.scrollOwner?.start();
+  }
+
+  function unbindDialogListeners(dialog: HTMLDialogElement) {
+    dialog.removeEventListener("cancel", onCancel);
+    dialog.removeEventListener("close", onClose);
+    dialog.removeEventListener("pointerdown", onDialogPointerDown);
+    dialog.removeEventListener("click", onDialogClick);
+    document.getElementById("friend-link-dialog-close")?.removeEventListener("click", requestClose);
+    document.getElementById("friend-link-dialog-action")?.removeEventListener("click", requestClose);
   }
 
   function onClose() {
     clearTimeout(closeTimer);
     const dialog = currentDialog;
+    const trigger = currentTrigger;
     currentDialog = null;
+    currentTrigger = null;
+    downOnScrim = false;
     if (dialog) {
-      dialog.removeEventListener("cancel", onCancel);
-      dialog.removeEventListener("close", onClose);
+      unbindDialogListeners(dialog);
       delete dialog.dataset.closing;
     }
     unlockScroll();
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
   }
 
   function requestClose() {
@@ -288,9 +308,10 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
     clearTimeout(closeTimer);
     const dialog = currentDialog;
     currentDialog = null;
+    currentTrigger = null;
+    downOnScrim = false;
     if (dialog) {
-      dialog.removeEventListener("cancel", onCancel);
-      dialog.removeEventListener("close", onClose);
+      unbindDialogListeners(dialog);
       delete dialog.dataset.closing;
       if (dialog.open) dialog.close();
     }
@@ -314,6 +335,7 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
 
     teardownDialog();
     currentDialog = dialog;
+    currentTrigger = trigger;
 
     titleEl.textContent = data.title;
     titleEl.hidden = !data.title;

@@ -15,7 +15,7 @@ const easeInCubic = (k) => k * k * k;
 const easeInOutCubic = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 
 export async function mountWu(canvas, opts = {}) {
-  const reduced = opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduced = Boolean(opts.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches);
   const layersUrl = opts.layersUrl || '/brand/wu-layers.json';
   const offsetAmp = opts.offsetAmp ?? 0.18;
   const depthBase = opts.depthBase ?? 0.5;
@@ -234,7 +234,8 @@ export async function mountWu(canvas, opts = {}) {
   }
 
   const resize = attachResize(renderer, camera, canvas);
-  if (!reduced) setTimeout(() => flyTo('front', 2.5), 350);
+  let introTimer = 0;
+  if (!reduced) introTimer = setTimeout(() => flyTo('front', 2.5), 350);
   else flyTo('front', 0);
 
   const clock = new THREE.Clock();
@@ -260,7 +261,17 @@ export async function mountWu(canvas, opts = {}) {
   return {
     replay() { reset(); },
     setView(name) { flyTo(name, 1.0); },
+    setReduced(next) {
+      reduced = Boolean(next);
+      controls.autoRotate = !reduced;
+      if (reduced) {
+        clearTimeout(introTimer);
+        px.fill(0); pz.fill(0); vx.fill(0); vz.fill(0);
+        flyTo('front', 0);
+      }
+    },
     dispose() {
+      clearTimeout(introTimer);
       gate.dispose();
       resize.dispose();
       dragForce.dispose();

@@ -1,8 +1,10 @@
+import { DEEPLINK_ORIGIN } from "./site.mjs";
+
 export const OPEN_DATA_ORIGIN = "https://data.whu.sb";
 export const OPEN_DATA_V1_BASE = `${OPEN_DATA_ORIGIN}/v1`;
 export const OPEN_DATA_DOCS_URL = `${OPEN_DATA_ORIGIN}/docs`;
 export const OPEN_DATA_OPENAPI_URL = `${OPEN_DATA_ORIGIN}/openapi.json`;
-export const OPEN_DATA_APP_KEY_DEEPLINK = "https://luotopia.whu.sb/settings/luotopia-auth/api-credentials";
+export const OPEN_DATA_APP_KEY_DEEPLINK = `${DEEPLINK_ORIGIN}/settings/luotopia-auth/api-credentials`;
 
 // Paths below are relative to OPEN_DATA_V1_BASE.
 export const datasets = [

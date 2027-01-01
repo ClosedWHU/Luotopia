@@ -179,7 +179,7 @@ html.dark .lt-docs-prose .markdown-alert {
   padding: 1rem;
   border: 1px solid var(--lt-glass-divider);
   border-radius: var(--lt-radius-nested, 18px);
-  background: color-mix(in srgb, var(--lt-color-surface-container-low) 72%, transparent);
+  background-color: var(--lt-glass-subtle);
 }
 .lt-docs-prose .lt-testflight-step h3 {
   margin: 0;
@@ -320,12 +320,20 @@ html.dark .lt-docs-prose pre.astro-code span {
  */
 .lt-docs-panel {
   background-color: var(--lt-reading-panel-bg);
-  backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(120%);
   -webkit-backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(120%);
+  backdrop-filter: blur(var(--lt-glass-blur-control)) saturate(120%);
   box-shadow:
     inset 0 1px 0 0 var(--lt-glass-rim),
     inset 0 0 0 0.6px var(--lt-glass-edge),
     var(--lt-shadow-glass);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lt-docs-panel {
+    background-color: var(--lt-color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Keep the sticky sidebar's internal scroll from trapping page scroll on

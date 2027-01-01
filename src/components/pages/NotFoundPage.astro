@@ -317,8 +317,8 @@ const SEAL_SVG = "/img/app-icon.svg";
     background:
       radial-gradient(40rem 22rem at 50% 18%, var(--lt-404-wash-from), var(--lt-404-wash-to) 72%),
       radial-gradient(26rem 18rem at 16% 44%, hsl(196 62% 76% / 0.3), transparent 70%);
-    mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.88) 14%, transparent 96%);
     -webkit-mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.88) 14%, transparent 96%);
+    mask-image: linear-gradient(#000 0%, rgba(0, 0, 0, 0.88) 14%, transparent 96%);
     pointer-events: none;
   }
 
@@ -533,7 +533,7 @@ const SEAL_SVG = "/img/app-icon.svg";
     height: 2.4px;
     margin: -1.2px 0 0 -1.2px;
     border-radius: 999px;
-    background-color: var(--lt-grid-dot);
+    background-color: var(--lt-aurora-grid-dot, var(--lt-grid-dot));
     opacity: calc(0.6 + var(--lt-hot, 0) * 0.4);
     scale: calc(1 + var(--lt-hot, 0) * 1.1);
   }
@@ -743,9 +743,9 @@ const SEAL_SVG = "/img/app-icon.svg";
 
 <script>
   import { onPageSetup } from "../../scripts/page-lifecycle";
+  import { onMediaChange } from "../../scripts/media-query";
   import { isSupportedDeeplinkPath } from "../../config/deeplinkRoutes";
-
-  const DEEPLINK_HOST = "https://luotopia.whu.sb";
+  import { DEEPLINK_ORIGIN } from "../../config/site.mjs";
 
   onPageSetup((signal) => {
     /* ── The requested path ──
@@ -790,7 +790,7 @@ const SEAL_SVG = "/img/app-icon.svg";
     const deeplinkAnchor = document.getElementById("lt-404-deeplink-link") as HTMLAnchorElement | null;
     // `/404` itself is the page we are on, not an app route anyone meant.
     if (deeplinkRow && deeplinkAnchor && isSupportedDeeplinkPath(location.pathname) && location.pathname !== "/404") {
-      deeplinkAnchor.href = DEEPLINK_HOST + wanted;
+      deeplinkAnchor.href = DEEPLINK_ORIGIN + wanted;
       deeplinkRow.setAttribute("data-shown", "true");
     }
 
@@ -804,7 +804,6 @@ const SEAL_SVG = "/img/app-icon.svg";
     if (cells.length === 0) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
 
     /*
      * Cell centres in *layout* space, measured with offsetLeft/offsetTop rather
@@ -907,7 +906,7 @@ const SEAL_SVG = "/img/app-icon.svg";
     const onMove = (event: PointerEvent) => {
       // Touch has no hover to track; a drag would smear the field across the
       // figure while the page is trying to scroll under the finger.
-      if (event.pointerType === "touch") return;
+      if (motion.matches || event.pointerType === "touch") return;
       const p = toLocal(event.clientX, event.clientY);
       pointer.x = p.x;
       pointer.y = p.y;
@@ -916,9 +915,10 @@ const SEAL_SVG = "/img/app-icon.svg";
     };
     const onLeave = () => {
       pointer.active = false;
-      setGlintMode("sweep");
+      if (!motion.matches) setGlintMode("sweep");
     };
     const onDown = (event: PointerEvent) => {
+      if (motion.matches) return;
       const p = toLocal(event.clientX, event.clientY);
       wave = { x: p.x, y: p.y, t: performance.now() };
     };
@@ -928,7 +928,7 @@ const SEAL_SVG = "/img/app-icon.svg";
     figure.addEventListener("pointercancel", onLeave, { signal });
     // A tap is the touch equivalent of a hover: one ripple out of the finger.
     figure.addEventListener("pointerdown", onDown, { signal, passive: true });
-    setGlintMode("sweep");
+    if (!motion.matches) setGlintMode("sweep");
 
     let raf = 0;
     let running = false;
@@ -1041,6 +1041,26 @@ const SEAL_SVG = "/img/app-icon.svg";
       }
     }
 
+    function resetMatrix() {
+      pointer.active = false;
+      wave = null;
+      tilt.x = 0;
+      tilt.y = 0;
+      tilt.writtenX = 0;
+      tilt.writtenY = 0;
+      glint.x = 0;
+      glint.y = 0;
+      hot.fill(0);
+      for (const cell of cells) cell.style.removeProperty("--lt-hot");
+      matrix.style.removeProperty("--lt-tilt-x");
+      matrix.style.removeProperty("--lt-tilt-y");
+      if (seal) {
+        seal.style.removeProperty("--lt-glint-x");
+        seal.style.removeProperty("--lt-glint-y");
+        seal.removeAttribute("data-live");
+      }
+    }
+
     function start() {
       if (running || motion.matches || document.hidden) return;
       running = true;
@@ -1058,30 +1078,30 @@ const SEAL_SVG = "/img/app-icon.svg";
      * able to stop (and restart) the loop — the same contract index.astro's
      * rotator keeps. */
     const refresh = () => {
-      if (document.hidden || motion.matches) stop();
-      else start();
+      if (document.hidden) {
+        stop();
+        return;
+      }
+      if (motion.matches) {
+        stop();
+        resetMatrix();
+        return;
+      }
+      measure();
+      if (pts.length !== cells.length) return;
+      setGlintMode(pointer.active ? "true" : "sweep");
+      start();
     };
 
     document.addEventListener("visibilitychange", refresh, { signal });
-    // The typeof guard covers engines whose MediaQueryList is not an
-    // EventTarget; there the reduced-motion state stays as first read.
-    if (typeof motion.addEventListener === "function") {
-      motion.addEventListener("change", refresh, { signal });
-    }
+    onMediaChange(motion, refresh, signal);
 
-    start();
+    refresh();
 
     return () => {
       stop();
       window.cancelAnimationFrame(resizeFrame);
-      for (const cell of cells) cell.style.removeProperty("--lt-hot");
-      matrix.style.removeProperty("--lt-tilt-x");
-      matrix.style.removeProperty("--lt-tilt-y");
-      if (seal) {
-        seal.style.removeProperty("--lt-glint-x");
-        seal.style.removeProperty("--lt-glint-y");
-        seal.removeAttribute("data-live");
-      }
+      resetMatrix();
     };
   });
 </script>

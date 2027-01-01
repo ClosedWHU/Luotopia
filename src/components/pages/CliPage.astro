@@ -40,7 +40,7 @@ const platforms = [
 
 <BaseLayout title="Luotopia CLI">
   <PageHeader title="Luotopia CLI" subtitle={t("cli.subtitle")} />
-  <main id="cli-page" data-copy={JSON.stringify(copy)} class="px-4 pb-20 text-on-surface">
+  <div id="cli-page" data-copy={JSON.stringify(copy)} class="px-4 pb-20 text-on-surface">
     <div class="max-w-content mx-auto">
     <section aria-labelledby="cli-workflows-title" class="glass rounded-card p-5 sm:p-7 mb-8">
       <h2 id="cli-workflows-title" class="text-headline-small mb-3">{t("cli.workflows.title")}</h2>
@@ -101,7 +101,7 @@ const platforms = [
     </section>
     <noscript><p class="mt-5 text-body-medium">{t("cli.noscript")}</p></noscript>
     </div>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>

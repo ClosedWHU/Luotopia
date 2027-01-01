@@ -19,7 +19,7 @@ const copyButton = "state-layer cursor-pointer rounded-full px-3 py-2 text-label
 ---
 
 <BaseLayout title={t("openData.pageTitle")} description={t("openData.intro")}>
-  <main id="open-data" data-copied={t("cli.copied")} data-failed={t("cli.copyFailed")} class="pb-20 text-on-surface">
+  <div id="open-data" data-copied={t("cli.copied")} data-failed={t("cli.copyFailed")} class="pb-20 text-on-surface">
     <PageHeader title={t("openData.pageTitle")} subtitle={t("openData.intro")}>
       <div class="lt-inset mt-5 inline-flex max-w-full flex-wrap items-center rounded-full px-3 py-1">
         <a href={OPEN_DATA_ORIGIN} id="api-origin" class="font-mono text-body-medium hover:underline">{OPEN_DATA_ORIGIN}</a>
@@ -125,7 +125,7 @@ const copyButton = "state-layer cursor-pointer rounded-full px-3 py-2 text-label
         </div>
       </section>
     </div>
-  </main>
+  </div>
 </BaseLayout>
 
 <script>
