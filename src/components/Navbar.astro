@@ -158,7 +158,7 @@ const persistName = `lt-navbar-${locale}`;
           <span class="lt-lang-current hidden xl:inline">{meta.label}</span>
         </summary>
         <div class="lt-lang-panel rounded-nested" role="group" aria-label={t("lang.switcher.label")}>
-          <div class="lt-lang-scroll lt-scroll-y" data-lenis-prevent>
+          <div class="lt-lang-scroll lt-scroll-y">
             {
               languageLinks.map((link) => (
                 <a
@@ -216,11 +216,11 @@ const persistName = `lt-navbar-${locale}`;
   gap, so the pair reads as one floating composition rather than one
   surface bleeding into the next.
 
-  Full viewport height, not content height: while the sheet is open Lenis is
-  stopped, so with a content-sized sheet the strip of page below it sat in the
-  worst possible state — clickable, but not scrollable. The glass now runs to
-  the bottom edge and swallows those clicks; the clip-path collapse hides the
-  tall sheet just the same when closed.
+  Full viewport height, not content height: while the sheet is open document
+  scrolling is locked, so with a content-sized sheet the strip of page below it
+  sat clickable behind the menu. The glass now runs to the bottom edge and
+  swallows those clicks; the clip-path collapse hides the tall sheet just the
+  same when closed.
 -->
 <div
   id="mobile-menu"
@@ -237,7 +237,7 @@ const persistName = `lt-navbar-${locale}`;
     target and the persisted node, and moving any of those inward would change
     what the animation and the blur sample.
   -->
-  <div class="lt-mobile-menu-scroll lt-scroll-y" data-lenis-prevent>
+  <div class="lt-mobile-menu-scroll lt-scroll-y">
     <div class="px-4 py-3 flex flex-col gap-0.5">
       {
         links.map((link) => (
@@ -429,19 +429,15 @@ const persistName = `lt-navbar-${locale}`;
     btn.setAttribute("aria-expanded", String(open));
     // Drives the bar's glass as well as the sheet's — see data-menu-open above.
     bar?.setAttribute("data-menu-open", String(open));
-    // Lenis owns the scroll position, so `body { overflow: hidden }` alone would
-    // not stop the page drifting behind an open sheet.
-    const lenis = (window as unknown as { ltLenis?: { stop(): void; start(): void } }).ltLenis;
     if (open) {
-      if (lenis) lenis.stop();
-      else {
+      if (previousOverflow === undefined) {
         previousOverflow = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = "hidden";
       }
+      document.documentElement.style.overflow = "hidden";
     } else if (previousOverflow !== undefined) {
       document.documentElement.style.overflow = previousOverflow;
       previousOverflow = undefined;
-    } else lenis?.start();
+    }
 
     /*
      * Focus follows the sheet. The sheet covers the page at ~96% opacity, so
@@ -607,8 +603,8 @@ const persistName = `lt-navbar-${locale}`;
     );
 
     const threshold = 12;
-    // Write the attribute only when the state actually flips. Under Lenis the
-    // scroll event fires every frame; an unconditional setAttribute pushed a
+    // Write the attribute only when the state actually flips. While scrolling,
+    // the scroll event fires every frame; an unconditional setAttribute pushed a
     // mutation (and a potential style-invalidation check) through the navbar on
     // each one — right when the bar is also transitioning its backdrop blur.
     // Reset per setup: a persisted bar and a fresh one must both start honest.

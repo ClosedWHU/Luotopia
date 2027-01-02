@@ -29,15 +29,10 @@ const { topics, currentTopic, items, currentPath } = Astro.props;
     treatment) and the sidebar stays quiet chrome beside it — same division as
     the marketing pages, where content sits on panels and navigation does not.
 
-    The scroller keeps lt-scroll-y for the slim thumb. `data-lenis-prevent`
-    (the site's standard wheel opt-out) is applied *only at lg and up* by the
-    script below: the rail is an internal scroller solely on desktop, where
-    max-height caps it. Below lg it stacks above the article with nothing to
-    scroll internally, and a static prevent attribute would swallow the wheel
-    outright — Lenis stands down and native scroll has no overflow to move,
-    leaving a dead zone exactly where the user is pointing.
+    The scroller keeps lt-scroll-y for the slim thumb, and contains overscroll
+    only at lg and up where max-height makes the rail an internal scroller.
   -->
-  <div class="lt-docs-scroller lt-scroll-y overflow-y-auto flex flex-col gap-3 lg:max-h-[calc(100vh-7.5rem)]">
+  <div class="lt-docs-scroller lt-scroll-y overflow-y-auto lg:overscroll-contain flex flex-col gap-3 lg:max-h-[calc(100vh-7.5rem)]">
     <nav aria-label={t("docs.sections")} class="flex flex-col gap-0.5">
       {
         topics.map((topic) => (
@@ -68,31 +63,6 @@ const { topics, currentTopic, items, currentPath } = Astro.props;
     </details>
   </div>
 </aside>
-
-<script>
-  import { onPageSetup } from "../../scripts/page-lifecycle";
-
-  /*
-   * Wheel ownership follows the breakpoint: at lg the rail is a capped
-   * internal scroller and opts out of Lenis (data-lenis-prevent) so the wheel
-   * over it moves the tree; below lg the rail is page flow with no internal
-   * overflow, and the attribute must come off or Lenis stands down over an
-   * element that cannot scroll — a wheel dead zone. Lenis reads the attribute
-   * per event, so toggling it live is safe. 1024px is the navbar's desktop
-   * floor too; both track the same lg breakpoint.
-   */
-  onPageSetup((signal) => {
-    const scroller = document.querySelector(".lt-docs-scroller");
-    if (!scroller) return;
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const apply = () => {
-      if (desktop.matches) scroller.setAttribute("data-lenis-prevent", "");
-      else scroller.removeAttribute("data-lenis-prevent");
-    };
-    apply();
-    desktop.addEventListener("change", apply, { signal });
-  });
-</script>
 
 <style>
   .lt-docs-nav summary::-webkit-details-marker {

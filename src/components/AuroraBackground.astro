@@ -48,21 +48,15 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
    * Draw rate, decoupled from the display rate.
    *
    * `render()` advances the animation by `dt * speed`, so it is time-based, not
-   * frame-based: drawing 20 times a second instead of 60 moves the field at
-   * exactly the same rate, it just samples it less often. For a gradient this
-   * slow the difference is not visible, while the cost is two thirds fewer
-   * WebGL draws and, more importantly, two thirds fewer backdrop-filter
-   * invalidations across every glass surface on the page.
-   *
-   * Keep 20 Hz when the page is still, where background motion is most visible.
+   * frame-based: drawing 30 times a second instead of 60–120 moves the field at
+   * the same rate while halving (or quartering on high-refresh displays) WebGL
+   * draws and backdrop-filter invalidations across glass surfaces. Keeping one
+   * steady VSync-aligned cadence both at rest and during native compositor
+   * scrolling avoids visible pauses or phase jumps while scrolling.
    */
-  const FPS = 20;
+  const FPS = 30;
   const FRAME_MS = 1000 / FPS;
-  // Refracting a new field costs one filter pass per visible glass surface.
-  // During motion, spend that budget on scrolling; retain a slow live drift
-  // and return to the full draw rate as soon as the gesture settles.
-  const SCROLL_FRAME_MS = 250;
-  const SCROLL_SETTLE_MS = 150;
+  const VSYNC_SLOP_MS = 3;
 
   const host = document.querySelector("[data-lt-aurora-field]");
 
@@ -192,23 +186,17 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
          */
         if (!savePower) {
           let lastDraw = 0;
+          let nextDraw = 0;
           let rafId = 0;
-          let lastScroll = -Infinity;
-
-          // The persisted backdrop owns this listener for the document lifetime,
-          // just like its visibility/theme listeners below. No layout or style
-          // work is performed by the scroll handler.
-          window.addEventListener("scroll", () => {
-            lastScroll = performance.now();
-          }, { passive: true });
 
           const tick = (now) => {
             rafId = requestAnimationFrame(tick);
+            if (now + VSYNC_SLOP_MS < nextDraw) return;
             const elapsed = now - lastDraw;
-            const interval = now - lastScroll < SCROLL_SETTLE_MS ? SCROLL_FRAME_MS : FRAME_MS;
-            if (elapsed < interval) return;
             lastDraw = now;
-            frameValue += elapsed * SPEED;
+            nextDraw += FRAME_MS;
+            if (nextDraw <= now) nextDraw = now + FRAME_MS;
+            frameValue += Math.min(elapsed, 100) * SPEED;
             mount.setFrame(frameValue);
           };
 
@@ -221,6 +209,7 @@ import AuroraBackground from "@closedwhu/luotopia-webkit/marketing/AuroraBackgro
           const start = () => {
             if (rafId || document.hidden) return;
             lastDraw = performance.now();
+            nextDraw = lastDraw + FRAME_MS;
             rafId = requestAnimationFrame(tick);
           };
 

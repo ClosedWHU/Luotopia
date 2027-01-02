@@ -43,7 +43,7 @@ astro dev stop
 | 样式 | Tailwind v4（`@tailwindcss/vite`）+ 手写设计 token |
 | 字体 | Plus Jakarta Sans（拉丁）+ MiSans（中文），均自托管 |
 | 背景 | `@paper-design/shaders` + three.js 的极光着色器 |
-| 滚动 | Lenis（平滑滚动，实例挂在 `window.ltLenis`） |
+| 滚动 | 浏览器原生合成器滚动（锚点走 CSS `scroll-behavior: smooth`） |
 | 图标 | `@material-symbols/svg-400`，构建时内联成 SVG |
 | 路由 | Astro Client Router（`<ClientRouter fallback="swap" />`） |
 
@@ -56,8 +56,7 @@ App 与 CLI 下载页共用 `src/components/PlatformTabs.astro`：传入系统�
 其次使用 `src/scripts/device-platform.ts` 识别的系统。主下载链接共用营销样式 `.lt-download-action`。
 
 `@closedwhu/luotopia-webkit/marketing` 提供标签键盘导航、抽屉分组和高度动画、灯箱缩放及焦点恢复。
-官网通过 `onPageSetup` 传入当前页面的 `AbortSignal`，提供图片链接、文案和 Lenis 实例。
-切换减少动态效果偏好时，等待菜单和灯箱释放滚动锁后再切换滚动方式。
+官网通过 `onPageSetup` 传入当前页面的 `AbortSignal`，提供图片链接和本地化文案。
 
 架构选择器由 `src/scripts/architecture-picker.ts` 统一渲染与绑定，替换下载列表后会
 恢复键盘焦点。两页的转义、文件大小、日期、版本徽章和模板替换共用
@@ -271,8 +270,8 @@ chunk）、`import.meta`（64）都在，其余由 esbuild 降级。
 
 共享极光背景独立于玻璃表面渲染，玻璃的透明度和背景模糊始终保留。柔和色场的 WebGL
 渲染上限为约 13 万像素，文字、玻璃边缘与网格仍按原生分辨率绘制；`ShaderMount` 的
-`minPixelRatio` 是下限，不能用它限制高 DPI 设备的绘制开销。桌面静止时最高 20 Hz，
-滚动时最高 4 Hz，最后一次滚动事件后 150 ms 恢复，动画相位按实际时间推进。触屏主指针、
+`minPixelRatio` 是下限，不能用它限制高 DPI 设备的绘制开销。桌面按 VSync 对齐以稳定
+30 Hz 绘制（滚动时不降频，避免极光停顿与跳帧），动画相位按实际时间推进。触屏主指针、
 省流量与减少动画偏好继续使用静态色场。固定背景上下各预留大视口高度的 10%，使用独立
 合成层且不施加边缘 paint containment，避免浏览器工具栏收起时新露出的区域等待重绘。
 指针光照仅响应鼠标移动

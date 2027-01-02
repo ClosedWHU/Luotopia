@@ -47,7 +47,7 @@ astro dev stop
 | Styling | Tailwind v4 (`@tailwindcss/vite`) + hand-written design tokens |
 | Fonts | Plus Jakarta Sans (Latin) + MiSans (CJK), both self-hosted |
 | Backdrop | `@paper-design/shaders` + three.js aurora shader |
-| Scrolling | Lenis (smooth scroll; instance exposed as `window.ltLenis`) |
+| Scrolling | Native compositor scrolling (anchors use CSS `scroll-behavior: smooth`) |
 | Icons | `@material-symbols/svg-400`, inlined as SVG at build time |
 | Routing | Astro Client Router (`<ClientRouter fallback="swap" />`) |
 
@@ -175,7 +175,7 @@ CSS needs no JS) plus the reveal failsafe and `<noscript>` in `<head>`.
 
 ## Design system
 
-`@closedwhu/luotopia-webkit/marketing` handles tab keys, grouped drawers, height transitions, image zoom and focus restoration. Pass the current `onPageSetup` signal to each controller. The site supplies image links, translated labels and the Lenis instance. A URL fragment takes priority over device detection when selecting a tab. Changes to reduced motion switch the scrolling mode once the menu or dialog releases its scroll lock.
+`@closedwhu/luotopia-webkit/marketing` handles tab keys, grouped drawers, height transitions, image zoom and focus restoration. Pass the current `onPageSetup` signal to each controller. The site supplies image links and translated labels. A URL fragment takes priority over device detection when selecting a tab.
 
 `src/styles/global.css` imports `@closedwhu/luotopia-tokens/marketing-tailwind.css` for both the website and its documentation. Maintain the two style layers in `packages/tokens/src/marketing*.css` and the Astro components in `packages/webkit/marketing` in Luotopia-WebKit. Routes, translations, brand assets, WebGL mounting and `onPageSetup` live here. Auth and Web have a separate product theme.
 
@@ -212,9 +212,10 @@ then stops sampling the page and the glass visibly flattens. So:
 The shared aurora renders at at most about 130,000 pixels; text, glass edges and
 the grid stay at native resolution. `ShaderMount.minPixelRatio` is a minimum,
 not a rendering-resolution cap on high-DPI devices. On desktop the field draws
-at up to 20 Hz at rest and 4 Hz while scrolling, returning to full rate 150 ms
-after the last scroll event. Animation phase advances by elapsed time. Coarse
-primary pointers, data saving and reduced motion retain the static field.
+at a steady VSync-aligned 30 Hz both at rest and during native compositor
+scrolling without scroll-triggered frame drops. Animation phase advances by
+elapsed time. Coarse primary pointers, data saving and reduced motion retain the
+static field.
 The fixed background has 10% large-viewport overscan above and below, its own
 compositor layer and no edge paint containment, to cover areas exposed while
 mobile browser chrome retracts.

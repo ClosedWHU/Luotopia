@@ -35,44 +35,18 @@
   --lt-tf-blade: #d3e7f9;
 }
 
-/* Lenis: required so its transform-driven scroll does not fight `position:
- * fixed` on the navbar and the aurora layer. */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-/*
- * `.lenis`, not `.lenis.lenis-smooth`.
- *
- * `lenis-smooth` is not a "smooth scrolling is on" marker — Lenis derives it
- * from `isScrolling === "smooth"`, which is true only between an animation's
- * `onStart` and its completion. So a rule gated on it applies for the few
- * hundred milliseconds the page is gliding and never at the moment it matters:
- * wheeling inside a nested scroller, when Lenis is either stopped (the sheet) or
- * idle (a dropdown). `.lenis` is added once on construction and stays, which is
- * the condition these rules actually mean — "Lenis owns the page scroll, so stop
- * the gesture chaining back to it at this element's edge".
- */
-.lenis [data-lenis-prevent] {
+/* Stop wheel and touch gestures inside bounded popovers, menus, dialogs and
+ * horizontal code/table blocks from chaining back into the root document. */
+.lt-lang-scroll,
+.lt-mobile-menu-scroll,
+.lt-dialog-body,
+.lt-cal-scroll {
   overscroll-behavior: contain;
 }
 
-/* Horizontal variant, for the overflow-x code blocks: Lenis only releases
- * wheel gestures it recognizes as native-scrollable, and `preventDefault`s the
- * rest — which swallowed horizontal trackpad swipes on the `<pre>` elements.
- * `contain` on x stops the gesture chaining back to the page once the block
- * reaches its scroll edge. */
-.lenis [data-lenis-prevent-horizontal] {
+pre,
+.overflow-x-auto {
   overscroll-behavior-x: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
 }
 
 /*

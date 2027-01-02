@@ -125,6 +125,11 @@ test('changelog pagination slices sorted batches and reports next and previous p
   assert.equal(page2.hasNext, false);
   assert.equal(page2.items.length, 1);
   assert.equal(page2.items[0].version, '1.6.0+18');
+
+  const fivePerPage = await (await index(context('/api/releases?page=1&per_page=5', { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn' }))).json();
+  assert.equal(fivePerPage.perPage, 5);
+  assert.equal(fivePerPage.items.length, 3);
+  assert.equal(fivePerPage.hasNext, false);
 });
 
 test('the shared download route streams the selected HAP with attachment headers', async (t) => {

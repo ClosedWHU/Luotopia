@@ -72,7 +72,7 @@ export function formatReleaseNotes(body: string, noNotes: string): string {
       }
       const text = code.join("\n") + (code.length && i < lines.length ? "\n" : "");
       const lang = fenceLanguage(fence[3]);
-      html.push(`<pre class="lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface" data-lenis-prevent-horizontal${lang ? ` data-language="${lang}"` : ""}><code>${text}</code></pre>`);
+      html.push(`<pre class="lt-download-code overflow-x-auto rounded-sm lt-inset px-3 py-2 text-body-small text-on-surface"${lang ? ` data-language="${lang}"` : ""}><code>${text}</code></pre>`);
       continue;
     }
     const line = raw.replace(/\s+$/, "");

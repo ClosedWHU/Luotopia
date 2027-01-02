@@ -55,7 +55,7 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
                 : t(group.note)}
             </p>
           )}
-          <div class="overflow-x-auto" data-lenis-prevent-horizontal>
+          <div class="overflow-x-auto">
             <table aria-describedby={group.note ? `comparison-${group.id}-note` : undefined}>
               <caption class="sr-only">{t(group.title)} — {t("comparison.title")}</caption>
               <colgroup><col class="comparison-feature-col" /><col /><col /></colgroup>
@@ -109,7 +109,6 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
 </style>
 
 <script>
-  import type Lenis from "lenis";
   import { onPageSetup } from "../scripts/page-lifecycle";
 
   onPageSetup((signal) => {
@@ -128,9 +127,10 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
         });
         group.open = true;
         const scrollTop = window.scrollY + summary.getBoundingClientRect().top - top;
-        const lenis = (window as unknown as { ltLenis?: Lenis }).ltLenis;
-        if (lenis) lenis.scrollTo(scrollTop, { immediate: true, force: true });
-        else window.scrollTo(window.scrollX, scrollTop);
+        const root = document.documentElement;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(window.scrollX, scrollTop);
+        root.style.removeProperty("scroll-behavior");
       }, { signal });
     });
   });

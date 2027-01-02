@@ -123,7 +123,7 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
       class="lt-dialog-title text-title-large text-on-surface select-text"
     ></h3>
 
-    <div id="friend-link-dialog-scroll" class="lt-dialog-body lt-scroll-y" data-lenis-prevent>
+    <div id="friend-link-dialog-scroll" class="lt-dialog-body lt-scroll-y">
       <div id="friend-link-dialog-image-wrap" class="lt-dialog-image-wrap" hidden>
         <img
           id="friend-link-dialog-image"
@@ -207,8 +207,6 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
     };
   }
 
-  type PageScroll = { start(): void; stop(): void; readonly isStopped: boolean };
-
   // Read at close time, not at module load. The CSS side (`animation: none`)
   // reacts live to an OS setting change; a stale JS snapshot would keep waiting
   // out a 200ms exit animation the stylesheet no longer renders — the dialog
@@ -218,27 +216,14 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
   let currentDialog: HTMLDialogElement | null = null;
   let currentTrigger: HTMLElement | null = null;
   let closeTimer = 0;
-  let scrollLock: { previousOverflow: string; scrollOwner?: PageScroll } | null = null;
+  let scrollLock: { previousOverflow: string } | null = null;
   let downOnScrim = false;
-
-  function lenis() {
-    return (window as unknown as { ltLenis?: PageScroll }).ltLenis;
-  }
 
   function lockScroll() {
     if (scrollLock) return;
-    // Record both previous inline overflow and the active Lenis owner (matching
-    // marketing-lightbox.ts) so flipping `prefers-reduced-motion` while the
-    // dialog is open defers BaseLayout's Lenis swap until unlock and never
-    // strands the root scroller locked.
     const style = document.documentElement.style;
-    const controller = lenis();
-    scrollLock = {
-      previousOverflow: style.overflow,
-      scrollOwner: controller && !controller.isStopped ? controller : undefined,
-    };
+    scrollLock = { previousOverflow: style.overflow };
     style.overflow = "hidden";
-    controller?.stop();
   }
 
   function unlockScroll() {
@@ -246,7 +231,6 @@ const catOrder = ["feedback", "clubOrg", "partnerApp", "other"] as const;
     const active = scrollLock;
     scrollLock = null;
     document.documentElement.style.overflow = active.previousOverflow;
-    active.scrollOwner?.start();
   }
 
   function unbindDialogListeners(dialog: HTMLDialogElement) {

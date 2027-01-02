@@ -244,7 +244,6 @@
 </html>
 
 <script>
-  import Lenis from "lenis";
   import { setupGlassLight, setupReveals } from "@closedwhu/luotopia-webkit/marketing";
   import { onPageSetup } from "../scripts/page-lifecycle";
   import { onMediaChange } from "../scripts/media-query";
@@ -254,62 +253,12 @@
   /*
    * Site-wide client runtime.
    *
-   * Smooth scroll is not decoration here: with a page-fixed aurora behind
-   * glass, native jumpy scrolling makes the blur strobe against the field.
-   * Lenis interpolates instead, so the refraction reads as depth. The instance
-   * is exposed for modal code that must freeze the page — `body { overflow:
-   * hidden }` no longer does anything once Lenis owns the scroll position.
-   *
-   * Under Client Router the same bundled script is not re-executed on every
-   * navigation, so Lenis is created once and deliberately survives swaps. The
-   * router restores scroll natively; Lenis only has to resynchronize.
+   * Page scrolling stays entirely on the browser's compositor thread so
+   * trackpads, touchscreens and high-refresh monitors keep 1:1 native OS
+   * physics, instant two-finger stop and elastic overscroll without main-thread
+   * wheel interception.
    */
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  let lenis: Lenis | undefined;
-  const scrollWindow = window as unknown as { ltLenis?: Lenis };
-  const unlockObserver = new MutationObserver(syncScroll);
-  function syncScroll() {
-    unlockObserver.disconnect();
-    if (motion.matches === !lenis) return;
-    // The sheet and dialogs must release the same scroll owner they locked.
-    const root = document.documentElement;
-    if (lenis?.isStopped || root.style.overflow === "hidden") {
-      unlockObserver.observe(root, { attributeFilter: ["class", "style"] });
-      return;
-    }
-    if (motion.matches) {
-      lenis?.destroy();
-      scrollWindow.ltLenis = lenis = undefined;
-      return;
-    }
-    /*
-     * `lerp` mode, not `duration`. Duration+easing runs every wheel tick as a
-     * full timed animation that the next tick retargets — at 1.1s with an
-     * expo-out tail (the last 2% of the distance took over half a second) the
-     * page kept gliding long after the input stopped, which read as scrolling
-     * through syrup. Lerp instead follows the input exponentially per frame:
-     * it converges within ~20 frames of the wheel stopping, so the page stays
-     * smooth but tracks the hand.
-     *
-     * `touchMultiplier` was dropped along with the old config: it only scales
-     * the deltas Lenis *emits*, and with `syncTouch` off (the default) touch
-     * scrolling is native, so it never had an effect.
-     *
-     * The manual reduced-motion gate stays even though Lenis 1.3.x has
-     * `respectReducedMotion` (default true): that only forces lerp to 1, which
-     * still keeps scrolling on the main thread. Not mounting at all hands
-     * reduced-motion users the compositor-driven native scroll instead.
-     */
-    scrollWindow.ltLenis = lenis = new Lenis({
-      lerp: 0.11,
-      autoRaf: true,
-      anchors: true,
-      stopInertiaOnNavigate: true,
-    });
-  }
-  onMediaChange(motion, syncScroll);
-  syncScroll();
 
   function preserveRootState(event: Event) {
     const nextRoot = (event as BeforeSwapEvent).newDocument?.documentElement;
@@ -331,16 +280,9 @@
     preserveRootState(event);
   });
 
-  document.addEventListener("astro:after-swap", () => {
-    lenis?.resize();
-    lenis?.start();
-    syncScroll();
-  });
-
   onPageSetup(setupGlassLight);
 
   onPageSetup((signal) => {
-    lenis?.resize();
     (window as unknown as { __ltRevealsOwned?: boolean }).__ltRevealsOwned = true;
     clearTimeout((window as unknown as { __ltRevealsFallback?: number }).__ltRevealsFallback);
     let pending: HTMLElement[] = [];
