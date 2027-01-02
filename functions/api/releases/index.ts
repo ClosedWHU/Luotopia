@@ -15,6 +15,9 @@ import {
   type GhRelease,
 } from "../../lib/github-releases";
 
+const BATCH_SIZE = 100;
+const MAX_BATCHES = 3;
+
 export async function onRequestGet(context: {
   request: Request;
   env: { REPO?: string; GITHUB_TOKEN?: string; GITHUB_MIRROR?: string };
@@ -31,28 +34,51 @@ export async function onRequestGet(context: {
     Math.max(1, parseInt(url.searchParams.get("per_page") || "10", 10) || 10),
   );
   const includePrerelease = url.searchParams.get("prerelease") !== "0";
+  const start = (page - 1) * perPage;
 
   try {
-     const res = await ghFetch(`/repos/${repo}/releases?page=${page}&per_page=${perPage}`, token, { githubMirror: env.GITHUB_MIRROR });
+    const collected: GhRelease[] = [];
+    let ghPage = 1;
+    let lastBatchLen = 0;
+    let lastLink = "";
 
-    if (!res.ok) {
-      const text = await res.text();
-      return json(
-        { error: "github_error", status: res.status, message: text.slice(0, 200) },
-        res.status === 403 ? 502 : res.status,
-        { "Cache-Control": "public, s-maxage=30" },
+    for (; ghPage <= MAX_BATCHES; ghPage += 1) {
+      const res = await ghFetch(
+        `/repos/${repo}/releases?page=${ghPage}&per_page=${BATCH_SIZE}`,
+        token,
+        { githubMirror: env.GITHUB_MIRROR },
       );
+
+      if (!res.ok) {
+        const text = await res.text();
+        return json(
+          { error: "github_error", status: res.status, message: text.slice(0, 200) },
+          res.status === 403 ? 502 : res.status,
+          { "Cache-Control": "public, s-maxage=30" },
+        );
+      }
+
+      const batch = (await res.json()) as GhRelease[];
+      lastBatchLen = batch.length;
+      lastLink = res.headers.get("Link") || "";
+
+      for (const r of batch) {
+        if (r.draft) continue;
+        if (!includePrerelease && isPrerelease(r)) continue;
+        collected.push(r);
+      }
+
+      if (batch.length < BATCH_SIZE || collected.length >= start + perPage + 1) break;
     }
 
-    const data = (await res.json()) as GhRelease[];
-    let items = data.filter((r) => !r.draft);
-    if (!includePrerelease) items = items.filter((r) => !isPrerelease(r));
-    items.sort(compareReleasesNewestFirst);
-    for (const item of items.slice(0, 3)) rememberRelease(context, repo, item);
+    collected.sort(compareReleasesNewestFirst);
+    for (const item of collected.slice(0, 3)) rememberRelease(context, repo, item);
 
-    const link = res.headers.get("Link") || "";
-    const hasNext = link.includes('rel="next"');
-    const hasPrev = link.includes('rel="prev"');
+    const pageItems = collected.slice(start, start + perPage);
+    const hasNext =
+      collected.length > start + perPage ||
+      (lastBatchLen === BATCH_SIZE && ghPage > MAX_BATCHES && lastLink.includes('rel="next"'));
+    const hasPrev = page > 1;
 
     return json(
       {
@@ -60,7 +86,7 @@ export async function onRequestGet(context: {
         perPage,
         hasNext,
         hasPrev,
-        items: items.map(mapRelease),
+        items: pageItems.map(mapRelease),
       },
       200,
       apiCacheHeaders(),

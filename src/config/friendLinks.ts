@@ -162,7 +162,7 @@ const links = [
   {
     id: "whu-minecraft",
     title: "WHU_Minecraft",
-    subtitle: "QQ 群 1059097963",
+    subtitle: "Minecraft 玩家交流群 · QQ 群 1059097963",
     category: "clubOrg",
     image: { type: "network", url: "/img/links/whu-minecraft.jpg" },
     action: {
@@ -186,7 +186,7 @@ const links = [
   {
     id: "whu-lug",
     title: "WHU LUG",
-    subtitle: "QQ 群 1054972405",
+    subtitle: "Linux 用户交流群 · QQ 群 1054972405",
     category: "clubOrg",
     image: { type: "network", url: "/img/links/whu-lug.jpg" },
     action: {

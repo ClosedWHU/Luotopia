@@ -3,7 +3,7 @@ import { escapeHtml } from "./download-ui";
 export function architecturePickerHtml(platform: string, choices: string[], selected: string, label: string): string {
   if (choices.length < 2) return "";
   return `<div data-arch-picker="${escapeHtml(platform)}" role="group" aria-label="${escapeHtml(label)}" class="inline-flex items-center gap-0.5 rounded-full lt-inset p-0.5">${choices.map((choice) =>
-    `<button type="button" data-arch="${escapeHtml(choice)}" aria-pressed="${choice === selected}" class="state-layer rounded-full px-2.5 py-0.5 text-label-medium cursor-pointer ${choice === selected ? "bg-primary-container text-on-primary-container" : "bg-transparent text-on-surface-variant"}">${escapeHtml(choice)}</button>`).join("")}</div>`;
+    `<button type="button" data-arch="${escapeHtml(choice)}" aria-pressed="${choice === selected}" class="state-layer rounded-full px-2.5 py-0.5 text-label-medium cursor-pointer ${choice === selected ? "lt-inset-raised text-primary" : "bg-transparent text-on-surface-variant"}">${escapeHtml(choice)}</button>`).join("")}</div>`;
 }
 
 export function bindArchitecturePicker(root: HTMLElement, signal: AbortSignal, onChange: (platform: string, arch: string) => void): void {

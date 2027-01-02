@@ -39,8 +39,15 @@ const MAIN_DOMAIN = SITE_HOST;
  * silently flip the visitor's recorded preference to `zh-Hans` and bounce them
  * back to Chinese on every later visit.
  */
+const SHARED_LANG_COOKIE = "lt-locale";
 const LANG_COOKIE = "luotopia_lang";
+const LEGACY_LANG_COOKIE = "lt-language";
+const LANG_COOKIES = [SHARED_LANG_COOKIE, LANG_COOKIE, LEGACY_LANG_COOKIE] as const;
 const LANG_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+function isWhuSbHost(hostname: string): boolean {
+  return hostname === "whu.sb" || hostname.endsWith(".whu.sb");
+}
 
 /**
  * Path prefixes that are endpoints or asset namespaces, never site pages.
@@ -134,19 +141,36 @@ function negotiateLocale(header: string | null): string | undefined {
   return undefined;
 }
 
+function resolveCookieLocale(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    /* Keep raw value when percent-decoding fails. */
+  }
+  return isPublished(decoded) ? decoded : matchLocaleTag(decoded);
+}
+
 /** The recorded explicit choice, if it still names a locale we serve. */
 function readLangCookie(request: Request): string | undefined {
   const header = request.headers.get("cookie");
   if (!header) return undefined;
+  const cookies = new Map<string, string>();
   for (const part of header.split(";")) {
     const eq = part.indexOf("=");
     if (eq < 0) continue;
-    if (part.slice(0, eq).trim() !== LANG_COOKIE) continue;
-    const value = part.slice(eq + 1).trim();
+    const name = part.slice(0, eq).trim();
+    if (!cookies.has(name)) {
+      cookies.set(name, part.slice(eq + 1).trim());
+    }
+  }
+  for (const name of LANG_COOKIES) {
     // A stale value (a locale we later unpublished) counts as no preference, so
     // detection gets another chance instead of the visitor being pinned to a
     // language the site no longer builds.
-    return isPublished(value) ? value : undefined;
+    const matched = resolveCookieLocale(cookies.get(name));
+    if (matched) return matched;
   }
   return undefined;
 }
@@ -367,15 +391,26 @@ export async function onRequest(context: Context): Promise<Response> {
        */
       url.searchParams.delete("lang");
       const query = url.searchParams.toString();
+      const secure = url.protocol === "https:" ? "; Secure" : "";
+      const headers = new Headers({
+        location: `${pathInLocale(url.pathname, chosen)}${query ? `?${query}` : ""}`,
+        // A redirect that depends on a cookie we just set must not be cached.
+        "cache-control": "no-store",
+        vary: "Accept-Language, Cookie",
+      });
+      headers.append(
+        "set-cookie",
+        `${LANG_COOKIE}=${chosen}; Path=/; Max-Age=${LANG_COOKIE_MAX_AGE}; SameSite=Lax${secure}`,
+      );
+      if (isWhuSbHost(url.hostname)) {
+        headers.append(
+          "set-cookie",
+          `${SHARED_LANG_COOKIE}=${chosen}; Domain=.whu.sb; Path=/; Max-Age=${LANG_COOKIE_MAX_AGE}; SameSite=Lax; Secure`,
+        );
+      }
       return new Response(null, {
         status: 302,
-        headers: {
-          location: `${pathInLocale(url.pathname, chosen)}${query ? `?${query}` : ""}`,
-          "set-cookie": `${LANG_COOKIE}=${chosen}; Path=/; Max-Age=${LANG_COOKIE_MAX_AGE}; SameSite=Lax; Secure`,
-          // A redirect that depends on a cookie we just set must not be cached.
-          "cache-control": "no-store",
-          vary: "Accept-Language, Cookie",
-        },
+        headers,
       });
     }
   }
@@ -403,10 +438,11 @@ export async function onRequest(context: Context): Promise<Response> {
   if (
     prefersHtml(request) &&
     !looksLikeAsset(url.pathname) &&
-    !hasLocalePrefix(url.pathname) &&
-    readLangCookie(request) === undefined
+    !hasLocalePrefix(url.pathname)
   ) {
-    const detected = negotiateLocale(request.headers.get("accept-language"));
+    const detected =
+      readLangCookie(request) ??
+      negotiateLocale(request.headers.get("accept-language"));
     if (detected) {
       /*
        * `pathInLocale` is both the guard and the target.

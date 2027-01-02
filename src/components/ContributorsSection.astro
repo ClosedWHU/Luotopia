@@ -8,13 +8,13 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
   class="relative pb-24 px-4"
   aria-labelledby="community-contributors-title"
   data-contributors-page
-  data-contributors-locale={t.locale}
   data-contributors-commits={t("community.contributors.commits")}
   data-contributors-added={t("community.contributors.added")}
   data-contributors-cumulative-added={t("community.contributors.cumulativeAdded")}
   data-contributors-cumulative-modified={t("community.contributors.cumulativeModified")}
   data-contributors-cumulative-removed={t("community.contributors.cumulativeRemoved")}
   data-contributors-canceled-added={t("community.contributors.canceledAdded")}
+  data-contributors-lines-unit={t("community.contributors.linesUnit")}
   data-contributors-error={t("community.contributors.error")}
   data-contributors-empty={t("community.contributors.empty")}
 >
@@ -103,20 +103,19 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     return name.trim().slice(0, 1).toUpperCase() || "?";
   }
 
-  function lineParts(value: number, locale: string): { amount: string; unit: string } {
+  function lineParts(value: number, unit: string): { amount: string; unit: string } {
     const absolute = Math.abs(Math.round(value));
-    const chinese = locale.indexOf("zh") === 0;
-    if (absolute < 1000) return { amount: String(absolute), unit: chinese ? "行" : "SLOC" };
+    if (absolute < 1000) return { amount: String(absolute), unit };
     if (absolute < 1000000) {
       const amount = (absolute / 1000).toFixed(absolute < 10000 ? 1 : 0).replace(/\.0$/, "");
-      return { amount: chinese ? `${amount}k` : amount, unit: chinese ? "行" : "kSLOC" };
+      return { amount: `${amount}k`, unit };
     }
     const amount = (absolute / 1000000).toFixed(absolute < 10000000 ? 1 : 0).replace(/\.0$/, "");
-    return { amount: chinese ? `${amount}m` : amount, unit: chinese ? "行" : "MSLOC" };
+    return { amount: `${amount}M`, unit };
   }
 
-  function formatLines(value: number, locale: string): string {
-    const { amount, unit } = lineParts(value, locale);
+  function formatLines(value: number, unit: string): string {
+    const { amount } = lineParts(value, unit);
     return `${amount} ${unit}`;
   }
 
@@ -128,10 +127,10 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     labels: Record<string, string>,
     emptyText: string,
   ): void {
-    const format = (value: number) => formatLines(value, labels.locale);
+    const format = (value: number) => formatLines(value, labels.linesUnit);
     const activity = (value: number | null | undefined, sign: string) => {
       if (value == null) return '<span class="lt-contributor-number">—</span>';
-      const { amount, unit } = lineParts(value, labels.locale);
+      const { amount, unit } = lineParts(value, labels.linesUnit);
       return `<span class="lt-contributor-number">${escapeHtml(sign + amount)}</span> <span class="lt-contributor-unit">${escapeHtml(unit)}</span>`;
     };
     if (!items.length) {
@@ -189,12 +188,12 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
     const loadingText = loadingState.textContent;
     const commitsTemplate = page.dataset.contributorsCommits || "{count}";
     const labels = {
-      locale: page.dataset.contributorsLocale || "zh-Hans",
       added: page.dataset.contributorsAdded || "Added",
       cumulativeAdded: page.dataset.contributorsCumulativeAdded || "Added",
       cumulativeModified: page.dataset.contributorsCumulativeModified || "Modified",
       cumulativeRemoved: page.dataset.contributorsCumulativeRemoved || "Removed",
       canceledAdded: page.dataset.contributorsCanceledAdded || "Added then removed",
+      linesUnit: page.dataset.contributorsLinesUnit || "SLOC",
     };
     const errorText = page.dataset.contributorsError || "Error";
     const emptyText = page.dataset.contributorsEmpty || "";

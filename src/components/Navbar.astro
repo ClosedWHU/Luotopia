@@ -297,8 +297,13 @@ const persistName = `lt-navbar-${locale}`;
   import { onBeforeNavigation, onPageSetup } from "../scripts/page-lifecycle";
   import { onMediaChange } from "../scripts/media-query";
 
-  /** The cookie `functions/_middleware.ts` reads to stand down auto-detection. */
+  /** The host cookie `functions/_middleware.ts` reads, plus the shared `.whu.sb` cookie synced across `www.whu.sb`, `web.whu.sb` and `auth.whu.sb`. */
   const LANG_COOKIE = "luotopia_lang";
+  const SHARED_LANG_COOKIE = "lt-locale";
+
+  function isWhuSbHost(hostname: string): boolean {
+    return hostname === "whu.sb" || hostname.endsWith(".whu.sb");
+  }
 
   /**
    * Record an explicit language choice.
@@ -309,18 +314,21 @@ const persistName = `lt-navbar-${locale}`;
    * navigation. The middleware still handles `?lang=` for the app's deep links and
    * for callers without JS; this is the browser path.
    *
-   * `Secure` is conditional: a Secure cookie is rejected outright on a plain-http
-   * origin, which is what `wrangler pages dev` serves, and losing the preference
-   * locally would make this look broken during development. Best-effort either
-   * way — cookie writes can throw in the same restricted WebViews and private
-   * modes the `<head>` scripts defend against, and a lost preference must not cost
-   * the navigation.
+   * `Secure` is conditional on the host cookie: a Secure cookie is rejected
+   * outright on a plain-http origin, which is what `wrangler pages dev` serves,
+   * and losing the preference locally would make this look broken during
+   * development. On `.whu.sb` hosts we also write the cross-subdomain `lt-locale`
+   * cookie so language selection syncs across `www.whu.sb`, `web.whu.sb` and
+   * `auth.whu.sb`.
    */
   function recordLanguageChoice(code: string) {
     if (!code) return;
     const secure = location.protocol === "https:" ? "; Secure" : "";
     try {
       document.cookie = `${LANG_COOKIE}=${code}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+      if (isWhuSbHost(location.hostname)) {
+        document.cookie = `${SHARED_LANG_COOKIE}=${code}; Domain=.whu.sb; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+      }
     } catch (e) {}
   }
 

@@ -190,14 +190,44 @@ function localeFromTag(value) {
   return LOCALES.has(base) ? base : "";
 }
 
-function localeFromCookie(cookie) {
-  const match = String(cookie || "").match(/(?:^|;\s*)luotopia_lang=([^;]+)/);
-  if (!match) return "";
-  try {
-    return localeFromTag(decodeURIComponent(match[1]));
-  } catch {
-    return "";
+function isDefaultLocaleTag(value) {
+  const tag = String(value || "").trim().toLowerCase().replace(/_/g, "-");
+  return tag === "zh" || tag === "zh-cn" || tag === "zh-sg" || tag === "zh-my" || tag.startsWith("zh-hans");
+}
+
+function readCookieMap(cookie) {
+  const found = new Map();
+  for (const part of String(cookie || "").split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    const name = part.slice(0, eq).trim();
+    if (!found.has(name)) {
+      const raw = part.slice(eq + 1).trim();
+      try {
+        found.set(name, decodeURIComponent(raw));
+      } catch {
+        found.set(name, raw);
+      }
+    }
   }
+  return found;
+}
+
+function resolvePreferredLocale(langParam, cookieHeader, acceptLanguage) {
+  if (langParam) {
+    if (isDefaultLocaleTag(langParam)) return "";
+    const matched = localeFromTag(langParam);
+    if (matched) return matched;
+  }
+  const cookies = readCookieMap(cookieHeader);
+  for (const name of ["lt-locale", "luotopia_lang", "lt-language"]) {
+    const value = cookies.get(name);
+    if (!value) continue;
+    if (isDefaultLocaleTag(value)) return "";
+    const matched = localeFromTag(value);
+    if (matched) return matched;
+  }
+  return localeFromAcceptLanguage(acceptLanguage);
 }
 
 function localeFromAcceptLanguage(value) {
@@ -253,11 +283,11 @@ export default function vercelMiddleware(request) {
     return;
   }
 
-  const locale =
-    localeFromTag(url.searchParams.get("lang")) ||
-    localeFromCookie(request.headers.get("cookie")) ||
-    localeFromAcceptLanguage(request.headers.get("accept-language")) ||
-    "";
+  const locale = resolvePreferredLocale(
+    url.searchParams.get("lang"),
+    request.headers.get("cookie"),
+    request.headers.get("accept-language"),
+  );
   const target = new URL(locale ? `/${locale}/open/` : "/open/", url);
   target.search = url.search;
   target.searchParams.delete("lang");

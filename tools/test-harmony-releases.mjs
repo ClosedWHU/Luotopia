@@ -101,6 +101,32 @@ test('the paginated changelog exposes the same HarmonyOS asset classification', 
   assert.equal(body.items[0].assets[0].format, 'hap');
 });
 
+test('changelog pagination slices sorted batches and reports next and previous pages without an upstream Link header', async (t) => {
+  upstream(t, [
+    { ...release([]), id: 1, tag_name: 'v1.6.0+18' },
+    { ...release([]), id: 2, tag_name: 'v1.8.0+20' },
+    { ...release([]), id: 3, tag_name: 'v1.7.0+19', draft: true },
+    { ...release([]), id: 4, tag_name: 'v1.7.1+19' },
+  ]);
+  const page1 = await (await index(context('/api/releases?page=1&per_page=2', { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn' }))).json();
+  assert.equal(globalThis.fetch.mock.calls[0].arguments[0], 'https://mirrors.tsinbei.cn/github/api/repos/ClosedWHU/Luotopia/releases?page=1&per_page=100');
+  assert.equal(page1.page, 1);
+  assert.equal(page1.perPage, 2);
+  assert.equal(page1.hasPrev, false);
+  assert.equal(page1.hasNext, true);
+  assert.equal(page1.items.length, 2);
+  assert.equal(page1.items[0].version, '1.8.0+20');
+  assert.equal(page1.items[1].version, '1.7.1+19');
+
+  const page2 = await (await index(context('/api/releases?page=2&per_page=2', { GITHUB_MIRROR: 'https://mirrors.tsinbei.cn' }))).json();
+  assert.equal(page2.page, 2);
+  assert.equal(page2.perPage, 2);
+  assert.equal(page2.hasPrev, true);
+  assert.equal(page2.hasNext, false);
+  assert.equal(page2.items.length, 1);
+  assert.equal(page2.items[0].version, '1.6.0+18');
+});
+
 test('the shared download route streams the selected HAP with attachment headers', async (t) => {
   upstream(t, release([asset(hapName)]));
   globalThis.fetch.mock.mockImplementationOnce(async () => new Response(new Uint8Array([72, 65, 80])), 1);

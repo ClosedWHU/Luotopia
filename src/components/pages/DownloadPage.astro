@@ -500,9 +500,9 @@ const i18n = {
         </div>
 
         <div id="changelog-pager" class="mt-8 flex flex-wrap items-center justify-center gap-3 hidden">
-          <button type="button" id="changelog-prev" class="glass-control state-layer rounded-full px-5 py-2 text-label-large text-on-surface border-none cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.prev")}</button>
+          <button type="button" id="changelog-prev" class="state-layer rounded-full px-5 py-2 border border-outline text-primary bg-transparent cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.prev")}</button>
           <span id="changelog-page-label" class="text-body-small text-outline"></span>
-          <button type="button" id="changelog-next" class="glass-control state-layer rounded-full px-5 py-2 text-label-large text-on-surface border-none cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.next")}</button>
+          <button type="button" id="changelog-next" class="state-layer rounded-full px-5 py-2 border border-outline text-primary bg-transparent cursor-pointer font-medium aria-disabled:opacity-40 aria-disabled:cursor-not-allowed">{t("download.changelog.next")}</button>
         </div>
       </div>
     </div>
@@ -1358,7 +1358,7 @@ const i18n = {
                         const rec = a.recommended
                           ? `<span class="ml-1 shrink-0 px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container text-label-small leading-none">${escapeHtml(copy.recommended)}</span>`
                           : "";
-                        return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full lt-inset-raised text-label-medium text-on-surface no-underline hover:underline" download>
+                        return `<a href="${escapeHtml(a.url)}" title="${escapeHtml(a.name)}" class="inline-flex max-w-full min-w-0 items-center gap-1 px-3 py-1 rounded-full lt-inset-raised text-label-medium text-primary no-underline hover:underline" download>
                             ${changelogDownloadIcon}<span class="min-w-0 truncate">${escapeHtml(label)}</span>${rec}
                           </a>`;
                       })
@@ -1374,7 +1374,7 @@ const i18n = {
                 ${rel.title && rel.title !== ver && rel.title !== rel.tag ? `<p class="text-body-small text-outline mb-3">${escapeHtml(rel.title)}</p>` : ""}
                 <div class="lt-dl-notewrap" data-clamped="false">
                   <div class="lt-release-notes lt-dl-notes text-body-medium text-on-surface-variant" id="${notesId}"${notes.get(rel.tag) ? "" : ` lang="${copy.notesSourceLocale}"`}>${formatReleaseNotes(notes.get(rel.tag) || rel.body, copy.noNotes)}</div>
-                  <button type="button" class="lt-dl-more state-layer mt-3 inline-flex items-center gap-1 rounded-full lt-inset-raised px-3.5 py-2 text-label-medium text-on-surface cursor-pointer" data-notes-toggle aria-expanded="false" aria-controls="${notesId}">
+                  <button type="button" class="lt-dl-more state-layer mt-3 inline-flex items-center gap-1 rounded-full lt-inset-raised px-3.5 py-2 text-label-medium text-primary cursor-pointer" data-notes-toggle aria-expanded="false" aria-controls="${notesId}">
                     <span data-notes-label>${escapeHtml(copy.notesExpand)}</span>
                     ${notesCaretIcon}
                   </button>
