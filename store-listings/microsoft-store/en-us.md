@@ -75,7 +75,7 @@ gpa
 "Wuhan University", "Luojia" and related names and marks belong to Wuhan University. Luotopia is an independent third-party project, not affiliated with, authorized or endorsed by Wuhan University. All other trademarks are the property of their respective owners.
 
 ## Additional license terms
-This app is distributed under the MIT License. Licenses of the third-party open-source components it uses are viewable in the app under About → Open-source licenses.
+The app client itself is not distributed as open source. Licenses of the third-party open-source components it uses are viewable in the app under About → Open-source licenses.
 
 By using this app you agree to the Terms of Service: https://www.whu.sb/legal/terms
 Privacy Policy: https://www.whu.sb/legal/privacy

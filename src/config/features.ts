@@ -99,6 +99,7 @@ export const featureCategories = [
   {
     id: "crossDevice",
     features: [
+      { id: "standaloneWeb", icon: "public" },
       { id: "widgets", icon: "widgets" },
       { id: "watch", icon: "watch" },
       { id: "appShortcuts", icon: "apps" },
@@ -115,7 +116,6 @@ export const featureCategories = [
       { id: "gradeEnhancements", icon: "trending_up", status: "development" },
       { id: "recurrenceEnhancements", icon: "repeat", status: "development" },
       { id: "widgetEnhancements", icon: "dashboard", status: "development" },
-      { id: "standaloneWeb", icon: "public", status: "development" },
     ],
   },
 ] as const satisfies readonly FeatureCategory[];

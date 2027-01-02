@@ -75,7 +75,7 @@ gpa
 Các tên gọi và nhãn hiệu "Đại học Vũ Hán" (Wuhan University), "Luojia" thuộc về Đại học Vũ Hán. Luotopia là dự án độc lập của bên thứ ba, không liên kết, không được Đại học Vũ Hán ủy quyền hay chứng thực. Mọi nhãn hiệu khác thuộc về chủ sở hữu tương ứng.
 
 ## Điều khoản cấp phép bổ sung
-Ứng dụng này được phân phối theo Giấy phép MIT. Giấy phép của các thành phần mã nguồn mở của bên thứ ba được sử dụng có thể xem trong ứng dụng tại Giới thiệu → Giấy phép mã nguồn mở.
+Bản thân ứng dụng khách không được phân phối dưới dạng mã nguồn mở. Giấy phép của các thành phần mã nguồn mở của bên thứ ba được sử dụng có thể xem trong ứng dụng tại Giới thiệu → Giấy phép mã nguồn mở.
 
 Sử dụng ứng dụng này đồng nghĩa với việc bạn đồng ý với "Điều khoản dịch vụ": https://www.whu.sb/legal/terms
 "Chính sách bảo mật": https://www.whu.sb/legal/privacy
