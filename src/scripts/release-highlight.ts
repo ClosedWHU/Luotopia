@@ -1,8 +1,6 @@
 import { createHighlighterCore } from "shiki/core";
 import { createOnigurumaEngine } from "shiki/engine/oniguruma";
 import wasm from "shiki/wasm";
-import light from "shiki/themes/github-light.mjs";
-import dark from "shiki/themes/github-dark.mjs";
 import { commandThemes } from "./command-themes";
 
 const grammars = {
@@ -11,7 +9,10 @@ const grammars = {
   python: () => import("shiki/langs/python.mjs"),
   json: () => import("shiki/langs/json.mjs"),
 };
-const ready = createHighlighterCore({ themes: [light, dark], engine: createOnigurumaEngine(wasm) });
+const ready = createHighlighterCore({
+  themes: [commandThemes.light, commandThemes.dark],
+  engine: createOnigurumaEngine(wasm),
+});
 
 export async function highlight(block: HTMLElement, signal: AbortSignal) {
   const lang = block.parentElement?.dataset.language as keyof typeof grammars;

@@ -13,6 +13,7 @@ import { redirects as docsRedirects } from './src/config/docs/redirects.mjs';
 import { misansWeights, pruneFontSubsets } from './tools/vite/font-plugins.mjs';
 import { devFixtures } from './tools/vite/dev-fixtures.mjs';
 import { SITE_HOST, SITE_ORIGIN } from './src/config/site.mjs';
+import { shikiThemes } from './src/config/shiki-themes.mjs';
 import { resolveAssetCdnOrigin } from './src/config/asset-cdn.mjs';
 import { discoverySitemap } from './tools/discovery.mjs';
 
@@ -554,10 +555,7 @@ export default defineConfig({
         [
           rehypeShiki,
           {
-            themes: {
-              light: 'github-light',
-              dark: 'github-dark',
-            },
+            themes: shikiThemes,
           },
         ],
       ],

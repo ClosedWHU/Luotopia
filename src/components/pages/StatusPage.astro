@@ -269,7 +269,7 @@ const i18n = {
             <button
               type="button"
               id="status-refresh"
-              class="lt-st-btn state-layer lt-inset-raised rounded-control inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-primary cursor-pointer border-none"
+              class="lt-st-btn state-layer lt-inset-raised rounded-control inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-on-surface cursor-pointer border-none"
             >
               <span class="lt-st-btn-icon inline-flex" data-role="refresh-icon">
                 <Icon name="refresh" class="text-[18px]" />
@@ -408,19 +408,13 @@ const i18n = {
     --lt-st-tint: var(--lt-color-primary-container);
     --lt-st-ink: var(--lt-color-on-primary-container);
   }
-  /* paused / pending / unknown: nothing is wrong, nothing is running. */
+  /* paused / pending / unknown / none: neutral outline (>= 4.84:1 non-text
+   * and indicator contrast across both light and dark surfaces). */
   .lt-st-page [data-state="paused"],
   .lt-st-page [data-state="pending"],
-  .lt-st-page [data-state="unknown"] {
-    --lt-st-color: var(--lt-color-outline);
-    --lt-st-tint: var(--lt-glass-control);
-    --lt-st-ink: var(--lt-color-on-surface-variant);
-  }
-  /* "No data" is a fourth state, not a muted third: it has to read as an empty
-   * slot next to the coloured bars, so it steps down to outline-variant rather
-   * than sharing the paused grey. */
+  .lt-st-page [data-state="unknown"],
   .lt-st-page [data-state="none"] {
-    --lt-st-color: var(--lt-color-outline-variant);
+    --lt-st-color: var(--lt-color-outline);
     --lt-st-tint: var(--lt-glass-control);
     --lt-st-ink: var(--lt-color-on-surface-variant);
   }
@@ -432,6 +426,7 @@ const i18n = {
     flex-shrink: 0;
     border-radius: 999px;
     background-color: var(--lt-st-color);
+    box-shadow: 0 0 0 3px rgba(82, 90, 105, 0.16);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--lt-st-color) 18%, transparent);
   }
 
@@ -682,8 +677,8 @@ const i18n = {
     cursor: pointer;
   }
   /* No data is not "0% uptime" and must never be painted as an outage: the
-   * `none` state variable already steps down to outline-variant, one rung
-   * below the paused grey, which reads as an empty slot rather than a failure.
+   * `none` state uses the neutral outline grey so empty slots remain >= 4.8:1
+   * legible without reading as a failure.
    * No inset ring on these — 90 shadows per row is 90 more paint ops on the
    * exact elements that were lagging during a fling. */
   @media (hover: hover) {
@@ -1418,7 +1413,7 @@ const i18n = {
       if (chipsEl) chipsEl.innerHTML = "";
       if (metaEl) metaEl.textContent = copy.errorMeta;
       groupsEl!.innerHTML = `<div class="lt-st-group glass rounded-group p-8 text-center">
-        <button type="button" id="status-retry" class="lt-st-btn state-layer lt-inset-raised rounded-control inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-primary cursor-pointer border-none">${escapeHtml(copy.errorRetry)}</button>
+        <button type="button" id="status-retry" class="lt-st-btn state-layer lt-inset-raised rounded-control inline-flex items-center gap-1.5 px-4 py-2 text-label-large text-on-surface cursor-pointer border-none">${escapeHtml(copy.errorRetry)}</button>
       </div>`;
       groupsEl!.setAttribute("aria-busy", "false");
       const retry = document.getElementById("status-retry");

@@ -217,7 +217,7 @@ const downloadTabs = [
     overflow: hidden;
     background-color: var(--lt-color-surface);
     color: var(--lt-color-on-surface);
-    border: 1px solid var(--lt-glass-edge);
+    border: 1px solid var(--lt-color-outline-variant);
     box-shadow: var(--lt-shadow-glass-raised);
   }
 
@@ -251,9 +251,20 @@ const downloadTabs = [
     cursor: pointer;
   }
 
+  @media (hover: hover) {
+    .lt-cal-scroll :global(.lt-cal-option:not(:disabled):not([aria-selected="true"]):hover) {
+      background-color: rgba(0, 91, 172, 0.08);
+      color: var(--lt-color-on-surface);
+    }
+
+    :global(html.dark) .lt-cal-scroll :global(.lt-cal-option:not(:disabled):not([aria-selected="true"]):hover) {
+      background-color: rgba(153, 208, 255, 0.1);
+    }
+  }
+
   .lt-cal-scroll :global(.lt-cal-option[aria-selected="true"]) {
-    background-color: var(--lt-glass-control);
-    color: var(--lt-color-primary);
+    background-color: var(--lt-color-primary-container);
+    color: var(--lt-color-on-primary-container);
     font-weight: 500;
   }
 

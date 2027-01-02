@@ -57,7 +57,7 @@ function renderInlineMd(text: string) {
 
     <section class="relative pb-20 px-4">
       <div class="max-w-3xl mx-auto">
-        <a href={routeUrl(locale, "legal")} class="lt-back lt-reveal inline-flex items-center gap-1.5 text-body-medium text-primary no-underline mb-6 rounded-full px-3.5 py-1.5 -ml-3.5">
+        <a href={routeUrl(locale, "legal")} class="lt-back glass-control state-layer lt-reveal-lift inline-flex items-center gap-1.5 text-label-large text-on-surface no-underline mb-6 rounded-full px-4 py-2">
           <Icon name="arrow_back" class="text-[18px]" />
           {t("legal.back")}
         </a>
@@ -166,19 +166,6 @@ function renderInlineMd(text: string) {
     transform: translateY(-0.3em);
   }
 
-  .lt-back {
-    transition: background-color 0.25s ease;
-  }
-
-  /* Pointer-gated per the site-wide rule: on touch, `:hover` sticks after a
-   * tap. This was the one hand-written hover that had missed the convention
-   * (Tailwind's own `hover:` variants are gated automatically in v4). */
-  @media (hover: hover) {
-    .lt-back:hover {
-      background-color: var(--lt-glass-subtle);
-    }
-  }
-
   /* `set:html` content is not scoped by Astro, so prose styling has to reach
    * into it with a descendant selector. */
   .lt-prose :global(code) {
@@ -192,7 +179,7 @@ function renderInlineMd(text: string) {
   }
 
   :global(html[data-kiosk="true"] [data-legal-document] .lt-page-head) {
-    padding-top: calc(var(--spacing) * 10);
+    padding-top: 2.5rem;
   }
 
   :global(html[data-kiosk="true"] [data-legal-document] .lt-back) {
